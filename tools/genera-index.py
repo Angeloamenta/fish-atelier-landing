@@ -144,7 +144,8 @@ def decoro(nome, cls, extra=""):
     return tratto(nome, f"decoro {cls}", extra=extra)
 
 
-# Ricette: dai post "Ricette", "Dettagli" e "Texture" del PED di dicembre. Tempi e dosi di esempio, da confermare.
+# Ricette: dai post "Ricette", "Dettagli" e "Texture" del PED di dicembre (foto comprese, in attesa di approvazione).
+# Il PED dà il piatto e gli ingredienti principali: dosi, passaggi e tempi sono di esempio, da confermare.
 RICETTE = [
     ("foto:tagliolini", "Ricette", "Tagliolini al Gambero Rosso di Sicilia", "9 min", "2 persone", "Gambero Rosso Sicilia",
      "Gambero Rosso di Sicilia Fish Atelier, 200 g di tagliolini freschi, 1 limone non trattato, una noce di burro, prezzemolo.",
@@ -156,22 +157,22 @@ RICETTE = [
      ["Metti a cuocere i paccheri. Intanto rosola l'aglio nell'olio e aggiungi i datterini tagliati a metà.",
       "Dopo 5 minuti unisci i gamberi da surgelati e cuoci altri 4 minuti.",
       "Scola la pasta al dente, mantecala nel sugo e chiudi con il basilico."]),
-    ("gambero-intero", "Dettagli", "Gambero rosso agli agrumi di Sicilia", "5 min", "2 persone", "Gamberi interi",
+    ("img:agrumi", "Dettagli", "Gambero rosso agli agrumi di Sicilia", "5 min", "2 persone", "Gamberi interi",
      "Gamberi Fish Atelier, 1 limone e 1 arancia rossa di Sicilia, olio extravergine d'oliva, sale in fiocchi.",
      ["Scotta i gamberi in padella con un filo d'olio, un minuto per lato.",
       "Condiscili con il succo di limone e di arancia rossa e un filo d'olio.",
       "Completa con una pioggia di scorza grattugiata e il sale in fiocchi."]),
-    ("gambero", "Texture", "Gamberi, burrata e limone", "6 min", "2 persone", "Code di gambero",
+    ("img:burrata", "Texture", "Gamberi, burrata e limone", "6 min", "2 persone", "Code di gambero",
      "Code di gambero Fish Atelier, 1 burrata, 1 limone, olio extravergine d'oliva, pepe nero.",
      ["Cuoci le code di gambero in padella con un filo d'olio per 4-5 minuti.",
       "Apri la burrata al centro del piatto e adagia i gamberi intorno.",
       "Rifinisci con scorza di limone, pepe e un filo d'olio a crudo."]),
-    ("polpo", "Dettagli", "Polpo su crema di patate", "8 min", "2 persone", "Polpo tagliato cotto",
+    ("img:polpo", "Dettagli", "Polpo su crema di patate", "8 min", "2 persone", "Polpo tagliato cotto",
      "Polpo tagliato cotto Fish Atelier, 2 patate lessate, latte, olio extravergine d'oliva, paprika dolce, prezzemolo.",
      ["Schiaccia le patate calde con un goccio di latte e olio fino a ottenere una crema.",
       "Rosola il polpo in padella ben calda per 3-4 minuti, finché è dorato in superficie.",
       "Servilo sulla crema con paprika, prezzemolo e un filo d'olio."]),
-    ("fette", "Dettagli", "Salmone su crema vellutata e germogli", "7 min", "2 persone", "Fette di salmone",
+    ("img:salmone", "Dettagli", "Salmone su crema vellutata e germogli", "7 min", "2 persone", "Fette di salmone",
      "Fette di salmone Fish Atelier, una crema vellutata a scelta (piselli, zucca o cavolfiore), germogli freschi, olio extravergine d'oliva.",
      ["Cuoci le fette di salmone in padella, 3 minuti per lato, senza muoverle.",
       "Scalda la crema e stendila a specchio nel piatto.",
@@ -180,7 +181,11 @@ RICETTE = [
 
 
 def ricetta(immagine, rubrica, titolo, tempo, persone, referenza, ingredienti, passi):
-    if immagine.startswith("foto:"):
+    if immagine.startswith("img:"):
+        # le foto dei post del PED, ritagliate tonde (tools: vedi README)
+        figura = f'<img class="ricetta-foto" src="assets/img/ricette/{immagine[4:]}.webp" alt="" width="640" height="640" loading="lazy" decoding="async">'
+        cls = " ricetta-oblo--foto"
+    elif immagine.startswith("foto:"):
         nome = immagine.split(":")[1]
         figura = foto(nome, "", "ricetta-foto", "(min-width: 861px) 12rem, 40vw", pos="50% 50%")
         cls = " ricetta-oblo--foto"
@@ -293,8 +298,8 @@ page = f'''<!doctype html>
           <h3 class="specie-nome" id="specie-gambero">Gambero</h3>
           <dl class="specie-voci">
             <div><dt>Preparazione:</dt><dd>In padella o sulla griglia per 5–8 minuti</dd></div>
-            <div><dt>Gusto:</dt><dd>Delicato e inconfondibile</dd></div>
-            <div><dt>Nutrienti:</dt><dd>Fonte naturale di proteine e omega 3</dd></div>
+            <div><dt>Gusto:</dt><dd>Delicato e raffinato</dd></div>
+            <div><dt>Nutrienti:</dt><dd>Proteine e omega 3</dd></div>
           </dl>
           <div class="specie-referenze">
             <p class="etichetta">Nelle referenze:</p>
@@ -306,8 +311,9 @@ page = f'''<!doctype html>
           <p class="specie-n"><em>2 di 2</em></p>
           <h3 class="specie-nome" id="specie-polpo">Polpo</h3>
           <dl class="specie-voci">
-            <div><dt>Antipasto:</dt><dd>Su crema di patate: morbido al taglio, dorato in superficie</dd></div>
-            <div><dt>Alla griglia:</dt><dd>Con purè di ceci, pomodorini confit e olive taggiasche</dd></div>
+            <div><dt>Antipasto:</dt><dd>Insalata di polpo su crema di patate</dd></div>
+            <div><dt>Primo:</dt><dd>Spaghettoni con ragù di polpo, datterini gialli e scorza di limone</dd></div>
+            <div><dt>Secondo:</dt><dd>Polpo in padella con pomodorini, olive e capperi</dd></div>
           </dl>
           <div class="specie-referenze">
             <p class="etichetta">Nelle referenze:</p>
@@ -431,12 +437,12 @@ page = f'''<!doctype html>
   <section class="ricette" id="ricette" aria-labelledby="ricette-title">
     <div class="wrap sezione-testa">
       <h2 class="h2" id="ricette-title">Le ricette <em>dell'Atelier</em></h2>
-      <p>Un grande piatto parte sempre da una materia prima di qualità. Sei ricette con le nostre referenze, quasi tutte sotto i dieci minuti.</p>
+      <p>Un grande piatto parte sempre da una materia prima di qualità. Sei ricette con le nostre referenze, quasi tutte sotto i dieci minuti, dai piatti del nostro piano editoriale.</p>
     </div>
     <ul class="wrap ricette-griglia">
 {"\n".join(ricetta(*r) for r in RICETTE)}
     </ul>
-    <p class="wrap ricette-nota">Ricette di esempio dal piano editoriale: tempi e dosi da confermare.</p>
+    <p class="wrap ricette-nota">Ricette e foto dal piano editoriale di dicembre, in attesa di approvazione: dosi, passaggi e tempi da confermare.</p>
   </section>
 
   <!-- ============ PERCHÉ PREMIUM: impaginato come il menù approvato ============ -->
