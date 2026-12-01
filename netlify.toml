@@ -1,5 +1,5 @@
 # Netlify pubblica solo la pagina: index.html, assets/ e _headers.
-# home-2/ è la versione prima delle buste 3D, per confronto (/home-2).
+# home-2/ è la landing prima delle modifiche del cliente del 1/12 (backup/v5-con-materia), per confronto (/home-2).
 # I bundle JS in assets/js/ sono già compilati e versionati (npm run build in locale),
 # quindi qui basta copiare i file: BRIEF, tools e sorgenti restano fuori dal sito.
 [build]

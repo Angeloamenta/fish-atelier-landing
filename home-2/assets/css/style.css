@@ -189,9 +189,9 @@ em { font-style: italic; }
 .site-header.is-scuro.is-scrolled { background: rgb(10 26 39 / 0.82); }
 /* il marchio è verticale: in cima pende sotto l'header per restare leggibile, poi si rimpicciolisce dentro la barra */
 .logo {
-  justify-self: center; align-self: start; position: relative; display: block;
+  justify-self: start; align-self: start; position: relative; display: block;
   width: var(--logo-w); margin-top: var(--space-3);
-  transform-origin: 50% 0; transition: scale var(--dur-base) var(--ease-out);
+  transform-origin: 0 0; transition: scale var(--dur-base) var(--ease-out);
 }
 .logo img { display: block; width: 100%; height: auto; transition: opacity var(--dur-base) ease; }
 .logo .logo-chiaro { position: absolute; inset: 0; opacity: 0; }
@@ -206,8 +206,7 @@ em { font-style: italic; }
   transition: background-size var(--dur-base) var(--ease-out);
 }
 .main-nav a:hover, .main-nav a[aria-current] { background-size: 100% 1px; }
-.main-nav--sx { justify-self: start; }
-.header-dx { justify-self: end; display: flex; align-items: center; gap: var(--space-8); }
+.site-header > .btn { justify-self: end; }
 
 .rotta-barra {
   position: fixed; right: calc(var(--gutter) / 2 - 1px); top: 50%; z-index: 40;
@@ -221,207 +220,72 @@ em { font-style: italic; }
 html:not(.js) .rotta-barra { display: none; }
 
 /* ==========================================================================
-   HERO — la giostra delle buste; la scelta si apre e versa nel piatto.
-   Il JS blocca la sezione e guida tutto con lo scroll; senza JS (o con
-   "riduci movimento") è una fila di buste, l'oblò con il piatto pronto e i tre passaggi.
+   HERO — l'oblò sulla foto dei paccheri
    ========================================================================== */
-.hero {
-  --pw: clamp(13rem, 19vw, 19rem);          /* larghezza della busta in primo piano */
-  --ph: calc(var(--pw) * 1.13);
-  --d: min(66svh, 46vw);                    /* diametro dell'oblò */
-  --oy: 60%;                                /* centro verticale dell'oblò */
-  position: relative;
-}
-.hero-palco { position: relative; height: 100svh; min-height: 40rem; overflow: hidden; isolation: isolate; }
-
-/* il fondo: due parole enormi, come il "Serve. W…" di Agrumea, sotto la giostra */
-.hero-fondo {
-  position: absolute; left: 50%; top: 52%; z-index: -1;
-  display: grid; justify-items: center;
-  translate: -50% -50%; rotate: -4deg;
-  font-size: clamp(7rem, 21vw, 22rem); line-height: 0.78; white-space: nowrap;
-  color: transparent; -webkit-text-stroke: 1px rgb(0 49 79 / 0.2);
-  pointer-events: none; user-select: none;
-}
-.hero-fondo span { text-transform: uppercase; letter-spacing: -0.01em; }
-.hero-fondo em { margin-top: -0.06em; font-size: 1.04em; -webkit-text-stroke-color: rgb(143 124 79 / 0.35); }
-
+.hero { position: relative; }
+.hero-palco { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; }
 .hero-titolo {
-  position: absolute; left: var(--gutter); top: calc(var(--header-h) + var(--space-6)); z-index: 3;
-  max-width: 17ch; font-weight: 400; font-size: clamp(2.25rem, 3.6vw, 3.75rem); line-height: 0.98; text-wrap: balance;
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  font-weight: 400; font-size: var(--fs-hero); line-height: 0.86; letter-spacing: -0.01em;
+  color: var(--inchiostro);
 }
-.hero-titolo em { display: block; color: var(--oro); }
+.hero-riga { position: absolute; display: block; }
+.hero-riga--1 { left: var(--gutter); top: calc(var(--header-h) + 4rem + 2vh); text-transform: uppercase; }
+/* la seconda riga completa la frase: più piccola, così non copre la foto nel cerchio */
+.hero-riga--2 { right: var(--gutter); bottom: 22vh; text-align: right; font-size: 0.56em; line-height: 0.95; }
+.hero-riga--2 em { color: var(--oro); }
+/* la copia chiara del titolo vive dentro l'oblò: dove il cerchio passa sopra le lettere, si ribaltano */
+.hero-titolo--dentro { color: var(--carta); }
+.hero-titolo--dentro .hero-riga--2 em { color: var(--oro-chiaro); }
 
-/* --- la giostra --- */
-.giostra { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.giostra-binario { position: absolute; left: 50%; top: 52%; width: 0; height: 0; }
-.giostra-voce { position: absolute; left: 0; top: 0; width: var(--pw); translate: -50% -50%; will-change: transform; }
-.giostra-pack {
-  position: relative; display: block; width: 100%;
-  pointer-events: auto; text-align: center;
-  -webkit-tap-highlight-color: transparent;
-}
-.busta--giostra { width: 100%; }
-/* il nome sta sotto la busta ma fuori dal flusso: il centro della voce è il centro della busta, come quella in 3D */
-.giostra-nome { position: absolute; left: -25%; right: -25%; top: calc(100% + var(--space-4)); font-size: var(--fs-21); line-height: 1.1; opacity: 0; translate: 0 6px; transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out); }
-.giostra-voce.is-centro .giostra-nome, .giostra-pack:focus-visible .giostra-nome { opacity: 1; translate: 0 0; }
-@media (hover: hover) and (pointer: fine) { .giostra-pack:hover .giostra-nome { opacity: 1; translate: 0 0; } }
-@media (hover: hover) and (pointer: fine) { .giostra-pack:hover .busta { box-shadow: var(--ombra-busta-alzata); } }
-.giostra-frecce { position: absolute; left: 50%; bottom: calc(var(--space-16) + var(--space-8)); translate: -50% 0; display: flex; gap: var(--space-3); pointer-events: auto; }
-.giostra-frecce .freccia { background: rgb(239 238 222 / 0.85); }
-
-/* --- l'oblò sul piatto --- */
-.h-oblo {
-  position: absolute; left: 50%; top: var(--oy); z-index: 1;
-  width: var(--d); aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%; overflow: hidden;
+.oblo--hero {
+  --k: 1;
+  position: absolute; inset: 0; z-index: 2;
   background: var(--velluto);
-  box-shadow: 0 40px 80px -40px rgb(10 26 39 / 0.7);
-  clip-path: circle(0% at 50% 50%);
+  /* --r e --k li muove il JS: --r il raggio durante lo scroll, --k l'apertura all'ingresso */
+  clip-path: circle(calc(var(--r, var(--oblo-r)) * var(--k, 1)) at 50% var(--oblo-y));
 }
-.h-oblo-foto { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
-.h-oblo-piena { opacity: 0; }
-.h-oblo-anello { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(239 238 222 / 0.35), inset 0 0 60px rgb(10 26 39 / 0.6); }
-/* il fumo sale dal piatto (bianco, sfocato, lento) */
-.h-fumo { position: absolute; left: 18%; top: 14%; width: 64%; height: auto; opacity: 0; overflow: visible; mix-blend-mode: screen; }
-.h-fumo-filo { fill: none; stroke: url(#fumo-sfuma); stroke-width: 30; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 100%; }
-/* ogni velo sale, si allarga e svanisce; tre veli sfasati danno un fumo continuo */
-@keyframes fumo-sale {
-  0% { translate: 0 40px; scale: 0.7 0.6; opacity: 0; }
-  35% { opacity: 0.9; }
-  100% { translate: 14px -90px; scale: 1.4 1.15; opacity: 0; }
+.oblo-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* la scena ha la misura che copre lo schermo; il JS la rimpicciolisce finché sta nel cerchio (--foto-s)
+   e la riporta a 1 mentre l'oblò si apre: la foto si vede sempre intera e mai ingrandita */
+.oblo-scena {
+  position: absolute; left: 50%; top: var(--oblo-y);
+  width: max(100vw, 95svh); aspect-ratio: 1856 / 2304;
+  translate: -50% -50%;
+  scale: var(--foto-s, 0.3);
 }
-.h-fumo.is-vivo .h-fumo-filo { animation: fumo-sale 4.2s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
-.h-fumo.is-vivo .h-fumo-filo:nth-child(2) { animation-delay: -1.4s; animation-duration: 4.8s; }
-.h-fumo.is-vivo .h-fumo-filo:nth-child(3) { animation-delay: -2.8s; }
-
-/* i pezzi che cadono dalla busta */
-.h-pezzi { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.h-pezzo { position: absolute; left: 0; top: 0; width: calc(var(--d) * 0.1); height: auto; opacity: 0; will-change: transform; filter: drop-shadow(0 6px 8px rgb(10 26 39 / 0.45)); }
-
-/* --- la busta in 3D --- */
-.h-pack { position: absolute; left: 50%; top: 52%; z-index: 5; width: var(--pw); translate: -50% -50%; perspective: 1400px; opacity: 0; pointer-events: none; }
-.h-pack-giro { position: relative; transform-style: preserve-3d; }
-.h-pack-giro { --spessore: calc(var(--pw) * 0.045); }
-.h-pack-faccia { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.h-pack-fronte { position: relative; transform: translateZ(calc(var(--spessore) / 2)); }
-/* i fianchi: a metà giro si vede una busta spessa, non un foglio */
-.h-pack-fianco { position: absolute; top: 1.5%; bottom: 1.5%; width: var(--spessore); background: linear-gradient(90deg, #031220, #0E2C45 45%, #031220); }
-.h-pack-fianco--sx { left: calc(var(--spessore) / -2); transform: rotateY(-90deg); }
-.h-pack-fianco--dx { left: calc(100% - var(--spessore) / 2); transform: rotateY(90deg); }
-.h-pack-retro {
-  position: absolute; inset: 0; transform: rotateY(180deg) translateZ(calc(var(--spessore) / 2));
-  display: grid; align-content: center; justify-items: center; gap: var(--space-3); padding: 12% 10%;
-  border-radius: 5px; background: radial-gradient(80% 60% at 50% 30%, var(--velluto-luce), var(--velluto));
-  color: var(--carta); text-align: center;
-  box-shadow: var(--ombra-busta);
+.oblo-velo { position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, rgb(10 26 39 / 0.55), rgb(10 26 39 / 0.75)); opacity: 0; }
+.oblo-anello {
+  position: absolute; left: 50%; top: var(--oblo-y); z-index: 3;
+  width: calc(var(--oblo-r) * 2 + 1.75rem); aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%; border: 1px solid var(--inchiostro);
+  pointer-events: none;
 }
-.h-pack-retro img { width: 34%; height: auto; }
-.h-retro-nome { font-size: calc(var(--pw) * 0.11); line-height: 1; font-style: italic; color: var(--oro-chiaro); }
-.h-retro-dati { display: grid; gap: var(--space-1); width: 100%; font-size: calc(var(--pw) * 0.055); }
-.h-retro-dati div { display: flex; justify-content: space-between; border-top: 1px solid rgb(200 180 130 / 0.3); padding-top: var(--space-1); }
-.h-retro-dati dt { text-transform: uppercase; letter-spacing: 0.04em; color: var(--nebbia); }
-.busta--hero { width: 100%; box-shadow: var(--ombra-busta), 0 0 0 1px rgb(239 238 222 / 0.22); }
-.busta--hero .busta-riflesso { inset: 0 -60%; will-change: transform; }
-.busta--hero::before { display: none; }          /* la saldatura in alto è lo strappo, un elemento a parte */
-.busta--hero .busta-prodotto--foto { background: url("../img/hero/finestra-gamberi.webp") center / cover; } /* nelle finestre si vede il prodotto vero */
-/* lo strappo: la saldatura alta con la tacca, vola via quando la busta si apre */
-.h-strappo {
-  position: absolute; left: 0; right: 0; top: 0; height: 6.2%; z-index: 6;
-  background: repeating-linear-gradient(90deg, #0A2740 0 3px, #051827 3px 6px);
-  border-radius: 5px 5px 0 0;
-  transform-origin: 0% 100%;
-  /* bordo basso seghettato: è una striscia strappata, non un rettangolo */
-  clip-path: polygon(0 0, 100% 0, 100% 78%, 96% 100%, 92% 80%, 88% 100%, 84% 82%, 80% 100%, 76% 80%, 72% 100%, 68% 82%, 64% 100%, 60% 80%, 56% 100%, 52% 82%, 48% 100%, 44% 80%, 40% 100%, 36% 82%, 32% 100%, 28% 80%, 24% 100%, 20% 82%, 16% 100%, 12% 80%, 8% 100%, 4% 82%, 0 100%);
+.oblo-anello::after { /* le quattro viti dell'oblò */
+  content: ""; position: absolute; inset: -3px;
+  background:
+    radial-gradient(circle, var(--inchiostro) 2.5px, transparent 3px) 50% 0 / 7px 7px no-repeat,
+    radial-gradient(circle, var(--inchiostro) 2.5px, transparent 3px) 50% 100% / 7px 7px no-repeat,
+    radial-gradient(circle, var(--inchiostro) 2.5px, transparent 3px) 0 50% / 7px 7px no-repeat,
+    radial-gradient(circle, var(--inchiostro) 2.5px, transparent 3px) 100% 50% / 7px 7px no-repeat;
 }
-.h-strappo-tacca { position: absolute; right: 7%; bottom: -2px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid var(--carta); }
-/* la bocca della busta aperta */
-.h-bocca { position: absolute; left: 4%; right: 4%; top: 1%; height: 9%; z-index: 5; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #02080e 30%, #0A2740 70%); opacity: 0; }
-
-/* --- i tre passaggi --- */
-.h-tip {
-  position: absolute; z-index: 6; display: flex; align-items: center; gap: var(--space-3);
-  max-width: 19rem; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
-  border-radius: var(--radius-full); background: var(--carta-chiara); color: var(--inchiostro);
-  box-shadow: 0 18px 30px -18px rgb(10 26 39 / 0.55), 0 0 0 1px var(--filo);
-  font-size: var(--fs-17); line-height: 1.15;
-  opacity: 0; visibility: hidden;
+.oblo-firma {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-6);
+  color: var(--carta); text-align: center; visibility: hidden;
 }
-.h-tip strong { display: block; font-weight: 400; font-size: var(--fs-21); }
-.h-tip-n { display: grid; place-items: center; flex: none; width: 2.25rem; aspect-ratio: 1; border-radius: 50%; background: var(--inchiostro); color: var(--carta); font-style: italic; }
-.h-tip--1 { left: calc(50% + var(--pw) * 0.62); top: calc(52% - var(--ph) * 0.52); }
-.h-tip--2 { right: calc(50% + var(--pw) * 0.62); top: calc(52% + var(--ph) * 0.08); }
-.h-tip--3 { left: calc(50% + var(--d) * 0.5 + var(--space-4)); top: calc(var(--oy) + var(--d) * 0.12); }
-.h-passi { position: absolute; left: var(--gutter); bottom: calc(var(--space-16) + var(--space-8)); z-index: 3; display: grid; gap: var(--space-2); counter-reset: passo; opacity: 0; }
-.h-passi li { counter-increment: passo; display: flex; gap: var(--space-2); align-items: baseline; font-size: var(--fs-17); text-transform: uppercase; letter-spacing: 0.05em; color: var(--secondario); transition: color var(--dur-base) ease; }
-.h-passi li::before { content: counter(passo); font-style: italic; text-transform: none; color: var(--oro); }
-.h-passi li.is-attivo { color: var(--inchiostro); }
-.h-passi li.is-attivo::after { content: ""; width: 2rem; height: 1px; background: currentColor; align-self: center; }
-
-/* --- la firma finale, sopra l'oblò --- */
-/* a sinistra dell'oblò, come nel disegno: "i piatti dell'Atelier" grande accanto al piatto */
-/* niente translate CSS: GSAP anima y su questo elemento e assorbirebbe il translate. Altezza = oblò, contenuto centrato */
-.h-firma { position: absolute; right: calc(50% + var(--d) * 0.5 + var(--space-8)); top: calc(var(--oy) - var(--d) * 0.5); height: var(--d); z-index: 3; display: grid; align-content: center; justify-items: end; gap: var(--space-4); text-align: right; opacity: 0; visibility: hidden; }
-.firma { display: grid; justify-items: inherit; line-height: 0.82; }
-.firma-piccolo { font-style: italic; font-size: clamp(1.5rem, 2.6vw, 2.5rem); color: var(--oro); }
-.firma-grande { font-style: italic; font-size: clamp(3rem, 6.4vw, 7rem); letter-spacing: -0.02em; }
-.h-firma-link { font-size: var(--fs-17); letter-spacing: 0.06em; text-transform: uppercase; }
-
+.firma { display: grid; justify-items: center; line-height: 0.85; }
+.firma-piccolo { font-style: italic; font-size: calc(var(--fs-gigante) * 0.28); color: var(--oro-chiaro); }
+.firma-grande { font-style: italic; font-size: var(--fs-gigante); letter-spacing: -0.02em; }
+.oblo-sotto { font-size: var(--fs-17); letter-spacing: 0.22em; text-transform: uppercase; color: var(--oro-chiaro); }
 .hero-piede {
-  position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--space-8); z-index: 3;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: var(--space-8);
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--space-8); z-index: 1;
+  display: flex; justify-content: space-between; align-items: end; gap: var(--space-8);
 }
-.hero-lead { max-width: 32ch; font-size: var(--fs-21); color: var(--ardesia); }
-.hero-scorri { font-size: var(--fs-17); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ardesia); }
-.hero-fiera { justify-self: end; display: grid; justify-items: end; font-size: var(--fs-21); line-height: 1.2; }
+.hero-lead { max-width: 30ch; font-size: var(--fs-21); color: var(--ardesia); }
+.hero-fiera { display: grid; justify-items: end; font-size: var(--fs-21); line-height: 1.2; }
 .hero-fiera span:first-child { text-transform: uppercase; letter-spacing: 0.03em; }
 .hero-fiera em { color: var(--oro-testo); }
-
-/* --- senza animazione: fila di buste, poi il piatto pronto con i tre passaggi --- */
-.hero.is-statica .hero-palco { height: auto; min-height: 0; padding-block: calc(var(--header-h) + 4rem) var(--space-16); display: grid; gap: var(--space-12); }
-.hero.is-statica .hero-fondo, .hero.is-statica .hero-scorri, .hero.is-statica .h-pack, .hero.is-statica .h-pezzi, .hero.is-statica .h-passi { display: none; }
-.hero.is-statica .hero-titolo, .hero.is-statica .giostra, .hero.is-statica .giostra-binario, .hero.is-statica .giostra-voce,
-.hero.is-statica .h-oblo, .hero.is-statica .h-tip, .hero.is-statica .h-firma, .hero.is-statica .hero-piede { position: static; translate: none; }
-.hero.is-statica .hero-titolo { padding-inline: var(--gutter); max-width: none; }
-.hero.is-statica .giostra-binario { display: flex; gap: var(--space-8); width: auto; height: auto; overflow-x: auto; padding: var(--space-4) var(--gutter); scroll-snap-type: x mandatory; }
-.hero.is-statica .giostra-voce { flex: 0 0 clamp(10rem, 18vw, 14rem); scroll-snap-align: start; }
-.hero.is-statica .giostra-nome { position: static; margin-top: var(--space-3); opacity: 1; translate: none; }
-.hero.is-statica .h-oblo { clip-path: none; position: relative; justify-self: center; width: min(86vw, 34rem); } /* relative: le foto dentro sono assolute */
-.hero.is-statica .h-tip { position: relative; }
-.hero.is-statica .h-oblo-piena { opacity: 1; }
-.hero.is-statica .h-tip { opacity: 1; visibility: visible; max-width: none; justify-self: center; }
-.hero.is-statica .h-firma { opacity: 1; visibility: visible; }
-.hero.is-statica .hero-piede { padding-inline: var(--gutter); }
-
-/* ==========================================================================
-   TRACCIABILITÀ — tre passaggi in fila, dal mare alla busta
-   ========================================================================== */
-.tracc { padding-block: var(--section-y); }
-.tracc-lista { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); counter-reset: none; }
-.tracc-voce { display: grid; align-content: start; gap: var(--space-3); padding-top: var(--space-6); border-top: 1px solid var(--filo); }
-.tracc-n { font-style: italic; font-size: var(--fs-34); line-height: 1; color: var(--oro-testo); }
-.tracc-titolo { font-weight: 400; font-size: var(--fs-26); line-height: 1.1; }
-.tracc-voce p { color: var(--secondario); max-width: 34ch; }
-.da-definire { display: inline-block; margin-left: 0.35em; padding: 0.05em 0.6em; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px currentColor; font-size: 0.82em; font-style: italic; color: var(--oro-testo); white-space: nowrap; }
-
-/* ==========================================================================
-   SOSTENIBILITÀ — testo a sinistra, loghi dimostrativi a destra
-   ========================================================================== */
-.sost { padding-block: var(--section-y); }
-.sost-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-16); align-items: center; }
-.sost-lead { margin-block: var(--space-6) var(--space-4); max-width: 40ch; font-size: var(--fs-21); }
-.loghi { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
-.logo-demo {
-  display: grid; place-items: center; align-content: center; gap: var(--space-2); aspect-ratio: 3 / 2;
-  border: 1px dashed var(--filo); border-radius: var(--radius-m); color: var(--secondario); text-align: center;
-}
-.logo-demo span { font-size: var(--fs-21); letter-spacing: 0.04em; text-transform: uppercase; }
-.logo-demo em { font-size: var(--fs-17); }
-@media (max-width: 860px) {
-  .tracc-lista, .sost-grid { grid-template-columns: minmax(0, 1fr); }
-  .sost-grid { gap: var(--space-8); }
-}
 
 /* ==========================================================================
    LA MATERIA PRIMA — specie a sinistra, tavola ad acquerello a destra
@@ -633,7 +497,7 @@ html.js .referenza-scheda .scheda-voci { display: none; }
 
 /* ---------- La busta: il pack vero con le finestre trasparenti ---------- */
 .busta {
-  display: block; position: relative; aspect-ratio: 1 / 1.13; border-radius: 5px; overflow: hidden;
+  position: relative; aspect-ratio: 1 / 1.13; border-radius: 5px; overflow: hidden;
   background: var(--velluto);
   box-shadow: var(--ombra-busta);
   transition: translate var(--dur-slow) var(--ease-out), rotate var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
@@ -768,10 +632,6 @@ html.js .referenza-scheda .scheda-voci { display: none; }
   /* sei voci di menu e il bottone non ci stanno insieme: il bottone si accorcia in "Prenota" */
   .cta-coda { display: none; }
 }
-@media (max-width: 1100px) {
-  .h-tip { max-width: 15rem; font-size: var(--fs-13); }
-  .h-tip strong { font-size: var(--fs-17); }
-}
 @media (max-width: 960px) {
   .main-nav ul { gap: var(--space-3); } /* sei voci: sotto i 960px lo spazio tra le voci si stringe per non toccare il bottone */
 }
@@ -779,20 +639,6 @@ html.js .referenza-scheda .scheda-voci { display: none; }
   :root { --header-h: 4.25rem; --oblo-r: min(34vmin, 11rem); --logo-w: 4.25rem; --logo-s: 0.6; }
   .site-header { grid-template-columns: 1fr auto; }
   .main-nav { display: none; }
-  .logo { justify-self: start; transform-origin: 0 0; }
-  .header-dx { grid-column: 2; }
-  /* hero su telefono: busta più piccola, oblò largo quanto lo schermo, i passaggi in basso al centro */
-  .hero { --pw: clamp(9.5rem, 38vw, 13rem); --d: min(84vw, 52svh); --oy: 63%; }
-  .hero-titolo { font-size: clamp(1.75rem, 7vw, 2.5rem); }
-  .hero-piede { grid-template-columns: 1fr; gap: var(--space-2); bottom: var(--space-4); }
-  .hero-lead, .hero-fiera { display: none; }
-  .hero-scorri { justify-self: center; }
-  .h-tip { left: 50% !important; right: auto !important; top: auto !important; bottom: calc(var(--space-12) + var(--space-4)); translate: -50% 0; width: max-content; max-width: calc(100vw - var(--gutter) * 2); }
-  .h-passi { display: none; }
-  .giostra-frecce { bottom: var(--space-12); }
-  .h-firma { left: 0; right: 0; top: auto; height: auto; bottom: calc(100% - var(--oy) + var(--d) * 0.5 + var(--space-4)); justify-items: center; text-align: center; gap: var(--space-2); }
-  .h-firma .firma-grande { font-size: clamp(2.5rem, 12vw, 3.5rem); }
-  .hero-titolo { top: calc(var(--logo-w) * 1.5 + var(--space-6)); } /* il marchio verticale pende sotto la barra: il titolo parte sotto */
   .cta-coda { display: inline; } /* senza menu c'è di nuovo spazio per il testo intero */
   .rotta-barra { display: none; }
   .hero-riga--1 { top: calc(var(--header-h) + 2.5rem + 2vh); }
