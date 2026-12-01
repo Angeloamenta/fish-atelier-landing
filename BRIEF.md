@@ -10,7 +10,7 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 
 ## Sezioni
 1. **Hero:** nel cerchio si vede la foto intera dei paccheri; scorrendo cresce insieme all'oblò fino a tutto schermo e finisce sulla firma "i piatti *dell'Atelier*".
-2. **Da dove parte il prezzo (la materia prima):** gambero e polpo disegnati ad acquerello blu, come il polpo dei materiali approvati (20/11: il cliente non vuole i gamberi a puntini). Su desktop la tavola resta ferma a destra e il disegno cambia con la specie, "dipingendosi" da sinistra; su telefono e senza JS i disegni stanno negli articoli. Il gambero ad acquerello è disegnato in codice (`tools/gambero-acquerello/`): se l'illustratore ne fornisce uno, si sostituisce `assets/img/decori/gambero-acquerello.webp`.
+2. **Da dove parte il prezzo (la materia prima):** gambero e polpo disegnati al tratto blu, gli stessi della fascia nel prefooter (1/12: richiesta del cliente), vettorializzati in SVG per restare nitidi a ogni misura. Su desktop la tavola resta ferma a destra e il disegno cambia con la specie, "dipingendosi" da sinistra; su telefono e senza JS i disegni stanno negli articoli. I disegni stanno in `assets/img/tratto/`: si rigenerano dalle incisioni con `tools/vettorializza-tratto.py`.
 3. **Dal pack al piatto:** PACK (la busta) → *Ricetta* (polpo ad acquerello e riga di menù) → PIATTO (foto dei tagliolini).
 4. **Video**, 5. **La gamma *dell'Atelier***, 6. **Il prezzo *in tre portate***, 7. **Buyer e form Netlify**, 8. **Footer.**
 

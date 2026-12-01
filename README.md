@@ -13,7 +13,7 @@ assets/img/pack-finestre*.webp il fronte della busta con le finestre trasparenti
 assets/img/incisioni/         disegni degli ingredienti, colorati via CSS mask
 assets/fonts/                 Instrument Serif tondo e corsivo — OFL
 assets/img/foto/              foto approvate (paccheri, tagliolini) in due larghezze
-assets/img/decori/            polpi ad acquerello (materiali approvati) e gambero ad acquerello (gambero-acquerello.webp, disegnato da tools/gambero-acquerello/)
+assets/img/tratto/            gambero, polpo e gli altri disegni al tratto della fascia del footer, vettorializzati in SVG (tools/vettorializza-tratto.py)
 src/main.js                   oblò, contatori, palco, nastro, scheda, form
 tools/genera-index.py         le 17 referenze in una lista: si cambia lì e si rigenera
 tools/genera-incisioni.py     rigenera incisioni.css se cambi o aggiungi un disegno
@@ -32,3 +32,7 @@ python3 tools/genera-index.py  # rigenera index.html dalle referenze
 - **Palco:** `setupRoute()`; durata `window.innerHeight * 2.6`.
 - **Contatori:** attributo `data-conta` (e `data-conta-da` per partire da un altro numero).
 - **Form:** Netlify Forms, nome `assaggi`. Campi: nome, azienda, email (obbligatori), messaggio (facoltativo), consenso privacy.
+
+## Ricette e testi
+- La sezione Ricette e i testi di materia, tappe, schede e prezzo vengono dal PED di dicembre. Le ricette sono di esempio: tempi e dosi da confermare.
+- Le referenze che il PED non racconta hanno la scheda "da definire" finché non arrivano le schede tecniche.

@@ -27,13 +27,31 @@ IN_GAMMA = [
 # per le altre è da definire con il cliente. La conservazione è quella dei surgelati (−18 °C, da confermare).
 PADELLA = {"Code di gambero": "5–8", "Gamberi interi": "5–8", "Gambero Rosso Sicilia": "5–8", "Gamberi sgusciati": "5–8"}
 
-LOREM = [
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.",
-    "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-    "Duis aute irure dolor in reprehenderit in voluptate velit esse.",
-    "Excepteur sint occaecat cupidatat non proident, sunt in culpa.",
-]
+# Materia prima, ricetta e piatto per referenza: dal PED di dicembre approvato.
+# Le referenze che il PED non racconta restano "da definire" finché non arrivano le schede tecniche.
+SCHEDE = {
+    "Gambero Rosso Sicilia": ("Gambero rosso di Sicilia, dal gusto delicato e inconfondibile.",
+                              "Con tagliolini sottili, una salsa cremosa e le note agrumate del limone.",
+                              "Pochi passaggi, un risultato da ristorante."),
+    "Gamberi sgusciati": ("Gamberi già sgusciati, fonte naturale di proteine e omega 3.",
+                          "Con i paccheri e la dolcezza del pomodorino datterino.",
+                          "Il mare in tavola con pochi passaggi e un risultato da ristorante."),
+    "Code di gambero": ("Gambero dal gusto delicato, versatile e ricco di nutrienti.",
+                        "Con burrata cremosa, limone e un filo d'olio.",
+                        "Un piatto fresco ed elegante, con pochi ingredienti."),
+    "Gamberi interi": ("Gambero intero dal gusto delicato, fonte naturale di proteine e omega 3.",
+                       "Agli agrumi di Sicilia: limone, arancia rossa e scorza grattugiata.",
+                       "Un antipasto curato, da portare in tavola."),
+    "Fette di salmone": ("Struttura compatta e colore vivo, già prima della cottura.",
+                         "In padella, adagiate su una crema vellutata e rifinite con germogli freschi.",
+                         "Un secondo di pesce curato, pronto in pochi minuti."),
+    "Polpo e patate": ("Polpo morbido al taglio e dorato in superficie.",
+                       "Su crema di patate: cottura lenta e pochi ingredienti.",
+                       "Un antipasto elegante."),
+    "Polpo tagliato cotto": ("Polpo già cotto e tagliato, morbido al taglio.",
+                             "Dorato in padella e servito su crema di patate.",
+                             "Un antipasto curato, dal menù di Natale all'aperitivo."),
+}
 
 
 def maschera(incisione):
@@ -53,6 +71,11 @@ def pack(nome, incisione, tinta, extra_class="", big=False, lazy=True):
         f'<img src="{src}" alt="" width="{size}" height="{size}" draggable="false"{loading}>'
         f'<span class="busta-riflesso" aria-hidden="true"></span></div>'
     )
+
+
+def voce(nome, indice):
+    testi = SCHEDE.get(nome)
+    return H.escape(testi[indice]) if testi else '<span class="da-definire">da definire</span>'
 
 
 def scheda(i, nome, incisione, tinta, gruppo, formati):
@@ -76,9 +99,9 @@ def scheda(i, nome, incisione, tinta, gruppo, formati):
             <details class="referenza-scheda" data-scheda>
               <summary>Scheda prodotto</summary>
               <dl class="scheda-voci">
-                <div><dt>Materia prima</dt><dd>{LOREM[i % 5]}</dd></div>
-                <div><dt>Ricetta</dt><dd>{LOREM[(i + 2) % 5]}</dd></div>
-                <div><dt>Nel piatto</dt><dd>{LOREM[(i + 4) % 5]}</dd></div>
+                <div><dt>Materia prima</dt><dd>{voce(nome, 0)}</dd></div>
+                <div><dt>Ricetta</dt><dd>{voce(nome, 1)}</dd></div>
+                <div><dt>Nel piatto</dt><dd>{voce(nome, 2)}</dd></div>
                 <div><dt>Formati</dt><dd>{formati_txt}</dd></div>
                 <div><dt>In padella</dt><dd>{padella_txt}</dd></div>
                 <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
@@ -106,8 +129,79 @@ def foto(nome, alt, cls, sizes, loading="lazy", pos="50% 50%"):
             f'sizes="{sizes}" width="{grande}" height="{altezza}" alt="{alt}" style="object-position:{pos}"{load}>')
 
 
-def decoro(nome, cls, w, h, extra=""):
-    return f'<img class="decoro {cls}" src="assets/img/decori/{nome}.webp" alt="" width="{w}" height="{h}" loading="lazy" decoding="async" aria-hidden="true"{extra}>'
+# I disegni al tratto della fascia del footer, vettorializzati (tools/vettorializza-tratto.py): nitidi a ogni misura
+TRATTO = {"gambero": (1376, 1036), "gambero-intero": (1260, 696), "polpo": (1572, 1256), "polpo-chiaro": (1572, 1256),
+          "calamaro": (1680, 1044), "seppia": (1068, 888), "fette": (1284, 996)}
+
+
+def tratto(nome, cls, alt="", extra=""):
+    w, h = TRATTO[nome]
+    hidden = '' if alt else ' aria-hidden="true"'
+    return f'<img class="{cls}" src="assets/img/tratto/{nome}.svg" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async"{hidden}{extra}>'
+
+
+def decoro(nome, cls, extra=""):
+    return tratto(nome, f"decoro {cls}", extra=extra)
+
+
+# Ricette: dai post "Ricette", "Dettagli" e "Texture" del PED di dicembre. Tempi e dosi di esempio, da confermare.
+RICETTE = [
+    ("foto:tagliolini", "Ricette", "Tagliolini al Gambero Rosso di Sicilia", "9 min", "2 persone", "Gambero Rosso Sicilia",
+     "Gambero Rosso di Sicilia Fish Atelier, 200 g di tagliolini freschi, 1 limone non trattato, una noce di burro, prezzemolo.",
+     ["Scalda i gamberi in padella con un filo d'olio, direttamente da surgelati: 4 minuti.",
+      "Cuoci i tagliolini per 2 minuti e saltali nella padella con il burro e un mestolo d'acqua di cottura.",
+      "Completa con scorza di limone grattugiata e prezzemolo, e servi subito."]),
+    ("foto:paccheri", "Ricette", "Paccheri, gamberi e datterino", "12 min", "2 persone", "Gamberi sgusciati",
+     "Gamberi sgusciati Fish Atelier, 200 g di paccheri, 250 g di pomodorini datterino, 1 spicchio d'aglio, basilico, olio extravergine d'oliva.",
+     ["Metti a cuocere i paccheri. Intanto rosola l'aglio nell'olio e aggiungi i datterini tagliati a metà.",
+      "Dopo 5 minuti unisci i gamberi da surgelati e cuoci altri 4 minuti.",
+      "Scola la pasta al dente, mantecala nel sugo e chiudi con il basilico."]),
+    ("gambero-intero", "Dettagli", "Gambero rosso agli agrumi di Sicilia", "5 min", "2 persone", "Gamberi interi",
+     "Gamberi Fish Atelier, 1 limone e 1 arancia rossa di Sicilia, olio extravergine d'oliva, sale in fiocchi.",
+     ["Scotta i gamberi in padella con un filo d'olio, un minuto per lato.",
+      "Condiscili con il succo di limone e di arancia rossa e un filo d'olio.",
+      "Completa con una pioggia di scorza grattugiata e il sale in fiocchi."]),
+    ("gambero", "Texture", "Gamberi, burrata e limone", "6 min", "2 persone", "Code di gambero",
+     "Code di gambero Fish Atelier, 1 burrata, 1 limone, olio extravergine d'oliva, pepe nero.",
+     ["Cuoci le code di gambero in padella con un filo d'olio per 4-5 minuti.",
+      "Apri la burrata al centro del piatto e adagia i gamberi intorno.",
+      "Rifinisci con scorza di limone, pepe e un filo d'olio a crudo."]),
+    ("polpo", "Dettagli", "Polpo su crema di patate", "8 min", "2 persone", "Polpo tagliato cotto",
+     "Polpo tagliato cotto Fish Atelier, 2 patate lessate, latte, olio extravergine d'oliva, paprika dolce, prezzemolo.",
+     ["Schiaccia le patate calde con un goccio di latte e olio fino a ottenere una crema.",
+      "Rosola il polpo in padella ben calda per 3-4 minuti, finché è dorato in superficie.",
+      "Servilo sulla crema con paprika, prezzemolo e un filo d'olio."]),
+    ("fette", "Dettagli", "Salmone su crema vellutata e germogli", "7 min", "2 persone", "Fette di salmone",
+     "Fette di salmone Fish Atelier, una crema vellutata a scelta (piselli, zucca o cavolfiore), germogli freschi, olio extravergine d'oliva.",
+     ["Cuoci le fette di salmone in padella, 3 minuti per lato, senza muoverle.",
+      "Scalda la crema e stendila a specchio nel piatto.",
+      "Adagia il salmone sulla crema e rifinisci con i germogli."]),
+]
+
+
+def ricetta(immagine, rubrica, titolo, tempo, persone, referenza, ingredienti, passi):
+    if immagine.startswith("foto:"):
+        nome = immagine.split(":")[1]
+        figura = foto(nome, "", "ricetta-foto", "(min-width: 861px) 12rem, 40vw", pos="50% 50%")
+        cls = " ricetta-oblo--foto"
+    else:
+        figura = tratto(immagine, "ricetta-tratto")
+        cls = ""
+    voci = "\n".join(f"              <li>{H.escape(p)}</li>" for p in passi)
+    return f'''        <li class="ricetta">
+          <div class="ricetta-oblo{cls}" aria-hidden="true">{figura}</div>
+          <p class="ricetta-rubrica"><em>{rubrica}</em></p>
+          <h3 class="ricetta-nome">{titolo}</h3>
+          <p class="ricetta-meta"><span>{tempo}</span><span>{persone}</span></p>
+          <p class="ricetta-ref">Con <em>{referenza}</em></p>
+          <details class="ricetta-dettagli">
+            <summary>Ingredienti e passaggi</summary>
+            <p class="ricetta-ingredienti">{H.escape(ingredienti)}</p>
+            <ol class="ricetta-passi">
+{voci}
+            </ol>
+          </details>
+        </li>'''
 
 
 page = f'''<!doctype html>
@@ -143,6 +237,7 @@ page = f'''<!doctype html>
       <li><a href="#rotta">Dal pack al piatto</a></li>
       <li><a href="#video">Video</a></li>
       <li><a href="#gamma">La gamma</a></li>
+      <li><a href="#ricette">Ricette</a></li>
       <li><a href="#prezzo">Il prezzo</a></li>
     </ul>
   </nav>
@@ -184,7 +279,7 @@ page = f'''<!doctype html>
     </div>
   </section>
 
-  <!-- ============ LA MATERIA PRIMA: le due specie disegnate ad acquerello, come tavole naturalistiche ============ -->
+  <!-- ============ LA MATERIA PRIMA: le due specie disegnate al tratto, come nella fascia del footer ============ -->
   <section class="materia" id="materia" aria-labelledby="materia-title" data-materia>
     <div class="wrap sezione-testa materia-testa">
       <h2 class="h2" id="materia-title">Da dove parte <em>il prezzo</em></h2>
@@ -193,13 +288,13 @@ page = f'''<!doctype html>
     <div class="wrap materia-grid">
       <div class="materia-specie">
         <article class="specie" data-specie aria-labelledby="specie-gambero">
-          <img class="specie-disegno" src="assets/img/decori/gambero-acquerello.webp" alt="Gambero disegnato ad acquerello blu" width="1400" height="1051" loading="lazy" decoding="async">
+          {tratto("gambero", "specie-disegno", alt="Gambero disegnato a tratto blu")}
           <p class="specie-n"><em>1 di 2</em></p>
           <h3 class="specie-nome" id="specie-gambero">Gambero</h3>
           <dl class="specie-voci">
             <div><dt>Preparazione:</dt><dd>In padella o sulla griglia per 5–8 minuti</dd></div>
-            <div><dt>Gusto:</dt><dd>Delicato e raffinato</dd></div>
-            <div><dt>Nutrienti:</dt><dd>Proteine e omega 3</dd></div>
+            <div><dt>Gusto:</dt><dd>Delicato e inconfondibile</dd></div>
+            <div><dt>Nutrienti:</dt><dd>Fonte naturale di proteine e omega 3</dd></div>
           </dl>
           <div class="specie-referenze">
             <p class="etichetta">Nelle referenze:</p>
@@ -207,11 +302,11 @@ page = f'''<!doctype html>
           </div>
         </article>
         <article class="specie" data-specie aria-labelledby="specie-polpo">
-          <img class="specie-disegno" src="assets/img/decori/polpo-intero.webp" alt="Polpo disegnato ad acquerello blu" width="687" height="626" loading="lazy" decoding="async">
+          {tratto("polpo", "specie-disegno", alt="Polpo disegnato a tratto blu")}
           <p class="specie-n"><em>2 di 2</em></p>
           <h3 class="specie-nome" id="specie-polpo">Polpo</h3>
           <dl class="specie-voci">
-            <div><dt>Antipasto:</dt><dd>Con patate schiacciate, emulsione al limone e prezzemolo fresco</dd></div>
+            <div><dt>Antipasto:</dt><dd>Su crema di patate: morbido al taglio, dorato in superficie</dd></div>
             <div><dt>Alla griglia:</dt><dd>Con purè di ceci, pomodorini confit e olive taggiasche</dd></div>
           </dl>
           <div class="specie-referenze">
@@ -223,11 +318,11 @@ page = f'''<!doctype html>
       <!-- su schermi larghi la tavola resta ferma e cambia disegno quando cambia la specie (stesse immagini degli articoli) -->
       <div class="materia-tavola" aria-hidden="true">
         <figure class="tavola-figura" data-tavola-figura>
-          <img src="assets/img/decori/gambero-acquerello.webp" alt="" width="1400" height="1051" loading="lazy" decoding="async">
+          {tratto("gambero", "")}
           <figcaption><em>Tav. I</em> Gambero</figcaption>
         </figure>
         <figure class="tavola-figura tavola-figura--polpo" data-tavola-figura>
-          <img src="assets/img/decori/polpo-intero.webp" alt="" width="687" height="626" loading="lazy" decoding="async">
+          {tratto("polpo", "")}
           <figcaption><em>Tav. II</em> Polpo</figcaption>
         </figure>
       </div>
@@ -246,20 +341,20 @@ page = f'''<!doctype html>
           </div>
           <div class="tappa-testo">
             <h3 class="tappa-titolo"><span class="tappa-n">1 di 3</span> Si apre la busta</h3>
-            <p>Il prodotto si vede dalle finestre: quello che compri è quello che mangi. Lorem ipsum dolor sit amet.</p>
+            <p>Il prodotto si vede dalle finestre: quello che compri è quello che mangi. Si sceglie prima di cucinare.</p>
           </div>
         </li>
         <li class="tappa" data-tappa>
           <p class="tappa-parola" aria-hidden="true"><em>Ricetta</em></p>
           <div class="oblo oblo--tappa">
             <div class="oblo-interno oblo-interno--carta oblo-interno--ricetta">
-              {decoro("polpo-intero", "ricetta-polpo", 687, 626)}
+              {decoro("polpo", "ricetta-polpo")}
               <p class="ricetta-menu"><span>Polpo e patate</span><em>olio, limone, prezzemolo</em></p>
             </div>
           </div>
           <div class="tappa-testo">
             <h3 class="tappa-titolo"><span class="tappa-n">2 di 3</span> Pochi minuti in padella</h3>
-            <p>Direttamente da surgelato, senza scongelare: la ricetta è già fatta. Consectetur adipiscing elit.</p>
+            <p>Direttamente da surgelato, senza scongelare: la ricetta è già fatta, con pochi ingredienti scelti.</p>
           </div>
         </li>
         <li class="tappa" data-tappa>
@@ -269,7 +364,7 @@ page = f'''<!doctype html>
           </div>
           <div class="tappa-testo">
             <h3 class="tappa-titolo"><span class="tappa-n">3 di 3</span> Un piatto da ristorante</h3>
-            <p>Il risultato che il cliente porta in tavola. Ut enim ad minim veniam, quis nostrud exercitation.</p>
+            <p>Il risultato che il cliente porta in tavola: pochi passaggi, un piatto da ristorante. Si riconosce quando si serve.</p>
           </div>
         </li>
       </ol>
@@ -280,12 +375,12 @@ page = f'''<!doctype html>
   <section class="video" id="video" aria-labelledby="video-title">
     <div class="wrap sezione-testa">
       <h2 class="h2" id="video-title">Dal pack al piatto, <em>in un minuto</em></h2>
-      <p>Il video della preparazione: lo stesso che proietteremo allo stand. Lorem ipsum dolor sit amet.</p>
+      <p>Il video della preparazione, lo stesso che proietteremo allo stand: dalla busta al piatto finito.</p>
     </div>
     <div class="video-cornice" data-video>
       <!-- SOSTITUIRE con <video controls playsinline poster="..."> -->
       <div class="video-segnaposto" role="img" aria-label="Segnaposto del video Dal pack al piatto">
-        {decoro("polpo-spirale", "video-polpo", 556, 900)}
+        {decoro("polpo-chiaro", "video-polpo")}
         <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
         <span class="segnaposto">Video: polpo e patate, dal pack al piatto · 60 s</span>
       </div>
@@ -332,25 +427,37 @@ page = f'''<!doctype html>
     <button class="scheda-chiudi" type="button" data-chiudi aria-label="Chiudi la scheda"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </dialog>
 
+  <!-- ============ LE RICETTE DELL'ATELIER (dal PED, di esempio) ============ -->
+  <section class="ricette" id="ricette" aria-labelledby="ricette-title">
+    <div class="wrap sezione-testa">
+      <h2 class="h2" id="ricette-title">Le ricette <em>dell'Atelier</em></h2>
+      <p>Un grande piatto parte sempre da una materia prima di qualità. Sei ricette con le nostre referenze, quasi tutte sotto i dieci minuti.</p>
+    </div>
+    <ul class="wrap ricette-griglia">
+{"\n".join(ricetta(*r) for r in RICETTE)}
+    </ul>
+    <p class="wrap ricette-nota">Ricette di esempio dal piano editoriale: tempi e dosi da confermare.</p>
+  </section>
+
   <!-- ============ PERCHÉ PREMIUM: impaginato come il menù approvato ============ -->
   <section class="valore" id="prezzo" aria-labelledby="valore-title">
-    {decoro("tentacolo-ricciolo", "valore-polpo valore-polpo--1", 390, 900, " data-deriva")}
-    {decoro("tentacolo-lungo", "valore-polpo valore-polpo--2", 341, 900, " data-deriva")}
-    {decoro("polpo-esse", "valore-polpo valore-polpo--3", 563, 837, " data-deriva")}
+    {decoro("seppia", "valore-polpo valore-polpo--1", " data-deriva")}
+    {decoro("calamaro", "valore-polpo valore-polpo--2", " data-deriva")}
+    {decoro("polpo", "valore-polpo valore-polpo--3", " data-deriva")}
     <div class="wrap valore-wrap">
       <h2 class="marchio valore-titolo" id="valore-title"><span class="marchio-grande">Il prezzo</span><em class="marchio-piccolo">in tre portate</em></h2>
       <ol class="valore-lista">
         <li class="valore-voce" data-valore>
           <h3 class="valore-parola">Materia prima</h3>
-          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Da dove arriva il pescato e perché è quello e non un altro.</p>
+          <p>Nasce dalla selezione rigorosa delle materie prime, dal rispetto per il mare e dalla cura di chi lavora ogni prodotto con competenza.</p>
         </li>
         <li class="valore-voce" data-valore>
           <h3 class="valore-parola">Ricetta</h3>
-          <p>Sed do eiusmod tempor incididunt ut labore. Gli ingredienti, le dosi e la cottura pensati da chi lavora in cucina.</p>
+          <p>Il gusto del ristorante comincia da ciò che metti in pentola: pochi ingredienti e una cottura pensata da chi lavora in cucina.</p>
         </li>
         <li class="valore-voce" data-valore>
           <h3 class="valore-parola">Nel piatto</h3>
-          <p>Ut enim ad minim veniam. Quello che il cliente trova a tavola: consistenza, sapore, porzione.</p>
+          <p>La qualità si vede prima e dopo la cottura. Si sceglie prima di cucinare, si riconosce quando si serve.</p>
         </li>
       </ol>
     </div>
@@ -361,7 +468,7 @@ page = f'''<!doctype html>
     <div class="wrap buyer-grid">
       <div class="buyer-testo">
         <h2 class="h2" id="buyer-title">Venite ad assaggiare <em>a Marca</em></h2>
-        <p class="buyer-lead">Allo stand cuciniamo le novità dal vivo. Prenotate un assaggio, uno showcooking o un incontro con il commerciale. Lorem ipsum dolor sit amet.</p>
+        <p class="buyer-lead">Allo stand cuciniamo le novità dal vivo. Prenotate un assaggio, uno showcooking o un incontro con il commerciale.</p>
         <dl class="fiera">
           <div><dt>Quando</dt><dd>00–00 gennaio 2027</dd></div>
           <div><dt>Dove</dt><dd>BolognaFiere, padiglione 00, stand 00</dd></div>
@@ -426,7 +533,7 @@ page = f'''<!doctype html>
       <li><a href="#">Privacy e cookie</a></li>
     </ul>
   </div>
-  <div class="wrap footer-legale"><p>Prodotto da Ragione sociale S.p.A., via Lorem Ipsum 00, 00000 Città (XX), P. IVA 00000000000</p></div>
+  <div class="wrap footer-legale"><p>Prodotto da Ragione sociale S.p.A., via Indirizzo 00, 00000 Città (XX), P. IVA 00000000000</p></div>
 </footer>
 
 <script src="assets/js/main.bundle.js" defer></script>

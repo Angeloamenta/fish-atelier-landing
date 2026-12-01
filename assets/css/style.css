@@ -456,6 +456,45 @@ html.js .referenza-scheda .scheda-voci { display: none; }
 .scheda-voci dt { font-size: var(--fs-17); text-transform: uppercase; letter-spacing: 0.05em; }
 .scheda-voci dd { font-size: var(--fs-21); font-style: italic; color: var(--ardesia); }
 
+/* ==========================================================================
+   LE RICETTE DELL'ATELIER — impaginate come un menù: oblò, nome, tempo
+   ========================================================================== */
+.ricette { padding-block: var(--space-24); }
+.ricette-griglia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16) var(--space-12); }
+.ricetta { display: flex; flex-direction: column; align-items: flex-start; padding-top: var(--space-8); border-top: 1px solid var(--filo); }
+.ricetta-oblo {
+  display: grid; place-items: center;
+  width: clamp(7.5rem, 11vw, 10rem); aspect-ratio: 1;
+  margin-bottom: var(--space-6);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--carta-chiara);
+  box-shadow: inset 0 0 0 1px var(--filo);
+}
+.ricetta-oblo--foto { background: var(--velluto); box-shadow: 0 18px 30px -18px rgb(10 26 39 / 0.6); }
+.ricetta-foto { width: 100%; height: 100%; object-fit: cover; }
+.ricetta-tratto { width: 78%; height: auto; }
+.ricetta-rubrica { font-size: var(--fs-17); color: var(--accento-testo); }
+.ricetta-nome { margin-top: var(--space-1); font-weight: 400; font-size: var(--fs-34); line-height: 1.05; text-wrap: balance; }
+.ricetta-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-4); font-size: var(--fs-21); font-variant-numeric: tabular-nums; }
+.ricetta-meta span:first-child { font-style: italic; color: var(--accento-testo); }
+.ricetta-ref { margin-top: var(--space-1); font-size: var(--fs-17); color: var(--secondario); }
+.ricetta-dettagli { width: 100%; margin-top: auto; padding-top: var(--space-4); }
+.ricetta-dettagli > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 2.75rem;
+  border-top: 1px solid var(--filo);
+  list-style: none; cursor: pointer;
+  font-size: var(--fs-17); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.ricetta-dettagli > summary::-webkit-details-marker { display: none; }
+.ricetta-dettagli > summary::after { content: "+"; font-size: var(--fs-26); line-height: 1; }
+.ricetta-dettagli[open] > summary::after { content: "−"; }
+.ricetta-ingredienti { margin-top: var(--space-2); font-size: var(--fs-17); font-style: italic; color: var(--secondario); }
+.ricetta-passi { counter-reset: passo; display: grid; gap: var(--space-3); margin-top: var(--space-4); padding: 0; list-style: none; }
+.ricetta-passi li { counter-increment: passo; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2); font-size: var(--fs-17); line-height: 1.4; }
+.ricetta-passi li::before { content: counter(passo) "."; font-style: italic; font-size: var(--fs-21); line-height: 1.1; color: var(--accento-testo); }
+.ricette-nota { margin-top: var(--space-12); font-size: var(--fs-17); color: var(--secondario); }
+
 /* ---------- La busta: il pack vero con le finestre trasparenti ---------- */
 .busta {
   position: relative; aspect-ratio: 1 / 1.13; border-radius: 5px; overflow: hidden;
@@ -589,8 +628,12 @@ html.js .referenza-scheda .scheda-voci { display: none; }
    ========================================================================== */
 @media (max-width: 1100px) {
   .main-nav ul { gap: var(--space-4); }
+  .ricette-griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* sei voci di menu e il bottone non ci stanno insieme: il bottone si accorcia in "Prenota" */
   .cta-coda { display: none; }
+}
+@media (max-width: 960px) {
+  .main-nav ul { gap: var(--space-3); } /* sei voci: sotto i 960px lo spazio tra le voci si stringe per non toccare il bottone */
 }
 @media (max-width: 860px) {
   :root { --header-h: 4.25rem; --oblo-r: min(34vmin, 11rem); --logo-w: 4.25rem; --logo-s: 0.6; }
@@ -622,6 +665,7 @@ html.js .referenza-scheda .scheda-voci { display: none; }
   .fiera > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
   .site-header > .btn { min-height: 2.75rem; padding: 0 var(--space-4); font-size: var(--fs-17); }
   .referenza { flex-basis: 72vw; }
+  .ricette-griglia { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
 }
 
 /* ---------- Motion ridotto ---------- */
