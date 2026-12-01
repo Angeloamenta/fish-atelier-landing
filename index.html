@@ -78,7 +78,7 @@
         <img class="h-oblo-foto" src="assets/img/hero/oblo-vuota-1200.webp" srcset="assets/img/hero/oblo-vuota-760.webp 760w, assets/img/hero/oblo-vuota-1200.webp 1200w" sizes="(max-width: 860px) 86vw, 64vh" alt="" width="1200" height="1200" aria-hidden="true">
         <img class="h-oblo-foto h-oblo-piena" data-h-piena src="assets/img/hero/oblo-piena-1200.webp" srcset="assets/img/hero/oblo-piena-760.webp 760w, assets/img/hero/oblo-piena-1200.webp 1200w" sizes="(max-width: 860px) 86vw, 64vh" alt="Paccheri con gamberi e datterino nel piatto" width="1200" height="1200">
         <svg class="h-fumo" data-h-fumo viewBox="0 0 400 400" aria-hidden="true">
-          <defs><filter id="fumo-sfoca" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="34"/><feGaussianBlur stdDeviation="7"/></filter></defs>
+          <defs><linearGradient id="fumo-sfuma" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.25" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="fumo-sfoca" x="-60%" y="-60%" width="220%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.01 0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="46"/><feGaussianBlur stdDeviation="11"/></filter></defs>
           <g filter="url(#fumo-sfoca)">
             <path class="h-fumo-filo" d="M170 300 C150 250 200 220 175 170 C155 130 190 100 180 60" />
             <path class="h-fumo-filo" d="M205 305 C225 255 185 225 210 175 C230 135 200 105 215 55" />
@@ -92,6 +92,7 @@
       <!-- la busta selezionata, in 3D: fronte con il prodotto nelle finestre, retro con i dati -->
       <div class="h-pack" data-h-pack aria-hidden="true">
         <div class="h-pack-giro" data-h-pack-giro>
+          <span class="h-pack-fianco h-pack-fianco--sx"></span><span class="h-pack-fianco h-pack-fianco--dx"></span>
           <div class="h-pack-faccia h-pack-fronte">
             <div class="busta busta--hero">
               <span class="busta-prodotto busta-prodotto--foto"></span>

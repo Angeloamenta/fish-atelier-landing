@@ -3,10 +3,12 @@
 
    Cosa fa:    la sezione resta ferma e lo scroll guida una sola sequenza:
                1. la giostra delle buste scorre e si ferma sui Gamberi sgusciati;
-               2. la busta scelta ruota in 3D e si strappa in alto ("si apre");
-               3. sotto si apre l'oblò sul piatto vuoto, la busta si inclina e
-                  versa gamberi, paccheri e pomodorini ("5–9 minuti in padella");
-               4. il fumo sale e il piatto si riempie ("nel piatto"), poi la firma.
+               2. la busta scelta resta sola; prima della rotazione due tooltip
+                  ("si apre facilmente", "5–9 minuti in padella"), poi gira in 3D
+                  (ha uno spessore: a metà giro non diventa un foglio) e si strappa;
+               3. l'oblò si apre con un cerchio che si allarga, la busta si inclina,
+                  scuote e versa gamberi, paccheri e pomodorini nel piatto vuoto;
+               4. il piatto si riempie, sale il fumo ("nel piatto"), poi la firma.
    Perché:     il prodotto è il protagonista dall'inizio alla fine; i reference
                (Agrumea per la giostra, Hungry Tiger per il prodotto che si muove)
                chiedono un solo gesto lungo, non tanti effetti sparsi.
@@ -41,6 +43,9 @@ const SEL = {
   tips: '[data-h-tip]',
   steps: '[data-h-passi] li',
   signature: '[data-h-firma]',
+  signatureParts: '[data-h-firma] .firma > span, [data-h-firma] .h-firma-link',
+  photos: '[data-h-oblo] .h-oblo-foto',
+  sheen: '.busta--hero .busta-riflesso',
 };
 
 // --- geometria (frazioni del diametro dell'oblò, misurate sulla foto ritagliata) ---
@@ -53,10 +58,16 @@ const MOUTH = { x: -0.07, y: -0.3 };         // dove sta la bocca mentre versa (
 // --- giostra ---
 const CAROUSEL_START = 1;                    // indice della busta al centro quando si arriva
 const CAROUSEL_SCALE = 0.82;                 // la busta centrale nella giostra; diventa 1 quando è scelta
-const TILT_DEG = 9;                          // inclinazione delle buste laterali, come i vasetti di Agrumea
+const TILT_DEG = 4;                          // inclinazione delle buste laterali: poca, tutte verso il centro
+const ARC = 0.035;                           // quanto scendono le buste lontane dal centro (frazione della larghezza busta)
 
-// --- tempi della sequenza (unità della timeline: 10 = tutta la hero) ---
-const T = { carousel: 3, handoff: 3, turn: 3.6, tear: 4.6, open: 5, pour: 6, fill: 7.6, out: 7.8, sign: 8.6, end: 10 };
+// --- tempi della sequenza (unità della timeline: 10,6 = tutta la hero) ---
+const T = {
+  carousel: 3, handoff: 3, tip1: 3.5, tip2: 3.9, turn: 4.4, tear: 5.5,
+  open: 5.9, pour: 7, fill: 8.4, out: 8.6, sign: 9.2, end: 10.6,
+};
+const POUR_SPREAD = 0.9;                     // in quanto tempo escono tutti i pezzi
+const FALL = 0.55;                           // durata della caduta di un pezzo
 
 const PIECE_ORDER_SEED = 7;                  // per avere sempre gli stessi spostamenti casuali
 
@@ -149,14 +160,15 @@ export function setupHero({ reducedMotion, openCard, getLenis }) {
       const distance = index - carousel.pos;
       const away = Math.abs(distance);
       const isChosen = index === chosenIndex;
-      const leaving = isChosen ? 0 : carousel.exit;
+      // escono prima le vicine, poi le lontane: un'onda, non un blocco
+      const leaving = isChosen ? 0 : gsap.utils.clamp(0, 1, carousel.exit * 1.6 - Math.min(away, 4) * 0.15);
       // dopo il passaggio di consegne la busta scelta della giostra resta nascosta: c'è quella in 3D
       const handedOff = isChosen && carousel.exit > 0;
       gsap.set(item, {
         x: distance * geo.spacing,
-        y: distance * distance * geo.pw * 0.05 + leaving * geo.ph * 0.6,
-        rotation: distance * TILT_DEG,
-        scale: CAROUSEL_SCALE * (1 - Math.min(away, 3) * 0.12),
+        y: Math.min(away, 3) ** 2 * geo.pw * ARC + leaving * geo.ph * 0.7,
+        rotation: gsap.utils.clamp(-1.5, 1.5, distance) * TILT_DEG,
+        scale: CAROUSEL_SCALE * (1 - Math.min(away, 3) * 0.1),
         autoAlpha: handedOff ? 0 : gsap.utils.clamp(0, 1, 1.9 - away * 0.42) * (1 - leaving),
         zIndex: 100 - Math.round(away * 10),
       });
@@ -170,8 +182,8 @@ export function setupHero({ reducedMotion, openCard, getLenis }) {
 
   /* ---------- stati discreti: fumo, passaggio attivo, frecce ---------- */
   function setDiscreteState(time) {
-    steam.classList.toggle('is-vivo', time > T.pour + 0.8);
-    const activeStep = time >= T.fill ? 2 : time >= T.pour ? 1 : time >= T.turn ? 0 : -1;
+    steam.classList.toggle('is-vivo', time > T.fill - 0.2);
+    const activeStep = time >= T.fill ? 2 : time >= T.tip2 ? 1 : time >= T.tip1 ? 0 : -1;
     steps.forEach((step, index) => step.classList.toggle('is-attivo', index === activeStep));
     if (arrows) arrows.hidden = time > T.carousel - 0.2;
   }
@@ -179,8 +191,11 @@ export function setupHero({ reducedMotion, openCard, getLenis }) {
   /* ---------- la sequenza ---------- */
   measure();
   gsap.set(pack, { scale: CAROUSEL_SCALE });
-  gsap.set(porthole, { scale: 0, autoAlpha: 0 });
+  gsap.set(tips, { y: 10 });
+  gsap.set(SEL.signatureParts, { autoAlpha: 0, y: 24 });
   placeCarousel();
+  // su telefono i tooltip stanno uno sopra l'altro in basso: uno alla volta
+  const isNarrow = () => window.matchMedia('(max-width: 860px)').matches;
 
   const timeline = gsap.timeline({
     defaults: { ease: 'none' },
@@ -191,34 +206,45 @@ export function setupHero({ reducedMotion, openCard, getLenis }) {
   timeline
     .to(carousel, { pos: chosenIndex, duration: T.carousel, ease: 'power1.inOut', onUpdate: placeCarousel }, 0)
     .to(SEL.background, { xPercent: -8, duration: T.open, ease: 'none' }, 0)
-    // passaggio di consegne: la busta della giostra lascia il posto a quella in 3D, identica
+    // passaggio di consegne: la busta della giostra lascia il posto a quella in 3D, identica e nello stesso punto
     .set(pack, { autoAlpha: 1 }, T.handoff)
-    .to(carousel, { exit: 1, duration: 0.6, ease: 'power2.in', onUpdate: placeCarousel }, T.handoff)
-    .to([SEL.title, SEL.footer], { autoAlpha: 0, y: -16, duration: 0.5 }, T.handoff)
-    .to('[data-h-passi]', { autoAlpha: 1, duration: 0.4 }, T.turn)
+    .to(carousel, { exit: 1, duration: 0.7, ease: 'power2.in', onUpdate: placeCarousel }, T.handoff)
+    .to([SEL.title, SEL.footer], { autoAlpha: 0, y: -16, duration: 0.5, ease: 'power2.out' }, T.handoff)
+    .to(pack, { scale: 1, y: () => -geo.h * 0.02, duration: 0.5, ease: 'power3.out' }, T.handoff + 0.1)
+    .to('[data-h-passi]', { autoAlpha: 1, duration: 0.4 }, T.tip1)
 
-    // 2. la busta cresce, gira su se stessa e si strappa
-    .to(pack, { scale: 1, duration: 0.6, ease: 'power2.out' }, T.turn)
-    .fromTo(packTurn, { rotationY: 0, rotationX: 0 }, { rotationY: 360, duration: 1, ease: 'power2.inOut' }, T.turn)
-    .to(packTurn, { rotationX: 8, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, T.turn)
-    .to(tips[0], { autoAlpha: 1, y: 0, duration: 0.3 }, T.turn + 0.7)
-    .fromTo(SEL.tear, { rotation: 0, x: 0, y: 0, autoAlpha: 1 }, { rotation: -16, x: () => geo.pw * 0.18, y: () => -geo.ph * 0.18, autoAlpha: 0, duration: 0.4, ease: 'power2.in' }, T.tear)
-    .to(SEL.mouth, { autoAlpha: 1, duration: 0.2 }, T.tear + 0.15)
+    // 2. prima della rotazione: i due tooltip attorno alla busta
+    .to(tips[0], { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' }, T.tip1)
+    .to(tips[0], { autoAlpha: () => (isNarrow() ? 0 : 1), duration: 0.2 }, T.tip2 - 0.1)
+    .to(tips[1], { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' }, T.tip2)
+    .to([tips[0], tips[1]], { autoAlpha: 0, y: -8, duration: 0.25 }, T.turn)
 
-    // 3. si apre l'oblò; la busta sale, si inclina e versa nel piatto
-    .to(tips[0], { autoAlpha: 0, duration: 0.25 }, T.open)
+    // la busta gira su se stessa: un giro intero, con un'inclinazione e un piccolo salto
+    .fromTo(packTurn, { rotationY: 0 }, { rotationY: 360, duration: 1, ease: 'power2.inOut' }, T.turn)
+    .to(packTurn, { rotationX: 10, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, T.turn)
+    .to(pack, { y: () => -geo.h * 0.05, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, T.turn)
+    .fromTo(SEL.sheen, { xPercent: -25 }, { xPercent: 25, duration: 1, ease: 'power2.inOut' }, T.turn)
+
+    // lo strappo: la striscia si solleva da destra, poi vola via; la busta ha un piccolo scatto
+    .to(SEL.tear, { rotation: -7, duration: 0.15, ease: 'power1.out' }, T.tear)
+    .to(SEL.tear, { rotation: -30, x: () => -geo.pw * 0.1, y: () => -geo.ph * 0.32, autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, T.tear + 0.15)
+    .to(packTurn, { rotation: -3, duration: 0.08, ease: 'power1.out', yoyo: true, repeat: 1 }, T.tear + 0.15)
+    .to(SEL.mouth, { autoAlpha: 1, duration: 0.2 }, T.tear + 0.25)
+
+    // 3. l'oblò si apre allargandosi dal centro; la busta va sopra il piatto e si inclina
     .to(SEL.background, { autoAlpha: 0, duration: 0.6 }, T.open)
-    .to(porthole, { scale: 1, autoAlpha: 1, duration: 0.8, ease: 'power3.out' }, T.open)
+    .fromTo(porthole, { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', duration: 1, ease: 'power3.out' }, T.open)
+    .fromTo(SEL.photos, { scale: 1.15 }, { scale: 1, duration: 1.2, ease: 'power2.out' }, T.open)
     .to(pack, {
       x: () => geo.pourX, y: () => geo.pourY, scale: () => geo.pourScale, rotation: POUR_ANGLE,
-      duration: 0.9, ease: 'power2.inOut',
+      duration: 1, ease: 'power3.inOut',
     }, T.open + 0.1)
-    .to(tips[1], { autoAlpha: 1, y: 0, duration: 0.3 }, T.pour + 0.1);
+    // mentre versa la busta scuote: due colpi di polso
+    .to(pack, { rotation: POUR_ANGLE + 7, duration: 0.18, ease: 'sine.inOut', yoyo: true, repeat: 3 }, T.pour);
 
   pieces.forEach((piece, index) => {
     const jitter = pieceJitter[index];
-    const start = T.pour + jitter.delay * 1.1;
-    const fall = 0.55;
+    const start = T.pour + jitter.delay * POUR_SPREAD;
     timeline
       .fromTo(piece,
         {
@@ -226,25 +252,23 @@ export function setupHero({ reducedMotion, openCard, getLenis }) {
           y: () => geo.mouthY + jitter.start[1] * geo.d * 0.03 - jitter.size / 2,
           rotation: 0, scale: 0.7, autoAlpha: 0,
         },
-        { x: () => geo.bowlX + jitter.end[0] * BOWL.rx * geo.d - jitter.size / 2, rotation: jitter.spin, scale: 0.95, duration: fall }, start)
-      .to(piece, { autoAlpha: 1, duration: 0.08 }, start)
-      .to(piece, { y: () => geo.bowlY + jitter.end[1] * BOWL.ry * geo.d - jitter.size / 2, duration: fall, ease: 'power2.in' }, start)
+        { x: () => geo.bowlX + jitter.end[0] * BOWL.rx * geo.d - jitter.size / 2, rotation: jitter.spin, scale: 0.95, duration: FALL }, start)
+      .to(piece, { autoAlpha: 1, duration: 0.06 }, start + 0.04)
+      // la caduta accelera (gravità), il resto del movimento è lineare
+      .to(piece, { y: () => geo.bowlY + jitter.end[1] * BOWL.ry * geo.d - jitter.size / 2, duration: FALL, ease: 'power2.in' }, start)
       // atterrati, si fondono nel piatto pronto
-      .to(piece, { autoAlpha: 0, scale: 0.8, duration: 0.35 }, T.fill + 0.2);
+      .to(piece, { autoAlpha: 0, scale: 0.85, duration: 0.35 }, T.fill + 0.15);
   });
 
-  // 4. il piatto si riempie, la busta esce, la firma
+  // 4. il piatto si riempie, sale il fumo, la busta esce, la firma
   timeline
-    .to(SEL.fullPlate, { autoAlpha: 1, duration: 0.6 }, T.fill)
-    .to(steam, { autoAlpha: 1, duration: 0.6 }, T.pour + 0.8)
-    .to(tips[1], { autoAlpha: 0, duration: 0.25 }, T.fill)
-    .to(tips[2], { autoAlpha: 1, y: 0, duration: 0.3 }, T.fill + 0.2)
+    .fromTo(SEL.fullPlate, { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: 'power2.out' }, T.fill)
+    .to(steam, { autoAlpha: 1, duration: 0.8 }, T.fill)
+    .to(tips[2], { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' }, T.fill + 0.2)
     .to(pack, { y: () => geo.pourY - geo.h * 0.7, rotation: POUR_ANGLE - 40, autoAlpha: 0, duration: 0.8, ease: 'power2.in' }, T.out)
-    .to(SEL.signature, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, T.sign)
-    .to({}, { duration: T.end - T.sign - 0.6 });
-
-  gsap.set(tips, { y: 10 });
-  gsap.set(SEL.signature, { y: 20 });
+    .set(SEL.signature, { autoAlpha: 1 }, T.sign)
+    .to(SEL.signatureParts, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'power3.out' }, T.sign)
+    .to({}, { duration: 0.6 }, T.end - 0.6);
 
   const trigger = ScrollTrigger.create({
     trigger: hero,
