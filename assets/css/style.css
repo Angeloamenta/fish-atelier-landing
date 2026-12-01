@@ -226,7 +226,7 @@ html:not(.js) .rotta-barra { display: none; }
    "riduci movimento") è una fila di buste, l'oblò con il piatto pronto e i tre passaggi.
    ========================================================================== */
 .hero {
-  --pw: clamp(13rem, 19vw, 19rem);          /* larghezza della busta in primo piano */
+  --pw: clamp(14rem, 22vw, 23rem);          /* larghezza della busta in primo piano */
   --ph: calc(var(--pw) * 1.13);
   --d: min(66svh, 46vw);                    /* diametro dell'oblò */
   --oy: 60%;                                /* centro verticale dell'oblò */
@@ -300,6 +300,10 @@ html:not(.js) .rotta-barra { display: none; }
 .h-pezzi { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .h-pezzo { position: absolute; left: 0; top: 0; width: calc(var(--d) * 0.1); height: auto; opacity: 0; will-change: transform; filter: drop-shadow(0 6px 8px rgb(10 26 39 / 0.45)); }
 
+/* --- le buste in 3D: un solo canvas sopra l'oblò; le buste HTML restano per nome, clic e tastiera --- */
+.h-3d { position: absolute; inset: 0; z-index: 5; display: block; width: 100%; height: 100%; pointer-events: none; }
+.hero.is-3d .busta--giostra { opacity: 0; }
+.hero:not(.is-3d) .h-3d { display: none; }
 /* --- la busta in 3D --- */
 .h-pack { position: absolute; left: 50%; top: 52%; z-index: 5; width: var(--pw); translate: -50% -50%; perspective: 1400px; opacity: 0; pointer-events: none; }
 .h-pack-giro { position: relative; transform-style: preserve-3d; }

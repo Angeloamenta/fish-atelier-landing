@@ -234,7 +234,9 @@ def span_busta(markup):
 def giostra_voce(nome):
     inc, tinta = TUTTE[nome]
     scelta = ' data-giostra-scelta' if nome == GIOSTRA_SCELTA else ''
-    return (f'          <li class="giostra-voce" data-giostra-voce{scelta}>'
+    # la texture della busta in 3D (catturata dalla busta HTML, vedi tools/cattura-texture.py)
+    tex = 'scelta-fronte' if nome == GIOSTRA_SCELTA else slug(nome)
+    return (f'          <li class="giostra-voce" data-giostra-voce{scelta} data-tex="{tex}">'
             f'<button class="giostra-pack" type="button" data-ref="ref-{slug(nome)}" aria-label="{H.escape(nome)}: apri la scheda">'
             f'{span_busta(pack(nome, inc, tinta, " busta--giostra", lazy=False))}'
             f'<span class="giostra-nome">{H.escape(nome)}</span></button></li>')
@@ -330,29 +332,8 @@ page = f'''<!doctype html>
       <div class="h-pezzi" data-h-pezzi aria-hidden="true">{pezzi}</div>
 
       <!-- la busta selezionata, in 3D: fronte con il prodotto nelle finestre, retro con i dati -->
-      <div class="h-pack" data-h-pack aria-hidden="true">
-        <div class="h-pack-giro" data-h-pack-giro>
-          <span class="h-pack-fianco h-pack-fianco--sx"></span><span class="h-pack-fianco h-pack-fianco--dx"></span>
-          <div class="h-pack-faccia h-pack-fronte">
-            <div class="busta busta--hero">
-              <span class="busta-prodotto busta-prodotto--foto"></span>
-              <img src="assets/img/pack-finestre.webp" alt="" width="1024" height="1024" draggable="false">
-              <span class="busta-riflesso"></span>
-            </div>
-            <span class="h-bocca" data-h-bocca></span>
-            <span class="h-strappo" data-h-strappo><span class="h-strappo-tacca"></span></span>
-          </div>
-          <div class="h-pack-faccia h-pack-retro">
-            <img src="assets/img/logo-fa-chiaro.webp" alt="" width="361" height="488">
-            <p class="h-retro-nome">Gamberi sgusciati</p>
-            <dl class="h-retro-dati">
-              <div><dt>Peso netto</dt><dd>500 g</dd></div>
-              <div><dt>In padella</dt><dd>5–8 min</dd></div>
-              <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
-            </dl>
-          </div>
-        </div>
-      </div>
+      <!-- le buste in 3D (src/hero3d.js): sopra l'oblò, sotto i tooltip -->
+      <canvas class="h-3d" data-h-3d aria-hidden="true"></canvas>
 
       <!-- i tre passaggi: si apre, in padella, nel piatto -->
       <p class="h-tip h-tip--1" data-h-tip><span class="h-tip-n">1</span><span><strong>Si apre facilmente</strong> Basta uno strappo, senza forbici</span></p>
@@ -570,6 +551,7 @@ page = f'''<!doctype html>
   <div class="wrap footer-legale"><p>Prodotto da Ragione sociale S.p.A., via Indirizzo 00, 00000 Città (XX), P. IVA 00000000000</p></div>
 </footer>
 
+<script src="assets/js/texture-3d.js" defer></script>
 <script src="assets/js/main.bundle.js" defer></script>
 </body>
 </html>

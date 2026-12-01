@@ -9,7 +9,7 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 - **Pattern:** il marchio "La gamma *dell'Atelier*" con la barra blu sotto, come "i MENÙ dell'Atelier"; la scheda materia prima come il post "Gambero"; le tre voci del prezzo come il menù di Natale, con i polpi ad acquerello.
 
 ## Sezioni (1/12: il prodotto va al primo posto)
-1. **Hero:** giostra orizzontale delle buste che scorre con lo scroll e si ferma sui Gamberi sgusciati; la busta gira (retro con peso, minuti in padella, conservazione), si strappa e versa i gamberi nel piatto, che passa da vuoto a pronto con il fumo. Tooltip: si apre facilmente → 5–9 minuti in padella → nel piatto. Chiude con "i piatti *dell'Atelier*". Clic su una busta: apre la sua scheda; frecce < > per scorrere.
+1. **Hero (buste in 3D, three.js):** giostra orizzontale delle buste che scorre con lo scroll e si ferma sui Gamberi sgusciati; la busta gira (retro con peso, minuti in padella, conservazione), si strappa e versa i gamberi nel piatto, che passa da vuoto a pronto con il fumo. Tooltip: si apre facilmente → 5–9 minuti in padella → nel piatto. Chiude con "i piatti *dell'Atelier*". Clic su una busta: apre la sua scheda; frecce < > per scorrere.
 2. **I prodotti *dell'Atelier*** (le 17 referenze con scheda), 3. **Le ricette, *in video***, 4. **Le ricette *dell'Atelier*** (3×2), 5. **Tracciabilità**, 6. **Sostenibilità** con loghi dimostrativi, 7. **I valori** (Qualità, Gusto, Praticità), 8. **Buyer e form**, 9. **Footer.**
 - Header: Prodotti · Video · Ricette — logo — Tracciabilità · Sostenibilità + "Prenota un assaggio".
 - Materia prima e "Dal pack al piatto" sono nascoste (branch `backup/v5-con-materia`).
