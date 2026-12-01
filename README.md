@@ -14,7 +14,9 @@ assets/img/incisioni/         disegni degli ingredienti, colorati via CSS mask
 assets/fonts/                 Instrument Serif tondo e corsivo — OFL
 assets/img/foto/              foto approvate (paccheri, tagliolini) in due larghezze
 assets/img/tratto/            gambero, polpo e gli altri disegni al tratto della fascia del footer, vettorializzati in SVG (tools/vettorializza-tratto.py)
-src/main.js                   oblò, contatori, palco, nastro, scheda, form
+src/main.js                   avvio, contatori, scheda prodotto, form
+src/hero.js                   hero: giostra delle buste → busta 3D → versa nel piatto (GSAP + ScrollTrigger)
+assets/img/hero/              piatto vuoto/pieno, gamberi ritagliati (pezzo-0…5), gamberi nelle finestre della busta
 tools/genera-index.py         le 17 referenze in una lista: si cambia lì e si rigenera
 tools/genera-incisioni.py     rigenera incisioni.css se cambi o aggiungi un disegno
 ```
@@ -28,8 +30,8 @@ python3 tools/genera-index.py  # rigenera index.html dalle referenze
 
 ## Dove intervenire
 - **Foto:** la hero usa i paccheri, la tappa Piatto i tagliolini. Segnaposto rimasti (video) marcati con `<!-- SOSTITUIRE -->`.
-- **Hero:** `setupHeroScroll()`; durata del blocco `end: '+=160%'`.
-- **Palco:** `setupRoute()`; durata `window.innerHeight * 2.6`.
+- **Hero:** `src/hero.js`. Le fasi stanno nell'oggetto `T` (giostra, rotazione, strappo, versata, piatto pieno, firma); la durata in scroll è `window.innerHeight * 6`. Le buste della giostra e quella selezionata sono `GIOSTRA` e `GIOSTRA_SCELTA` in `tools/genera-index.py`. Con "riduci movimento" la hero diventa statica (fila di buste + piatto pronto).
+- **Sezioni archiviate:** "Da dove parte il prezzo" (materia prima) e "Dal pack al piatto" sono nascoste con `MOSTRA_ARCHIVIO = False` in `tools/genera-index.py`. La versione completa precedente è sul branch `backup/v5-con-materia`.
 - **Contatori:** attributo `data-conta` (e `data-conta-da` per partire da un altro numero).
 - **Form:** Netlify Forms, nome `assaggi`. Campi: nome, azienda, email (obbligatori), messaggio (facoltativo), consenso privacy.
 

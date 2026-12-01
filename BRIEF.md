@@ -8,13 +8,15 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 - **Trama:** carta con una trama puntinata leggerissima su tutta la pagina. Le fasce a retino tra le sezioni sono state tolte (20/11: niente puntini sugli elementi).
 - **Pattern:** il marchio "La gamma *dell'Atelier*" con la barra blu sotto, come "i MENÙ dell'Atelier"; la scheda materia prima come il post "Gambero"; le tre voci del prezzo come il menù di Natale, con i polpi ad acquerello.
 
-## Sezioni
-1. **Hero:** nel cerchio si vede la foto intera dei paccheri; scorrendo cresce insieme all'oblò fino a tutto schermo e finisce sulla firma "i piatti *dell'Atelier*".
-2. **Da dove parte il prezzo (la materia prima):** gambero e polpo disegnati al tratto blu, gli stessi della fascia nel prefooter (1/12: richiesta del cliente), vettorializzati in SVG per restare nitidi a ogni misura. Su desktop la tavola resta ferma a destra e il disegno cambia con la specie, "dipingendosi" da sinistra; su telefono e senza JS i disegni stanno negli articoli. I disegni stanno in `assets/img/tratto/`: si rigenerano dalle incisioni con `tools/vettorializza-tratto.py`.
-3. **Dal pack al piatto:** PACK (la busta) → *Ricetta* (polpo ad acquerello e riga di menù) → PIATTO (foto dei tagliolini).
-4. **Video**, 5. **La gamma *dell'Atelier***, 6. **Il prezzo *in tre portate***, 7. **Buyer e form Netlify**, 8. **Footer.**
+## Sezioni (1/12: il prodotto va al primo posto)
+1. **Hero:** giostra orizzontale delle buste che scorre con lo scroll e si ferma sui Gamberi sgusciati; la busta gira (retro con peso, minuti in padella, conservazione), si strappa e versa i gamberi nel piatto, che passa da vuoto a pronto con il fumo. Tooltip: si apre facilmente → 5–9 minuti in padella → nel piatto. Chiude con "i piatti *dell'Atelier*". Clic su una busta: apre la sua scheda; frecce < > per scorrere.
+2. **I prodotti *dell'Atelier*** (le 17 referenze con scheda), 3. **Le ricette, *in video***, 4. **Le ricette *dell'Atelier*** (3×2), 5. **Tracciabilità**, 6. **Sostenibilità** con loghi dimostrativi, 7. **I valori** (Qualità, Gusto, Praticità), 8. **Buyer e form**, 9. **Footer.**
+- Header: Prodotti · Video · Ricette — logo — Tracciabilità · Sostenibilità + "Prenota un assaggio".
+- Materia prima e "Dal pack al piatto" sono nascoste (branch `backup/v5-con-materia`).
 
 ## Da validare
+- Tracciabilità (origine, lavorazione, lotto) e certificazioni per la sostenibilità: testi segnaposto e loghi dimostrativi, servono i dati del cliente.
+- "5–9 minuti in padella" viene dal riassunto della call; il post "Gambero" dice 5–8: allineare.
 - Copy proposti da me: titolo hero "Piatti di mare da ristorante, in pochi minuti", "i piatti dell'Atelier", "Il prezzo in tre portate".
 - Logo: il marchio verticale approvato (Fish_Atelier_-_Logo_CMYK). Per header scuro e footer ho fatto la versione in negativo (blu → carta, oro schiarito): da far vedere al cliente.
 - I testi di gambero e polpo vengono dai materiali approvati; gli abbinamenti specie → referenze li ho dedotti dai nomi della gamma; −18 °C e 17 referenze sono da confermare.

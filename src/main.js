@@ -1,22 +1,20 @@
 /* ==========================================================================
    Fish Atelier — Landing v5 "Carta"
 
-   Cosa fa:    l'oblò della hero si apre a tutto schermo sulla foto dei paccheri;
-               la scheda del gambero entra come il post approvato; "Dal pack al
-               piatto" è un palco con tre oblò che si danno il cambio; la gamma
-               è un nastro di pack da trascinare con la scheda in un dialog.
-   Perché:     un solo gesto grafico (il cerchio) ripetuto con misura dà
-               identità senza effetti sparsi. Ogni movimento porta lo sguardo
-               su prodotto, sequenza o contatto.
-   Assunzioni: senza JS la pagina è completa (oblò fermo, tappe una sotto
-               l'altra, schede apribili nella card). Con "riduci movimento"
-               niente smooth scroll, pin o parallasse.
+   Cosa fa:    la hero (src/hero.js) porta la busta dalla giostra al piatto;
+               sotto, la gamma è un nastro di pack da trascinare con la scheda
+               in un dialog; ricette, valori e form completano la pagina.
+   Perché:     il prodotto è sempre al primo posto: lo si sceglie, si apre,
+               finisce nel piatto. Il resto della pagina resta quieto.
+   Assunzioni: senza JS la pagina è completa (hero statica, schede apribili
+               nella card). Con "riduci movimento" niente smooth scroll né pin.
    ========================================================================== */
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { setupHero } from './hero.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -155,206 +153,6 @@ function setupProgressBar() {
 }
 
 /* ==========================================================================
-   HERO — l'oblò si apre e la pagina passa dal ghiaccio alla notte
-   ========================================================================== */
-function setHeroDark(dark) {
-  if (dark === heroIsDark) return;
-  heroIsDark = dark;
-  applyTheme();
-}
-
-function portholeStartRadius() {
-  const ring = document.querySelector(SELECTORS.portholeRing);
-  // l'anello è largo 2r + 1.75rem: da lì ricavo il raggio vero, qualunque sia il breakpoint
-  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  return (ring.offsetWidth - 1.75 * remPx) / 2;
-}
-
-// scala iniziale della foto: larga quanto il cerchio (un filo di più), così si vede tutta la composizione
-function photoStartScale() {
-  const scene = document.querySelector('[data-oblo-scena]');
-  if (!scene) return 1;
-  return Math.min(1, (portholeStartRadius() * 2.1) / scene.offsetWidth);
-}
-
-function portholeCoverRadius() {
-  // metà della diagonale dello schermo: il cerchio copre tutto
-  return Math.hypot(window.innerWidth, window.innerHeight) / 2 + 2;
-}
-
-function setPhotoStartScale() {
-  const scene = document.querySelector('[data-oblo-scena]');
-  if (!scene) return;
-  const apply = () => scene.style.setProperty('--foto-s', String(photoStartScale()));
-  apply();
-  window.addEventListener('resize', () => { if (window.scrollY < 10) apply(); });
-}
-
-function playHeroEntrance() {
-  if (reducedMotion) return;
-  gsap.timeline({ defaults: { ease: EASE.out } })
-    .from(SELECTORS.porthole, { '--k': 0, duration: DURATION.slow * 1.2, ease: EASE.inOut })
-    .from(SELECTORS.portholeRing, { scale: 0.6, autoAlpha: 0, duration: DURATION.slow }, 0.25)
-    // l'ingresso usa proprietà diverse da quelle dello scroll (yPercent e l'opacità del contenitore):
-    // così lo scroll registra come partenza lo stato finale e, tornando in cima, il titolo ricompare
-    .from('.hero-titolo', { autoAlpha: 0, duration: DURATION.slow }, 0.35)
-    .from('.hero-riga--1', { yPercent: 40, duration: DURATION.slow }, 0.35)
-    .from('.hero-riga--2', { yPercent: 40, duration: DURATION.slow }, 0.45)
-    .from('.hero-piede > *', { y: 16, autoAlpha: 0, duration: DURATION.base, stagger: 0.08, ease: EASE.soft }, 0.7);
-}
-
-function setupHeroScroll() {
-  const hero = document.querySelector(SELECTORS.hero);
-  const porthole = document.querySelector(SELECTORS.porthole);
-  if (!hero || !porthole || reducedMotion) return;
-
-  const scene = porthole.querySelector('[data-oblo-scena]');
-  const veil = porthole.querySelector('[data-oblo-velo]');
-  const signature = document.querySelector(SELECTORS.portholeSignature);
-  const word = signature.querySelector('.firma-grande');
-
-  const timeline = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: hero,
-      start: 'top top',
-      end: '+=160%',
-      pin: SELECTORS.heroStage,
-      scrub: 0.8,
-      invalidateOnRefresh: true,
-      // il cerchio aperto conta come sezione scura solo finché la hero è bloccata
-      onUpdate: (self) => setHeroDark(self.isActive && self.progress > 0.42),
-      onLeave: () => setHeroDark(false),
-      onLeaveBack: () => setHeroDark(false),
-    },
-  });
-
-  timeline
-    .to('.hero-piede', { autoAlpha: 0, y: 20, duration: 0.12 }, 0)
-    .fromTo(porthole, { '--r': () => `${portholeStartRadius()}px` }, { '--r': () => `${portholeCoverRadius()}px`, duration: 0.6, ease: 'power2.in' }, 0)
-    // fromTo con partenza esplicita: l'anello ha anche un ingresso, e senza questo tornando su resterebbe nascosto
-    .fromTo(SELECTORS.portholeRing,
-      { scale: 1, autoAlpha: 1 },
-      { scale: () => portholeCoverRadius() / portholeStartRadius(), autoAlpha: 0, duration: 0.45, ease: 'power2.in', immediateRender: false }, 0)
-    // le due righe del titolo si separano verso i lati mentre il cerchio le attraversa
-    .to('.hero-riga--1', { xPercent: -30, duration: 0.6 }, 0)
-    .to('.hero-riga--2', { xPercent: 30, duration: 0.6 }, 0)
-    .to(SELECTORS.heroLines, { autoAlpha: 0, duration: 0.18 }, 0.42)
-    // la foto parte intera dentro il cerchio e cresce con lui fino a coprire lo schermo
-    .fromTo(scene, { '--foto-s': () => photoStartScale() }, { '--foto-s': 1, duration: 0.6, ease: 'power2.in' }, 0)
-    .to(veil, { opacity: 1, duration: 0.2 }, 0.55)
-    // la firma entra come "DEDICATION" di Okains: lettere larghe che si stringono
-    .set(signature, { visibility: 'visible' }, 0.62)
-    .fromTo(word, { letterSpacing: '0.3em', autoAlpha: 0 }, { letterSpacing: '-0.02em', autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, 0.62)
-    .fromTo(['.firma-piccolo', '.oblo-sotto'], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.2, stagger: 0.05 }, 0.72)
-    .to({}, { duration: 0.1 }); // un attimo fermi sulla firma prima di sbloccare
-}
-
-/* ==========================================================================
-   LA MATERIA PRIMA — la tavola ad acquerello cambia disegno con la specie
-   ========================================================================== */
-function setupMateria(mm) {
-  const section = document.querySelector('[data-materia]');
-  if (!section) return;
-  const figures = gsap.utils.toArray('[data-tavola-figura]', section);
-  const species = gsap.utils.toArray('[data-specie]', section);
-  if (figures.length !== species.length) return;
-
-  const showFigure = (activeIndex) => {
-    figures.forEach((figure, index) => figure.classList.toggle('is-attiva', index === activeIndex));
-  };
-
-  // la tavola ferma accanto alle specie solo su schermi larghi; sotto, i disegni restano negli articoli
-  mm.add('(min-width: 861px)', () => {
-    section.classList.add('is-tavola');
-    showFigure(0);
-    const triggers = species.map((item, index) => ScrollTrigger.create({
-      trigger: item,
-      start: 'top 60%',
-      end: 'bottom 40%',
-      onToggle: (self) => {
-        item.classList.toggle('is-attiva', self.isActive);
-        if (self.isActive) showFigure(index);
-      },
-    }));
-    ScrollTrigger.refresh(); // la tavola ha cambiato l'altezza delle specie
-
-    return () => {
-      triggers.forEach((trigger) => trigger.kill());
-      section.classList.remove('is-tavola');
-      species.forEach((item) => item.classList.remove('is-attiva'));
-      showFigure(-1);
-    };
-  });
-}
-
-/* ==========================================================================
-   DAL PACK AL PIATTO — tre oblò che si danno il cambio
-   ========================================================================== */
-function setupRoute(mm) {
-  const route = document.querySelector(SELECTORS.route);
-  if (!route) return;
-
-  mm.add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {
-    const stops = gsap.utils.toArray(SELECTORS.stops, route);
-    route.classList.add('is-pinned');
-
-    const parts = stops.map((stop) => ({
-      word: stop.querySelector('.tappa-parola'),
-      inner: stop.querySelector('.oblo-interno'),
-      text: stop.querySelector('.tappa-testo'),
-    }));
-
-    // stato iniziale: si vede solo la prima tappa
-    parts.slice(1).forEach(({ word, inner, text }) => {
-      gsap.set(word, { yPercent: 60, autoAlpha: 0 });
-      gsap.set(inner, { clipPath: 'circle(0% at 50% 50%)' });
-      gsap.set(text, { autoAlpha: 0, y: 24 });
-    });
-
-    const timeline = gsap.timeline({
-      defaults: { ease: EASE.inOut, duration: 1 },
-      scrollTrigger: {
-        trigger: route,
-        start: 'top top',
-        end: () => `+=${window.innerHeight * 2.6}`,
-        pin: '.rotta-palco',
-        scrub: 0.8,
-        invalidateOnRefresh: true,
-      },
-    });
-
-    timeline.to({}, { duration: 0.4 }); // la prima tappa resta un momento
-    for (let index = 1; index < parts.length; index += 1) {
-      const previous = parts[index - 1];
-      const current = parts[index];
-      const label = `tappa-${index}`;
-      timeline
-        .add(label)
-        .to(previous.word, { yPercent: -60, autoAlpha: 0 }, label)
-        .to(previous.text, { autoAlpha: 0, y: -24, duration: 0.5 }, label)
-        .to(previous.inner, { scale: 0.86 }, label)
-        .to(current.inner, { clipPath: 'circle(50% at 50% 50%)' }, label) // 50% = il cerchio dell'oblò
-        .to(current.word, { yPercent: 0, autoAlpha: 1 }, `${label}+=0.15`)
-        .to(current.text, { autoAlpha: 1, y: 0, duration: 0.5 }, `${label}+=0.5`)
-        .to({}, { duration: 0.4 });
-    }
-
-    return () => route.classList.remove('is-pinned');
-  });
-
-  // schermi piccoli: le tappe una sotto l'altra, ogni oblò si apre quando entra
-  mm.add('(max-width: 860px) and (prefers-reduced-motion: no-preference)', () => {
-    gsap.utils.toArray('.oblo--tappa .oblo-interno', route).forEach((inner) => {
-      gsap.from(inner, {
-        clipPath: 'circle(0% at 50% 50%)', duration: DURATION.slow * 1.2, ease: EASE.inOut,
-        scrollTrigger: { trigger: inner, start: 'top 80%', once: true },
-      });
-    });
-  });
-}
-
-/* ==========================================================================
    VIDEO — la cornice si allarga mentre arriva
    ========================================================================== */
 function setupVideo() {
@@ -464,6 +262,13 @@ function setupFilters(onChange) {
   });
 }
 
+// apre la scheda di una referenza nel dialog; senza dialog apre il <details> nella card
+let openCard = (card) => {
+  const details = card.querySelector('[data-scheda]');
+  if (details) details.open = true;
+  card.scrollIntoView({ block: 'center' });
+};
+
 function setupProductDialog() {
   const dialog = document.querySelector(SELECTORS.dialog);
   if (!dialog || typeof dialog.showModal !== 'function') return; // senza dialog resta la scheda dentro la card
@@ -474,26 +279,28 @@ function setupProductDialog() {
   const entriesSlot = dialog.querySelector('[data-scheda-voci]');
   const sampleLink = dialog.querySelector('[data-scheda-cta]');
 
+  openCard = (card) => {
+    const pack = card.querySelector('.busta').cloneNode(true);
+    pack.classList.remove('busta--card');
+    const image = pack.querySelector('img');
+    image.src = 'assets/img/pack-finestre.webp';
+    image.removeAttribute('loading');
+
+    packSlot.replaceChildren(pack);
+    const status = card.querySelector('.referenza-stato');
+    statusSlot.textContent = status.textContent;
+    statusSlot.className = status.className;
+    titleSlot.textContent = card.querySelector('.referenza-nome').textContent;
+    const entries = card.querySelector('.scheda-voci').cloneNode(true);
+    entriesSlot.replaceChildren(entries);
+
+    dialog.showModal();
+    lenis?.stop();
+  };
   document.querySelectorAll('[data-scheda] > summary').forEach((summary) => {
     summary.addEventListener('click', (event) => {
       event.preventDefault();
-      const card = summary.closest('.referenza-card');
-      const pack = card.querySelector('.busta').cloneNode(true);
-      pack.classList.remove('busta--card');
-      const image = pack.querySelector('img');
-      image.src = 'assets/img/pack-finestre.webp';
-      image.removeAttribute('loading');
-
-      packSlot.replaceChildren(pack);
-      const status = card.querySelector('.referenza-stato');
-      statusSlot.textContent = status.textContent;
-      statusSlot.className = status.className;
-      titleSlot.textContent = card.querySelector('.referenza-nome').textContent;
-      const entries = card.querySelector('.scheda-voci').cloneNode(true);
-      entriesSlot.replaceChildren(entries);
-
-      dialog.showModal();
-      lenis?.stop();
+      openCard(summary.closest('.referenza-card'));
     });
   });
 
@@ -615,17 +422,12 @@ function setupForm() {
 
 /* ---------- Avvio ---------- */
 function init() {
-  const mm = gsap.matchMedia();
   setupSmoothScroll();
-  setPhotoStartScale();
-  playHeroEntrance();
-  setupHeroScroll();
-  setupMateria(mm);
-  setupRoute(mm);
+  setupProductDialog();
+  setupHero({ reducedMotion, openCard: (card) => openCard(card), getLenis: () => lenis });
   setupVideo();
   const updateRail = setupRail();
   setupFilters(updateRail);
-  setupProductDialog();
   setupValueRows();
   setupSplitTitles();
   setupBand();
