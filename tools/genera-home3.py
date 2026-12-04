@@ -24,39 +24,44 @@ def dalla_home(inizio, fine):
     return HOME[a:b].replace('href="#buyer"', 'href="#richiesta"')
 
 
-GAMMA = dalla_home("  <!-- ============ LA GAMMA ============ -->", "  <!-- ============ LE RICETTE")
-GAMMA = GAMMA.replace(
-    "<p>Diciassette referenze, otto nuove. Per ognuna: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>",
-    "<p>Diciassette piatti di mare surgelati premium, otto nuovi. Per ognuno: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>")
-SOST = dalla_home("  <!-- ============ SOSTENIBILITÀ ============ -->", "  <!-- ============ VALORI")
+DIALOG = dalla_home('  <dialog class="scheda"', "  <!-- ============ LE RICETTE")
 VALORI = dalla_home("  <!-- ============ VALORI", "  <!-- ============ BUYER")
 RICETTE_HOME = dalla_home("  <!-- ============ LE RICETTE", "  <!-- ============ TRACCIABILITÀ")
 ANELLO = """<div class="t3-menu-colonna">
         <svg class="t3-anello" data-anello viewBox="0 0 200 200" aria-hidden="true"><defs><path id="t3-cerchio" d="M100,100 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text><textPath href="#t3-cerchio" textLength="574">Le ricette dell'Atelier — Quality Seafood Experience — dal 1956 —</textPath></text></svg>
-      <div class="menu-oblo" aria-hidden="true">"""
+      <div class="menu-oblo" aria-hidden="true" data-menu-oblo>"""
 assert RICETTE_HOME.count('<div class="menu-oblo" aria-hidden="true">') == 1
 RICETTE_HOME = RICETTE_HOME.replace('<div class="menu-oblo" aria-hidden="true">', ANELLO)
-RICETTE_HOME = RICETTE_HOME.replace("      </div>\n      <ol class=\"menu-lista\">", "      </div>\n      </div>\n      <ol class=\"menu-lista\">")
-assert RICETTE_HOME.count('</div>\n      </div>\n      <ol class="menu-lista">') == 1
+RICETTE_HOME = RICETTE_HOME.replace("      </div>\n      <ol class=\"menu-lista\">", "      </div>\n      </div>\n      <ol class=\"menu-lista\" data-menu-lista>")
+assert RICETTE_HOME.count('data-menu-lista') == 1
+# il suggerimento: si capisce che le righe si possono scegliere
+_testa = re.search(r'(<h2 class="marchio" id="ricette-title">.*?</h2>\s*<p>.*?)</p>', RICETTE_HOME, re.S)
+RICETTE_HOME = RICETTE_HOME.replace(_testa.group(0), _testa.group(1) + '<span class="t3-ricette-hint" aria-hidden="true"><span class="t3-hint-mouse">Passate su una ricetta per vederla nel piatto.</span><span class="t3-hint-tocco">Toccate una ricetta per leggerla.</span></span></p>', 1)
 
-# tracciabilità: la rotta dal mare alla busta, una linea d'onda che si disegna scorrendo
-TRACC = """  <!-- ============ TRACCIABILITÀ: la rotta dal mare alla busta ============ -->
-  <section class="tracc t3-rotta" id="tracciabilita" aria-labelledby="tracc-title" data-rotta>
-    <div class="wrap sezione-testa">
-      <h2 class="marchio" id="tracc-title"><span class="marchio-grande">Dal mare</span><em class="marchio-piccolo">alla busta</em></h2>
-      <p>Per ogni referenza: da dove arriva la materia prima, dove viene lavorata e come ritrovarla dal lotto stampato sulla busta.</p>
-    </div>
-    <div class="wrap t3-rotta-corpo">
-      <svg class="t3-rotta-onda" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path data-rotta-linea pathLength="1" d="M0,90 C100,20 200,20 300,80 S500,150 600,80 S800,10 900,80 S1100,150 1200,70"/></svg>
-      <ol class="t3-rotta-tappe">
-        <li class="t3-tappa"><span class="t3-tappa-oblo"><span class="inc inc-pesce"></span></span><h3 class="t3-tappa-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
-        <li class="t3-tappa"><span class="t3-tappa-oblo"><span class="inc inc-gambero"></span></span><h3 class="t3-tappa-titolo">Lavorazione</h3><p>Dove il prodotto viene pulito, cucinato e surgelato.</p></li>
-        <li class="t3-tappa"><span class="t3-tappa-oblo t3-tappa-oblo--busta"><img src="../assets/img/hero/3d/retro.webp" alt="" width="768" height="868" loading="lazy" decoding="async"></span><h3 class="t3-tappa-titolo">Lotto in busta</h3><p>Il lotto sul retro collega ogni confezione alla sua materia prima.</p></li>
-      </ol>
-    </div>
-  </section>
 
-"""
+def scheda_voci(nome, incisione, tinta, gruppo, formati):
+    """Le voci della scheda prodotto, prese dalla card della home (solo i dati veri)."""
+    card = dati["scheda"](0, nome, incisione, tinta, gruppo, formati)
+    return re.search(r'<dl class="scheda-voci">.*?</dl>', card, re.S).group(0)
+
+
+def prodotto(nome, incisione, tinta, gruppo, formati=()):
+    stato = "Novità" if gruppo == "novita" else "Già in gamma"
+    return f"""          <li class="t3-prodotto" data-prodotto style="--tinta:{tinta}">
+            <article class="referenza-card t3-prodotto-card">
+              <span class="t3-prodotto-disegno inc inc-{incisione}" aria-hidden="true"></span>
+              {pack(nome, incisione, tinta, " busta--card")}
+              <h3 class="referenza-nome t3-prodotto-nome">{nome}</h3>
+              <p class="referenza-stato referenza-stato--{gruppo}">{stato}</p>
+              <details class="referenza-scheda" data-scheda>
+                <summary>Scheda prodotto</summary>
+                {scheda_voci(nome, incisione, tinta, gruppo, list(formati))}
+              </details>
+            </article>
+          </li>"""
+
+
+PRODOTTI = "\n".join([prodotto(n, i, t, "novita") for n, i, t in NOVITA] + [prodotto(n, i, t, "gamma", f) for n, i, t, f in IN_GAMMA])
 
 URL = "https://polite-narwhal-61a165.netlify.app/home-3/"
 TITOLO = "Piatti di mare surgelati premium | Fish Atelier"
@@ -155,7 +160,7 @@ page = f'''<!DOCTYPE html>
         <li><a href="#domande">Domande</a></li>
       </ul>
     </nav>
-    <a class="btn btn--pieno" href="#richiesta"><span>Richiedi<span class="cta-coda"> la campionatura</span></span></a>
+    <a class="btn btn--pieno" href="#richiesta">Contattaci</a>
   </div>
 </header>
 
@@ -173,40 +178,75 @@ page = f'''<!DOCTYPE html>
         <h1 class="t3-h1" id="t3-h1"><span class="t3-h1-marchio">Fish Atelier</span> <span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">da ristorante, in pochi minuti</em></h1>
         <p class="t3-hero-lead">Materia prima selezionata e ricette pensate da chi lavora in cucina: dalla busta alla padella, un piatto da ristorante con pochi passaggi.</p>
       </div>
-      <div class="t3-hero-azioni">
-        <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#gamma">I prodotti</a></p>
-      </div>
+      <p class="t3-hero-dx">Quality Seafood Experience, dal 1956.<br><a class="t3-link" href="#gamma">Scoprite i prodotti</a></p>
     </div>
   </section>
 
-{GAMMA}  <!-- ============ LA STAMPA: la prova sociale vera, dopo i prodotti ============ -->
-  <section class="t3-stampa" aria-label="Dicono di noi">
-    <figure class="wrap t3-stampa-figura">
-      <blockquote class="t3-citazione"><p>«Una nuova espressione del pesce surgelato.»</p></blockquote>
-      <figcaption><span class="t3-testata">Surgelati Magazine</span> presenta Fish Atelier come un'occasione per differenziare l'offerta e ampliare la fascia premium del banco surgelati.</figcaption>
-    </figure>
+  <!-- ============ I PRODOTTI: lo scaffale. La sezione resta ferma e lo scroll fa sfilare le buste sul banco ============ -->
+  <section class="t3-scaffale tema-scuro" id="gamma" aria-labelledby="t3-scaffale-titolo" data-scaffale data-tema="scuro">
+    <div class="t3-scaffale-fissa">
+      <div class="wrap t3-scaffale-testa">
+        <h2 class="marchio" id="t3-scaffale-titolo"><span class="marchio-grande">I prodotti</span><em class="marchio-piccolo">dell'Atelier</em></h2>
+        <p>Diciassette piatti di mare surgelati premium, otto nuovi. Scorrete e passano tutti sul banco; ogni busta ha la sua scheda.</p>
+      </div>
+      <ul class="t3-scaffale-fila" data-scaffale-fila aria-label="Le referenze">
+{PRODOTTI}
+      </ul>
+      <div class="t3-banco" aria-hidden="true"><div class="t3-banco-tratto" data-banco></div></div>
+      <div class="t3-scaffale-avanzamento" aria-hidden="true"><span data-scaffale-barra></span></div>
+    </div>
   </section>
 
-  <!-- ============ IL PROBLEMA ============ -->
-  <section class="t3-problema" aria-labelledby="t3-problema-titolo">
-    <div class="wrap t3-problema-griglia">
+{DIALOG}
+  <!-- ============ IL PROBLEMA: il piatto vuoto che l'acqua riempie mentre si scorre ============ -->
+  <section class="t3-piatto-scena" aria-labelledby="t3-problema-titolo" data-piatto-scena>
+    <div class="t3-piatto-fissa">
+      <h2 class="t3-piatto-titolo" id="t3-problema-titolo"><span class="t3-piatto-riga t3-piatto-riga--1">Il banco surgelati ha</span> <span class="t3-piatto-riga t3-piatto-riga--2">una fascia premium</span> <em class="t3-piatto-riga t3-piatto-riga--3">ancora da riempire</em></h2>
       <figure class="t3-piatto" data-piatto aria-hidden="true">
-        <img class="t3-piatto-vuoto" src="../assets/img/hero/oblo-vuota-760.webp" srcset="../assets/img/hero/oblo-vuota-760.webp 760w, ../assets/img/hero/oblo-vuota-1200.webp 1200w" sizes="(min-width: 861px) 38vw, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
-        <img class="t3-piatto-pieno" src="../assets/img/hero/oblo-piena-760.webp" srcset="../assets/img/hero/oblo-piena-760.webp 760w, ../assets/img/hero/oblo-piena-1200.webp 1200w" sizes="(min-width: 861px) 38vw, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
+        <img class="t3-piatto-vuoto" src="../assets/img/hero/oblo-vuota-760.webp" srcset="../assets/img/hero/oblo-vuota-760.webp 760w, ../assets/img/hero/oblo-vuota-1200.webp 1200w" sizes="(min-width: 861px) 46svh, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
+        <img class="t3-piatto-pieno" src="../assets/img/hero/oblo-piena-760.webp" srcset="../assets/img/hero/oblo-piena-760.webp 760w, ../assets/img/hero/oblo-piena-1200.webp 1200w" sizes="(min-width: 861px) 46svh, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
       </figure>
-      <div class="t3-problema-testo">
-      <h2 class="h2" id="t3-problema-titolo">Il banco surgelati ha una fascia premium ancora da riempire</h2>
-      <div class="t3-testo">
-        <p>Chi compra pesce surgelato oggi cerca due cose insieme: la praticità di tutti i giorni e, sempre più spesso, un piatto che sappia di ristorante. Per le occasioni speciali, per una cena curata, per chi ha poco tempo ma non vuole rinunciare al gusto.</p>
-        <p>Gran parte dell'assortimento però parla solo di prezzo. Al buyer serve una proposta che si faccia scegliere per quello che c'è nella busta e per come arriva nel piatto.</p>
-      </div>
-      <a class="btn btn--pieno t3-btn t3-problema-cta" href="#richiesta">Richiedi la campionatura delle novità</a>
+      <p class="t3-piatto-testo t3-piatto-testo--sx">Chi compra pesce surgelato cerca la praticità di tutti i giorni e, sempre più spesso, un piatto che sappia di ristorante.</p>
+      <p class="t3-piatto-testo t3-piatto-testo--dx">Gran parte dell'assortimento parla solo di prezzo. Al buyer serve una proposta che si faccia scegliere per quello che c'è nella busta.</p>
+    </div>
+  </section>
+
+{VALORI}{RICETTE_HOME}  <!-- ============ DAL MARE ALLA BUSTA: tre tappe, lo scroll le fa cambiare ============ -->
+  <section class="t3-rotta" id="tracciabilita" aria-labelledby="tracc-title" data-rotta>
+    <div class="t3-rotta-fissa">
+      <div class="wrap t3-rotta-griglia">
+        <div class="t3-rotta-testo">
+          <h2 class="marchio" id="tracc-title"><span class="marchio-grande">Dal mare</span><em class="marchio-piccolo">alla busta</em></h2>
+          <ol class="t3-rotta-tappe">
+            <li class="t3-tappa is-attiva" data-tappa><h3 class="t3-tappa-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
+            <li class="t3-tappa" data-tappa><h3 class="t3-tappa-titolo">Lavorazione</h3><p>Il prodotto viene pulito, cucinato e surgelato: dalle finestre della busta si vede com'è.</p></li>
+            <li class="t3-tappa" data-tappa><h3 class="t3-tappa-titolo">Lotto in busta</h3><p>Sul retro, peso, minuti in padella e il lotto che collega ogni confezione alla sua materia prima.</p></li>
+          </ol>
+        </div>
+        <div class="t3-rotta-palco" aria-hidden="true">
+          <div class="t3-mare">
+            <span class="t3-mare-pesce inc inc-gambero-intero"></span>
+            <svg class="t3-mare-onde" viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M0,40 C75,10 150,10 225,40 S375,70 450,40 S600,10 600,40"/><path d="M0,90 C75,60 150,60 225,90 S375,120 450,90 S600,60 600,90"/><path d="M0,140 C75,110 150,110 225,140 S375,170 450,140 S600,110 600,140"/></svg>
+          </div>
+          <div class="t3-rotta-busta">
+            <img class="t3-faccia t3-faccia--fronte" src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="" loading="lazy" decoding="async">
+            <img class="t3-faccia t3-faccia--retro" src="../assets/img/hero/3d/retro.webp" width="768" height="868" alt="" loading="lazy" decoding="async">
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-{VALORI}{RICETTE_HOME}{TRACC}{SOST}  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
+  <!-- ============ RISPETTO PER IL MARE: la striscia dei prodotti disegnati che scorre ============ -->
+  <section class="t3-sost tema-scuro" id="sostenibilita" aria-labelledby="sost-title" data-tema="scuro">
+    <div class="wrap t3-sost-testo">
+      <h2 class="t3-sost-titolo" id="sost-title">Rispetto <em>per il mare</em></h2>
+      <p>Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza.</p>
+    </div>
+    <div class="t3-striscia" aria-hidden="true"><div class="t3-striscia-tratto"></div></div>
+  </section>
+
+  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
   <section class="t3-faq" id="domande" aria-labelledby="t3-faq-titolo">
     <div class="wrap t3-due">
       <h2 class="h2" id="t3-faq-titolo">Domande sui piatti di mare surgelati Fish Atelier</h2>
@@ -267,18 +307,12 @@ page = f'''<!DOCTYPE html>
 
 </main>
 
-<footer class="site-footer tema-scuro" data-tema="scuro">
-  <div class="fascia" aria-hidden="true"></div>
-  <div class="wrap footer-grid">
-    <img class="footer-badge" src="../assets/img/logo-fa-chiaro.webp" alt="Fish Atelier, Quality Seafood Experience, 1956" width="361" height="488" loading="lazy">
-    <p class="footer-claim">Solo i prodotti del mare di alta qualità, sulla tua tavola.</p>
-    <ul class="footer-link">
-      <li><a href="../">La landing completa</a></li>
-      <li><a href="#">Instagram</a></li>
-      <li><a href="#">Privacy e cookie</a></li>
-    </ul>
+<footer class="t3-footer tema-scuro" data-tema="scuro">
+  <div class="wrap t3-footer-riga">
+    <img class="t3-footer-logo" src="../assets/img/logo-fa-chiaro.webp" alt="Fish Atelier, Quality Seafood Experience, 1956" width="361" height="488" loading="lazy">
+    <p>Ragione sociale S.p.A., via Indirizzo 00, 00000 Città (XX). P. IVA 00000000000</p>
+    <p><a href="#">Privacy e cookie</a></p>
   </div>
-  <div class="wrap footer-legale"><p>Prodotto da Ragione sociale S.p.A., via Indirizzo 00, 00000 Città (XX), P. IVA 00000000000</p></div>
 </footer>
 
 <script src="../assets/js/home3.bundle.js" defer></script>

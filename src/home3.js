@@ -477,109 +477,284 @@ function avviaProdotti() {
   });
 }
 
-/* --- il piatto vuoto si riempie mentre attraversa lo schermo ------------- */
-function avviaPiatto() {
-  const piatto = document.querySelector('[data-piatto]');
-  if (!piatto) return;
-  if (riduci) { piatto.style.setProperty('--riempi', 1); return; }
-  const aggiorna = () => {
-    const box = piatto.getBoundingClientRect();
-    // 0 quando il piatto entra dal basso, 1 quando il suo centro arriva a un terzo dello schermo
-    const t = (innerHeight - box.top) / (innerHeight * 0.67 + box.height * 0.5);
-    piatto.style.setProperty('--riempi', Math.min(Math.max(t, 0), 1).toFixed(3));
+/* ==========================================================================
+   ACQUA TRA DUE IMMAGINI — un fronte d'acqua che parte dal centro e scopre la
+   seconda immagine: bordo che piega la foto come una lente, un riflesso chiaro
+   e un alone d'oro sfumato. Lo stesso linguaggio della hero, in un cerchio.
+   Usata per il piatto che si riempie (guidata dallo scroll) e per l'oblò delle
+   ricette (guidata dal tempo). Disegna solo quando cambia qualcosa.
+   ========================================================================== */
+const ACQUA_FRAGMENT = /* glsl */ `
+  precision highp float;
+  uniform sampler2D uDa;
+  uniform sampler2D uA;
+  uniform float uProgresso;  // 0 = solo la prima immagine, 1 = solo la seconda
+  uniform vec2 uCentro;      // da dove parte l'acqua, 0..1
+  uniform float uTempo;
+  uniform vec3 uOro;
+  varying vec2 vUv;
+  ${SIMPLEX}
+
+  void main() {
+    vec2 dal = vUv - uCentro;
+    float raggio = length(dal);
+    vec2 direzione = dal / max(raggio, 1e-4);
+    float increspatura = snoise(vUv * 3.4 + uTempo * 0.12) * 0.05 + snoise(vUv * 9.0 - uTempo * 0.2) * 0.02;
+    float fronte = uProgresso * 0.95 - raggio + increspatura;   // > 0 dentro l'acqua
+    float dentro = smoothstep(0.0, 0.012, fronte);
+    float lente = exp(-abs(fronte) * 38.0);
+
+    vec2 piega = direzione * lente * 0.045;
+    vec3 prima = texture(uDa, vUv + piega * 0.5).rgb;
+    vec3 dopo = texture(uA, vUv - piega).rgb;
+    vec3 colore = mix(prima, dopo, dentro);
+
+    // riflesso del menisco (luce dall'alto a sinistra) e alone d'oro sfumato appena fuori
+    float riflesso = lente * pow(max(dot(direzione, normalize(vec2(-0.6, 0.75))), 0.0), 3.0);
+    colore = mix(colore, vec3(1.0), riflesso * 0.5);
+    float alone = smoothstep(-0.16, 0.0, fronte) * (1.0 - dentro);
+    colore = mix(colore, uOro, alone * alone * 0.28);
+    gl_FragColor = vec4(colore, 1.0);
+  }
+`;
+
+class AcquaTransizione {
+  constructor(contenitore, sorgenti, centro = [0.5, 0.5]) {
+    this.contenitore = contenitore;
+    this.sorgenti = sorgenti;
+    this.centro = centro;
+    this.texture = [];
+  }
+
+  async init() {
+    this.renderer = new WebGLRenderer({ antialias: false, alpha: false });
+    this.canvas = this.renderer.domElement;
+    this.canvas.setAttribute('aria-hidden', 'true');
+    this.camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.materiale = new ShaderMaterial({
+      vertexShader: VERTEX, fragmentShader: ACQUA_FRAGMENT, blending: NoBlending,
+      uniforms: {
+        uDa: { value: null }, uA: { value: null }, uProgresso: { value: 0 },
+        uCentro: { value: new Vector2(...this.centro) }, uTempo: { value: 0 }, uOro: { value: COLORI.oro },
+      },
+    });
+    this.scena = new Scene();
+    this.scena.add(new Mesh(new PlaneGeometry(2, 2), this.materiale));
+    const loader = new TextureLoader();
+    this.texture = await Promise.all(this.sorgenti.map((src) => loader.loadAsync(src)));
+    this.materiale.uniforms.uDa.value = this.texture[0];
+    this.materiale.uniforms.uA.value = this.texture[1] ?? this.texture[0];
+    this.ridimensiona = () => {
+      const lato = this.contenitore.clientWidth;
+      this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      this.renderer.setSize(lato, lato, false);
+      this.disegna();
+    };
+    addEventListener('resize', this.ridimensiona);
+    this.contenitore.appendChild(this.canvas);
+    this.ridimensiona();
+    return this;
+  }
+
+  disegna() {
+    this.materiale.uniforms.uTempo.value = performance.now() / 1000;
+    this.renderer.render(this.scena, this.camera);
+  }
+
+  imposta(progresso, da, a) {
+    const u = this.materiale.uniforms;
+    if (da !== undefined) u.uDa.value = this.texture[da];
+    if (a !== undefined) u.uA.value = this.texture[a];
+    u.uProgresso.value = progresso;
+    this.disegna();
+  }
+
+  // passaggio a tempo da un'immagine all'altra, interrompibile: riparte da dove è
+  vai(da, a, durata = 1100) {
+    cancelAnimationFrame(this.corsa);
+    const inizio = performance.now();
+    const passo = (ora) => {
+      const t = Math.min((ora - inizio) / durata, 1);
+      const morbido = 1 - Math.pow(1 - t, 3);
+      this.imposta(morbido * 1.25, da, a);
+      if (t < 1) this.corsa = requestAnimationFrame(passo);
+    };
+    this.corsa = requestAnimationFrame(passo);
+  }
+
+  dispose() {
+    cancelAnimationFrame(this.corsa);
+    removeEventListener('resize', this.ridimensiona);
+    this.texture.forEach((texture) => texture.dispose());
+    this.materiale.dispose();
+    this.renderer.dispose();
+    this.canvas.remove();
+  }
+}
+const haWebGL = () => !!document.createElement('canvas').getContext('webgl2');
+
+/* --- I PRODOTTI: la sezione resta ferma, lo scroll fa sfilare le buste ----- */
+function avviaScaffale() {
+  const scaffale = document.querySelector('[data-scaffale]');
+  if (!scaffale) return null;
+  const fila = scaffale.querySelector('[data-scaffale-fila]');
+  const banco = scaffale.querySelector('[data-banco]');
+  const barra = scaffale.querySelector('[data-scaffale-barra]');
+  const carte = [...fila.querySelectorAll('.t3-prodotto-card')];
+  const schermoLargo = matchMedia('(min-width: 861px)');
+  let corsa = 0;
+
+  // l'altezza della sezione è la lunghezza della fila: un pixel di scroll, un pixel di scaffale
+  const misura = () => {
+    if (!schermoLargo.matches) { scaffale.style.height = ''; fila.style.transform = ''; return; }
+    corsa = Math.max(fila.scrollWidth - innerWidth, 0);
+    scaffale.style.height = `${innerHeight + corsa}px`;
   };
-  addEventListener('scroll', aggiorna, { passive: true });
-  aggiorna();
+  const aggiorna = () => {
+    if (!schermoLargo.matches) return;
+    const p = Math.min(Math.max(-scaffale.getBoundingClientRect().top / Math.max(corsa, 1), 0), 1);
+    fila.style.transform = `translate3d(${-p * corsa}px, 0, 0)`;
+    if (banco) banco.style.transform = `translate3d(${-p * corsa * 0.35}px, 0, 0)`;
+    if (barra) barra.style.setProperty('--avanza', p.toFixed(4));
+    if (riduci) return;
+    // ogni busta si gira e si rimpicciolisce con la distanza dal centro dello schermo
+    const centro = innerWidth / 2;
+    carte.forEach((carta) => {
+      const box = carta.getBoundingClientRect();
+      const k = Math.max(-1, Math.min(1, (box.left + box.width / 2 - centro) / (innerWidth * 0.6)));
+      carta.style.setProperty('--ry', `${(-k * 28).toFixed(2)}deg`);
+      carta.style.setProperty('--sc', (1 - Math.abs(k) * 0.2).toFixed(3));
+      carta.style.setProperty('--op', (1 - Math.abs(k) * 0.55).toFixed(3));
+      carta.style.setProperty('--dx', `${(-k * 30).toFixed(1)}px`);
+    });
+  };
+  misura();
+  addEventListener('resize', () => { misura(); aggiorna(); });
+  return aggiorna;
 }
 
-/* --- i gesti legati allo scroll: un solo ascoltatore, un aggiornamento per frame ---
-   hero: la busta cresce; ricette: l'anello gira; valori: le parole si riempiono;
-   tracciabilità: la rotta si disegna e le tappe si accendono; sostenibilità: il mare scorre */
-function avviaScorrimento() {
-  if (riduci) return;
-  const hero = document.querySelector(SELECTORS.hero);
+/* --- IL PIATTO: l'acqua lo riempie mentre la sezione è ferma --------------- */
+function avviaPiatto() {
+  const scena = document.querySelector('[data-piatto-scena]');
+  if (!scena) return null;
+  const piatto = scena.querySelector('[data-piatto]');
+  const righe = [...scena.querySelectorAll('.t3-piatto-riga, .t3-piatto-testo')];
+  const soglie = [0.02, 0.12, 0.62, 0.22, 0.32];   // quando entra ogni parola
+  let acqua = null;
+  if (!riduci && haWebGL()) {
+    const [vuoto, pieno] = piatto.querySelectorAll('img');
+    new AcquaTransizione(piatto, [vuoto.currentSrc || vuoto.src, pieno.currentSrc || pieno.src], [0.5, 0.42]).init()
+      .then((istanza) => { acqua = istanza; piatto.classList.add('is-acqua'); aggiorna(); });
+  }
+  const aggiorna = () => {
+    const box = scena.getBoundingClientRect();
+    const corsa = Math.max(scena.offsetHeight - innerHeight, 1);
+    const p = innerWidth > 860
+      ? Math.min(Math.max(-box.top / corsa, 0), 1)
+      : Math.min(Math.max((innerHeight - piatto.getBoundingClientRect().top) / innerHeight, 0), 1);
+    const riempi = Math.min(Math.max((p - 0.08) / 0.75, 0), 1);
+    if (acqua) acqua.imposta(riempi * 1.25); else piatto.style.setProperty('--riempi', riduci ? 1 : riempi.toFixed(3));
+    righe.forEach((riga, i) => riga.style.setProperty('--vedi', riduci ? 1 : Math.min(Math.max((p - soglie[i]) / 0.12, 0), 1).toFixed(3)));
+  };
+  return aggiorna;
+}
+
+/* --- DAL MARE ALLA BUSTA: tre tappe, la sezione ferma e lo scroll che cambia --- */
+function avviaRotta() {
+  const rotta = document.querySelector('[data-rotta]');
+  if (!rotta) return null;
+  const tappe = [...rotta.querySelectorAll('[data-tappa]')];
+  const limita = (v) => Math.min(Math.max(v, 0), 1);
+  return () => {
+    if (innerWidth <= 860) return;
+    const corsa = Math.max(rotta.offsetHeight - innerHeight, 1);
+    const p = limita(-rotta.getBoundingClientRect().top / corsa);
+    const fase = p * 3;
+    rotta.style.setProperty('--rotta', p.toFixed(3));
+    rotta.style.setProperty('--emersione', limita((fase - 0.75) / 0.6).toFixed(3));   // la busta sale dal mare
+    rotta.style.setProperty('--giro', limita((fase - 1.85) / 0.6).toFixed(3));        // e si gira sul retro
+    const attiva = Math.min(Math.floor(fase), 2);
+    tappe.forEach((tappa, i) => tappa.classList.toggle('is-attiva', i === attiva));
+  };
+}
+
+/* --- un solo ascoltatore di scroll per tutti i gesti, un aggiornamento per frame --- */
+function avviaScorrimento(aggiornamenti) {
   const anello = document.querySelector('[data-anello]');
   const parole = [...document.querySelectorAll('.valore-parola')];
-  const rotta = document.querySelector('[data-rotta]');
-  const tappe = rotta ? [...rotta.querySelectorAll('.t3-tappa-oblo')] : [];
-  const sost = document.querySelector('.sost');
   const limita = (v) => Math.min(Math.max(v, 0), 1);
-  // 0 quando l'elemento entra dal basso, 1 quando arriva all'altezza indicata dello schermo
-  const entrata = (el, arrivo = 0.4) => {
-    const box = el.getBoundingClientRect();
-    return limita((innerHeight - box.top) / (innerHeight * (1 - arrivo)));
-  };
+  const entrata = (el, arrivo) => limita((innerHeight - el.getBoundingClientRect().top) / (innerHeight * (1 - arrivo)));
   let inCoda = false;
   const aggiorna = () => {
     inCoda = false;
-    if (hero) hero.style.setProperty('--cresci', limita(scrollY / (hero.offsetHeight * 0.45)).toFixed(3));
+    aggiornamenti.forEach((fn) => fn && fn());
+    if (riduci) return;
     if (anello) anello.style.setProperty('--giro', (scrollY / 4000).toFixed(4));
-    parole.forEach((parola) => parola.style.setProperty('--pieno', entrata(parola, 0.45).toFixed(3)));
-    if (rotta) {
-      const p = entrata(rotta.querySelector('.t3-rotta-corpo'), 0.35);
-      rotta.style.setProperty('--rotta', p.toFixed(3));
-      tappe.forEach((tappa, i) => tappa.style.setProperty('--tappa', limita(p * 3 - i).toFixed(3)));
-    }
-    if (sost) sost.style.setProperty('--deriva', entrata(sost, 0).toFixed(3));
+    parole.forEach((parola) => parola.style.setProperty('--pieno', entrata(parola, 0.4).toFixed(3)));
   };
   addEventListener('scroll', () => { if (!inCoda) { inCoda = true; requestAnimationFrame(aggiorna); } }, { passive: true });
   addEventListener('resize', aggiorna);
   aggiorna();
 }
 
-/* --- prodotti: la busta si inclina verso il cursore, il disegno dietro va dall'altra parte --- */
-function avviaInclinazione() {
-  if (riduci || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.querySelectorAll('.gamma .referenza-card').forEach((card) => {
-    const scena = card.querySelector('.referenza-scena');
-    scena.addEventListener('pointermove', (evento) => {
-      const box = scena.getBoundingClientRect();
-      const x = (evento.clientX - box.left) / box.width - 0.5;
-      const y = (evento.clientY - box.top) / box.height - 0.5;
-      card.classList.add('is-inclinata');
-      scena.style.setProperty('--ry', `${(x * 18).toFixed(2)}deg`);
-      scena.style.setProperty('--rx', `${(-y * 14).toFixed(2)}deg`);
-      scena.style.setProperty('--ix', `${(-x * 14).toFixed(1)}px`);
-      scena.style.setProperty('--iy', `${(-y * 10).toFixed(1)}px`);
-    });
-    scena.addEventListener('pointerleave', () => {
-      ['--ry', '--rx', '--ix', '--iy'].forEach((nome) => scena.style.removeProperty(nome));
-      card.classList.remove('is-inclinata');
-    });
+/* --- LE RICETTE: le righe si scelgono col mouse; da sole avanzano ogni 5 s --- */
+function avviaRicette() {
+  const righe = [...document.querySelectorAll('[data-menu-riga]')];
+  const foto = [...document.querySelectorAll('[data-menu-foto]')];
+  const lista = document.querySelector('[data-menu-lista]');
+  const oblo = document.querySelector('[data-menu-oblo]');
+  if (!righe.length || !foto.length) return;
+  const DURATA = 5000;
+  let attiva = 0;
+  let acqua = null;
+  let timer = 0;
+  lista.style.setProperty('--durata', `${DURATA}ms`);
+
+  const mostra = (indice) => {
+    if (indice === attiva) return;
+    if (acqua) acqua.vai(attiva, indice);
+    foto[attiva].classList.remove('is-attiva'); righe[attiva].classList.remove('is-attiva');
+    foto[indice].classList.add('is-attiva'); righe[indice].classList.add('is-attiva');
+    attiva = indice;
+  };
+  // l'avanzamento da solo fa vedere che le righe cambiano il piatto; si ferma appena il mouse è sulla lista
+  const programma = () => {
+    clearTimeout(timer);
+    if (riduci) return;
+    timer = setTimeout(() => { mostra((attiva + 1) % righe.length); programma(); }, DURATA);
+  };
+  righe[0].classList.add('is-attiva');
+  righe.forEach((riga, indice) => {
+    riga.addEventListener('pointerenter', () => { mostra(indice); });
+    riga.addEventListener('focusin', () => { mostra(indice); });
+    riga.addEventListener('click', (evento) => { if (!evento.target.closest('details')) mostra(indice); });
   });
+  lista.addEventListener('pointerenter', () => { clearTimeout(timer); lista.classList.add('is-in-pausa'); });
+  lista.addEventListener('pointerleave', () => { lista.classList.remove('is-in-pausa'); righe[attiva].classList.remove('is-attiva'); void righe[attiva].offsetWidth; righe[attiva].classList.add('is-attiva'); programma(); });
+  // parte solo quando la sezione è in vista
+  new IntersectionObserver(([voce]) => { if (voce.isIntersecting) programma(); else clearTimeout(timer); }, { threshold: 0.3 }).observe(lista);
+
+  if (oblo && !riduci && haWebGL() && matchMedia('(min-width: 861px)').matches) {
+    new AcquaTransizione(oblo, foto.map((img) => img.currentSrc || img.src)).init().then((istanza) => {
+      acqua = istanza;
+      acqua.imposta(0, attiva, attiva);
+    });
+  }
 }
 
-/* --- avvio: prima il loader, poi la hero; il fluido mai con reduced-motion --- */
+/* --- avvio: prima il loader, poi la hero (busta piccola, poi cresce), poi il fluido --- */
 function avviaFluido() {
   const hero = document.querySelector(SELECTORS.hero);
-  if (!hero || riduci) return;
-  const prova = document.createElement('canvas');
-  if (!prova.getContext('webgl2')) return;   // senza WebGL2 resta la hero statica
+  if (!hero || riduci || !haWebGL()) return;
   new FluidReveal(hero).init();
 }
 avviaProdotti();
-avviaPiatto();
-avviaScorrimento();
-avviaInclinazione();
-avviaLoader().then(() => aspetta(riduci ? 0 : 1100)).then(avviaFluido);
-
-/* --- le ricette: la riga sotto il cursore porta il suo piatto nell'oblò ---- */
-const righe = [...document.querySelectorAll('[data-menu-riga]')];
-const fotoMenu = [...document.querySelectorAll('[data-menu-foto]')];
-if (righe.length && fotoMenu.length) {
-  let attiva = 0;
-  righe[0].classList.add('is-attiva');
-  righe.forEach((riga, indice) => {
-    const mostra = () => {
-      if (indice === attiva) return;
-      fotoMenu[attiva].classList.remove('is-attiva'); righe[attiva].classList.remove('is-attiva');
-      fotoMenu[indice].classList.add('is-attiva'); riga.classList.add('is-attiva');
-      attiva = indice;
-    };
-    riga.addEventListener('pointerenter', mostra);
-    riga.addEventListener('focusin', mostra);
-  });
-}
+avviaScorrimento([avviaScaffale(), avviaPiatto(), avviaRotta()]);
+avviaRicette();
+avviaLoader()
+  .then(() => aspetta(riduci ? 0 : 1300))                       // il tempo di leggere FISH ATELIER
+  .then(() => { document.querySelector(SELECTORS.hero)?.classList.add('is-cresciuta'); return aspetta(riduci ? 0 : 1400); })
+  .then(avviaFluido);
 
 /* --- header che si stacca dal fondo e grazie dopo l'invio del modulo ------ */
 const header = document.querySelector('[data-header]');

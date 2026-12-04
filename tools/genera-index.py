@@ -396,7 +396,7 @@ page = f'''<!doctype html>
       </div>
 
       <div class="hero-piede" data-hero-piede>
-        <p class="hero-lead">La linea premium di Comavicola: materia prima valorizzata, preparazioni curate e un piatto da ristorante in pochi passaggi.</p>
+        <p class="hero-lead">Una linea premium: materia prima valorizzata, preparazioni curate e un piatto da ristorante in pochi passaggi.</p>
       </div>
     </div>
   </section>
