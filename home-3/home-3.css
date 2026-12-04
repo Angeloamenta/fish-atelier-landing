@@ -266,40 +266,52 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 /* ==========================================================================
    REVISIONE 4/12 (e)
    ========================================================================== */
-/* --- DALLA BUSTA AL PIATTO: a sinistra il racconto, al centro l'oblò, a destra il tempo --- */
+/* --- DALLA BUSTA AL PIATTO: i minuti enormi dietro, l'oblò al centro, i dati agli angoli --- */
 .t3-piatto-scena { position: relative; height: 240svh; }
-.t3-piatto-fissa {
-  position: sticky; top: 0; height: 100svh; overflow: hidden;
-  display: grid; grid-template-columns: minmax(0, 4fr) auto minmax(0, 3fr); gap: var(--space-12); align-items: center;
-  padding: var(--header-h) var(--gutter) 0;
+.t3-piatto-fissa { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+.t3-timer {
+  position: absolute; left: 68%; top: 52%; z-index: 0; translate: -50% -50%; margin: 0;
+  display: grid; justify-items: end; pointer-events: none; user-select: none;
 }
-.t3-piatto-titolo { font-weight: 400; font-size: clamp(2.8rem, 5vw, 5.4rem); line-height: 0.92; text-transform: uppercase; }
-.t3-piatto-titolo em { display: block; text-transform: none; color: var(--oro); font-size: 0.7em; }
-.t3-piatto-lead { max-width: 26rem; margin-top: var(--space-6); font-size: var(--fs-21); line-height: 1.45; color: var(--secondario); }
+.t3-timer-n {
+  font-size: min(84svh, 50vw); line-height: 0.78; font-variant-numeric: tabular-nums lining-nums;
+  color: rgb(143 124 79 / 0.07); -webkit-text-stroke: 1.5px rgb(143 124 79 / 0.75);
+}
+.t3-timer-u { margin-top: -0.4em; font-size: var(--fs-26); font-style: italic; color: var(--oro-testo); }
 .t3-piatto {
-  position: relative; width: min(64svh, 38vw); aspect-ratio: 1; margin: 0; border-radius: 50%; overflow: hidden; background: var(--velluto);
-  outline: 1px solid var(--oro); outline-offset: 1rem; box-shadow: 0 50px 70px -40px rgb(10 26 39 / 0.7);
+  position: relative; z-index: 1; translate: -6vw 0; width: min(52svh, 32vw); aspect-ratio: 1; margin: 0; border-radius: 50%; overflow: hidden; background: var(--velluto);
+  outline: 1px solid var(--oro); outline-offset: 1.1rem; box-shadow: 0 60px 80px -46px rgb(10 26 39 / 0.75);
 }
 .t3-piatto img, .t3-piatto canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.t3-piatto-vuoto { object-fit: contain; padding: 18%; }
+.t3-piatto-vuoto { object-fit: contain; padding: 17%; }
 .t3-piatto-pieno { object-fit: cover; clip-path: circle(calc(var(--riempi, 0) * 75%) at 50% 50%); }
 .t3-piatto.is-acqua img { visibility: hidden; }
-.t3-timer { display: flex; align-items: baseline; gap: var(--space-3); color: var(--inchiostro); }
-.t3-timer-n { font-size: clamp(6rem, 11vw, 11rem); line-height: 0.8; font-variant-numeric: tabular-nums lining-nums; }
-.t3-timer-u { font-size: var(--fs-26); font-style: italic; color: var(--oro-testo); }
-.t3-fasi { margin-top: var(--space-8); padding: 0; list-style: none; border-top: 1px solid var(--filo); }
-.t3-fase { padding-block: var(--space-3); border-bottom: 1px solid var(--filo); font-size: var(--fs-21); color: var(--secondario); opacity: 0.4; transition: opacity 400ms ease; }
-.t3-fase strong { display: block; font-weight: 400; font-size: var(--fs-26); text-transform: uppercase; letter-spacing: 0.02em; color: var(--inchiostro); }
+.t3-piatto-angolo { position: absolute; z-index: 2; }
+.t3-piatto-angolo--sx { left: var(--gutter); top: calc(var(--header-h) + var(--space-8)); max-width: 17rem; }
+.t3-piatto-angolo--sx p { margin-top: var(--space-4); font-size: var(--fs-17); line-height: 1.5; color: var(--secondario); }
+.t3-piatto-angolo--dx { right: var(--gutter); top: calc(var(--header-h) + var(--space-8)); text-align: right; font-size: var(--fs-21); line-height: 1.35; text-transform: uppercase; letter-spacing: 0.04em; color: var(--inchiostro); }
+.t3-piatto-angolo--dx em { text-transform: none; letter-spacing: 0; color: var(--oro-testo); }
+.t3-piatto-titolo { font-weight: 400; font-size: clamp(2.2rem, 3.4vw, 3.6rem); line-height: 0.95; text-transform: uppercase; }
+.t3-piatto-titolo em { display: block; text-transform: none; color: var(--oro); font-size: 0.72em; }
+.t3-linea { position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--space-8); z-index: 2; }
+.t3-linea-traccia { display: block; height: 1px; background: var(--filo); }
+.t3-linea-traccia span { display: block; height: 100%; background: var(--oro); transform-origin: 0 50%; transform: scaleX(var(--linea, 0)); }
+.t3-fasi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-4); padding: 0; list-style: none; }
+.t3-fase { font-size: var(--fs-21); text-transform: uppercase; letter-spacing: 0.04em; color: var(--inchiostro); opacity: 0.35; transition: opacity 400ms ease; }
+.t3-fase:nth-child(2) { text-align: center; }
+.t3-fase:nth-child(3) { text-align: right; }
 .t3-fase.is-attiva { opacity: 1; }
-@media (max-width: 1100px) { .t3-piatto-fissa { grid-template-columns: minmax(0, 1fr) auto; } .t3-piatto-dx { grid-column: 1 / -1; } }
+.t3-fase [data-minuti] { font-variant-numeric: tabular-nums; }
 @media (max-width: 860px) {
   .t3-piatto-scena { height: 200svh; }
-  .t3-piatto-fissa { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: center; padding-top: calc(var(--header-h) + var(--space-4)); }
-  .t3-piatto-lead { display: none; }
-  .t3-piatto { width: min(52svh, 78vw); justify-self: center; }
-  .t3-timer-n { font-size: 4.5rem; }
-  .t3-fasi { display: none; }
-  .t3-piatto-dx { display: flex; justify-content: center; }
+  .t3-piatto-angolo--sx p, .t3-piatto-angolo--dx { display: none; }
+  .t3-piatto-angolo--sx { top: calc(var(--header-h) + var(--space-4)); }
+  .t3-piatto { width: min(46svh, 76vw); }
+  .t3-timer { left: 70%; top: 60%; }
+  .t3-timer-n { font-size: 62vw; }
+  .t3-timer-u { font-size: var(--fs-17); }
+  .t3-piatto { translate: -8vw 0; }
+  .t3-fase { font-size: var(--fs-17); }
 }
 
 /* --- VALORI: al passaggio il riquadro si riempie d'acqua blu, la parola diventa d'oro --- */
@@ -392,3 +404,20 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
   .valore-voce::before { animation: none; transition: none; }
   .t3-ric.is-attiva::after { animation: none; }
 }
+
+/* prodotti: niente movimento al passaggio del mouse, la busta resta ferma */
+.t3-prodotto .busta--card, .t3-prodotto-card:hover .busta--card { translate: none !important; rotate: none !important; }
+
+/* ricette: tutta la sezione dentro lo schermo */
+.t3-ricette { height: 100svh; min-height: 40rem; max-height: 64rem; }
+.t3-ricette-foto { min-height: 0; height: 100%; }
+.t3-ricette-testo { display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--header-h) + var(--space-6)); padding-bottom: var(--space-8); }
+.t3-ricette-titolo { font-size: clamp(2.8rem, 4.6vw, 4.6rem); }
+.t3-ricette-lead { margin-top: var(--space-2); }
+.t3-ric-lista { margin-top: var(--space-6); }
+.t3-ric-testa { padding-block: 0.7rem; }
+.t3-ric-minuti span { font-size: var(--fs-26); }
+.t3-ric-tondo { font-size: clamp(1.4rem, 1.9vw, 1.85rem); }
+.t3-ric-dentro > p { font-size: var(--fs-17); }
+.t3-ric-dentro > details { margin-block: var(--space-1) var(--space-3); }
+@media (max-width: 860px) { .t3-ricette { height: auto; max-height: none; } }

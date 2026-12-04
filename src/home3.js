@@ -663,6 +663,8 @@ function avviaPiatto() {
   if (!scena) return null;
   const piatto = scena.querySelector('[data-piatto]');
   const timer = scena.querySelector('[data-timer]');
+  const minuti = scena.querySelector('[data-minuti]');
+  const linea = scena.querySelector('[data-linea]');
   const fasi = [...scena.querySelectorAll('[data-fase]')];
   const limita = (v) => Math.min(Math.max(v, 0), 1);
   let acqua = null;
@@ -678,207 +680,11 @@ function avviaPiatto() {
     const padella = limita((p - 0.25) / 0.45);
     const riempi = limita((p - 0.5) / 0.35);
     timer.textContent = String(Math.round(padella * 8));
+    if (minuti) minuti.textContent = timer.textContent;
+    if (linea) linea.parentElement.style.setProperty('--linea', p.toFixed(3));
     const fase = p < 0.25 ? 0 : p < 0.7 ? 1 : 2;
     fasi.forEach((voce, i) => voce.classList.toggle('is-attiva', i === fase));
     if (acqua) acqua.imposta(riempi * 1.25, 0, 1); else piatto.style.setProperty('--riempi', riduci ? 1 : riempi.toFixed(3));
-  };
-  return aggiorna;
-}
-
-/* ==========================================================================
-   DAL MARE ALLA BUSTA — tre scene a tutto schermo (il mare col gambero disegnato,
-   la busta, il retro col lotto). Lo scroll alza l'acqua dal basso: dove arriva
-   c'è la scena dopo. Superficie che piega l'immagine, riflesso e alone d'oro,
-   come nella hero; qui però a muoverla è lo scroll, non il mouse.
-   ========================================================================== */
-const ROTTA_FRAGMENT = /* glsl */ `
-  precision highp float;
-  uniform sampler2D uS0;
-  uniform sampler2D uS1;
-  uniform sampler2D uS2;
-  uniform float uT;          // 0..2: quale passaggio e quanto è salita l'acqua
-  uniform float uTempo;
-  uniform float uBox;        // larghezza / altezza
-  uniform vec3 uOro;
-  varying vec2 vUv;
-  ${SIMPLEX}
-
-  vec3 scena(int i, vec2 uv) {
-    if (i == 0) return texture(uS0, uv).rgb;
-    if (i == 1) return texture(uS1, uv).rgb;
-    return texture(uS2, uv).rgb;
-  }
-
-  void main() {
-    float t = clamp(uT, 0.0, 1.999);
-    int i = int(floor(t));
-    float f = t - float(i);
-    // la superficie dell'acqua: un livello che sale, mosso da due onde lente
-    float x = vUv.x * uBox;
-    float onda = snoise(vec2(x * 1.6, uTempo * 0.35)) * 0.03 + snoise(vec2(x * 5.0, -uTempo * 0.6)) * 0.01;
-    float livello = f * 1.3 - 0.12;
-    float d = livello + onda - vUv.y;               // > 0 sotto l'acqua: la scena dopo
-    float sotto = smoothstep(0.0, 0.005, d);
-    float lente = exp(-abs(d) * 60.0);
-
-    vec2 piega = vec2(snoise(vec2(x * 3.0, vUv.y * 3.0 + uTempo * 0.4)) * 0.004, lente * 0.035);
-    vec3 sopra = scena(i, vUv - vec2(0.0, lente * 0.015));
-    float calma = 1.0 - smoothstep(0.8, 1.0, f);
-    vec3 dentro = scena(i + 1, vUv + piega * (0.4 + sotto) * calma);
-    // appena sotto la superficie l'acqua è un po' più scura e ha le sue reti di luce
-    float profondita = smoothstep(0.0, 0.25, d) * (1.0 - smoothstep(0.25, 0.6, d));
-    float caustica = pow(1.0 - abs(snoise(vec2(x, vUv.y) * 7.0 + uTempo * 0.3)), 8.0);
-    float vivo = 1.0 - smoothstep(0.8, 1.0, f);   // a passaggio finito l'acqua si calma
-    dentro = dentro * (1.0 - profondita * 0.05 * vivo) + caustica * profondita * 0.025 * vivo;
-
-    vec3 colore = mix(sopra, dentro, sotto);
-    colore = mix(colore, vec3(1.0), lente * 0.55 * smoothstep(0.0, 0.02, f) * (1.0 - smoothstep(0.98, 1.0, f)));
-    float alone = smoothstep(-0.09, 0.0, d) * (1.0 - sotto) * smoothstep(0.0, 0.02, f);
-    colore = mix(colore, uOro, alone * alone * 0.3);
-    gl_FragColor = vec4(colore, 1.0);
-  }
-`;
-
-const caricaImmagine = (src) => new Promise((fatto, errore) => { const img = new Image(); img.onload = () => fatto(img); img.onerror = errore; img.src = src; });
-
-class RottaAcqua {
-  constructor(palco) {
-    this.palco = palco;
-  }
-
-  async init() {
-    const [gambero, fronte, retro] = await Promise.all([
-      caricaImmagine('../assets/img/incisioni/gambero-intero.webp'),
-      caricaImmagine('../assets/img/hero/3d/scelta-fronte.webp'),
-      caricaImmagine('../assets/img/hero/3d/retro.webp'),
-    ]);
-    this.immagini = { gambero, fronte, retro };
-    this.renderer = new WebGLRenderer({ antialias: false, alpha: false });
-    this.canvas = this.renderer.domElement;
-    this.canvas.setAttribute('aria-hidden', 'true');
-    this.camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.tele = [0, 1, 2].map(() => new CanvasTexture(document.createElement('canvas')));
-    this.materiale = new ShaderMaterial({
-      vertexShader: VERTEX, fragmentShader: ROTTA_FRAGMENT, blending: NoBlending,
-      uniforms: {
-        uS0: { value: this.tele[0] }, uS1: { value: this.tele[1] }, uS2: { value: this.tele[2] },
-        uT: { value: 0 }, uTempo: { value: 0 }, uBox: { value: 1 }, uOro: { value: COLORI.oro },
-      },
-    });
-    this.scena = new Scene();
-    this.scena.add(new Mesh(new PlaneGeometry(2, 2), this.materiale));
-    this.palco.prepend(this.canvas);
-    this.ridimensiona = () => { this.misura(); this.disegna(); };
-    addEventListener('resize', this.ridimensiona);
-    this.misura();
-    // l'acqua si muove sempre un poco, ma solo quando la sezione è in vista
-    this.osservatore = new IntersectionObserver(([voce]) => {
-      this.renderer.setAnimationLoop(voce.isIntersecting ? () => this.disegna() : null);
-    });
-    this.osservatore.observe(this.palco);
-    return this;
-  }
-
-  // le tre scene sono disegnate a misura dello schermo: il soggetto a destra, il testo resta a sinistra
-  misura() {
-    const largo = this.palco.clientWidth;
-    const alto = this.palco.clientHeight;
-    const dpr = Math.min(devicePixelRatio, 1.5);
-    this.renderer.setPixelRatio(dpr);
-    this.renderer.setSize(largo, alto, false);
-    this.materiale.uniforms.uBox.value = largo / alto;
-    const W = Math.round(largo * dpr);
-    const H = Math.round(alto * dpr);
-    const stretto = largo < 861;
-    const cx = stretto ? W * 0.5 : W * 0.72;
-    const cy = stretto ? H * 0.33 : H * 0.52;
-    const sfondi = ['#EFEEDE', '#DCE4E1', '#F6F5EB'];
-    this.tele.forEach((tela, i) => {
-      const c = tela.image;
-      c.width = W; c.height = H;
-      const g = c.getContext('2d');
-      g.fillStyle = sfondi[i];
-      g.fillRect(0, 0, W, H);
-      if (i === 0) this.disegnaMare(g, W, H, cx, cy, stretto);
-      if (i === 1) this.disegnaBusta(g, this.immagini.fronte, cx, cy, H * (stretto ? 0.36 : 0.62), -3);
-      if (i === 2) this.disegnaBusta(g, this.immagini.retro, cx, cy, H * (stretto ? 0.36 : 0.62), 4);
-      tela.needsUpdate = true;
-    });
-  }
-
-  disegnaMare(g, W, H, cx, cy, stretto) {
-    // le onde in oro, poi il gambero disegnato in inchiostro
-    g.strokeStyle = 'rgba(160, 135, 85, 0.55)';
-    g.lineWidth = Math.max(1, H / 700);
-    for (let k = 0; k < 6; k++) {
-      const y = H * (0.62 + k * 0.06);
-      g.beginPath();
-      for (let x = 0; x <= W; x += 8) g.lineTo(x, y + Math.sin(x / (W * 0.08) + k * 1.3) * H * 0.012);
-      g.globalAlpha = 1 - k * 0.14;
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-    const img = this.immagini.gambero;
-    const largo = H * (stretto ? 0.36 : 0.44) * 1.3;
-    const alto = largo * (img.height / img.width);
-    const tinta = document.createElement('canvas');
-    tinta.width = Math.round(largo); tinta.height = Math.round(alto);
-    const t = tinta.getContext('2d');
-    t.drawImage(img, 0, 0, tinta.width, tinta.height);
-    t.globalCompositeOperation = 'source-in';
-    t.fillStyle = '#00314F';
-    t.fillRect(0, 0, tinta.width, tinta.height);
-    g.drawImage(tinta, cx - largo / 2, cy - alto / 2 - H * 0.04);
-  }
-
-  disegnaBusta(g, img, cx, cy, alto, gradi) {
-    const largo = alto * (img.width / img.height);
-    g.save();
-    g.translate(cx, cy);
-    g.rotate((gradi * Math.PI) / 180);
-    g.shadowColor = 'rgba(10, 26, 39, 0.45)';
-    g.shadowBlur = alto * 0.12;
-    g.shadowOffsetY = alto * 0.06;
-    g.drawImage(img, -largo / 2, -alto / 2, largo, alto);
-    g.restore();
-  }
-
-  disegna() {
-    this.materiale.uniforms.uTempo.value = performance.now() / 1000;
-    this.renderer.render(this.scena, this.camera);
-  }
-
-  imposta(t) { this.materiale.uniforms.uT.value = t; }
-
-  dispose() {
-    this.renderer.setAnimationLoop(null);
-    this.osservatore.disconnect();
-    removeEventListener('resize', this.ridimensiona);
-    this.tele.forEach((tela) => tela.dispose());
-    this.materiale.dispose();
-    this.renderer.dispose();
-    this.canvas.remove();
-  }
-}
-
-function avviaRotta() {
-  const rotta = document.querySelector('[data-rotta]');
-  if (!rotta) return null;
-  const palco = rotta.querySelector('[data-rotta-palco]');
-  const tappe = [...rotta.querySelectorAll('[data-tappa]')];
-  const limita = (v) => Math.min(Math.max(v, 0), 1);
-  let acqua = null;
-  if (!riduci && haWebGL()) {
-    new RottaAcqua(palco).init().then((istanza) => { acqua = istanza; rotta.classList.add('is-acqua'); aggiorna(); });
-  }
-  const aggiorna = () => {
-    const corsa = Math.max(rotta.offsetHeight - innerHeight, 1);
-    const p = limita(-rotta.getBoundingClientRect().top / corsa);
-    // un attimo fermi su ogni scena: i passaggi stanno tra 0,15–0,45 e 0,55–0,85
-    const t = limita((p - 0.15) / 0.3) + limita((p - 0.55) / 0.3);
-    if (acqua) acqua.imposta(t);
-    const attiva = t < 0.5 ? 0 : t < 1.5 ? 1 : 2;
-    tappe.forEach((tappa, i) => tappa.classList.toggle('is-attiva', i === attiva));
   };
   return aggiorna;
 }
@@ -962,7 +768,7 @@ function avviaFluido() {
   new FluidReveal(hero).init();
 }
 avviaProdotti();
-avviaScorrimento([avviaScaffale(), avviaPiatto(), avviaRotta()]);
+avviaScorrimento([avviaScaffale(), avviaPiatto()]);
 avviaRicette();
 avviaValori();
 avviaLoader()

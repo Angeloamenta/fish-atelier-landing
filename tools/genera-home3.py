@@ -192,7 +192,7 @@ page = f'''<!DOCTYPE html>
   <div class="header-dx">
     <nav class="main-nav main-nav--dx" aria-label="Altre sezioni">
       <ul>
-        <li><a href="#tracciabilita">Tracciabilità</a></li>
+        <li><a href="#valori">Valori</a></li>
         <li><a href="#domande">Domande</a></li>
       </ul>
     </nav>
@@ -234,46 +234,31 @@ page = f'''<!DOCTYPE html>
   </section>
 
 {DIALOG}
-  <!-- ============ DALLA BUSTA AL PIATTO: la busta diventa il piatto mentre si scorre, il tempo in padella conta ============ -->
+  <!-- ============ DALLA BUSTA AL PIATTO: il tempo in padella enorme dietro, l'oblò al centro, i dati agli angoli ============ -->
   <section class="t3-piatto-scena" aria-labelledby="t3-problema-titolo" data-piatto-scena>
     <div class="t3-piatto-fissa">
-      <div class="t3-piatto-sx">
-        <h2 class="t3-piatto-titolo" id="t3-problema-titolo">Dalla busta <em>al piatto</em></h2>
-        <p class="t3-piatto-lead">Il banco surgelati ha una fascia premium ancora da riempire: chi compra cerca la praticità di tutti i giorni e un piatto che sappia di ristorante. Ecco i gamberi sgusciati, dalla busta ai paccheri.</p>
-      </div>
+      <p class="t3-timer" aria-hidden="true"><span class="t3-timer-n" data-timer>0</span><span class="t3-timer-u">minuti in padella</span></p>
       <figure class="t3-piatto" data-piatto aria-hidden="true">
         <img class="t3-piatto-vuoto" src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="" loading="lazy" decoding="async">
         <img class="t3-piatto-pieno" src="../assets/img/hero/oblo-piena-1200.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async">
       </figure>
-      <div class="t3-piatto-dx">
-        <p class="t3-timer"><span class="t3-timer-n" data-timer>0</span><span class="t3-timer-u">minuti</span></p>
+      <div class="t3-piatto-angolo t3-piatto-angolo--sx">
+        <h2 class="t3-piatto-titolo" id="t3-problema-titolo">Dalla busta <em>al piatto</em></h2>
+        <p>Il banco surgelati ha una fascia premium ancora da riempire: chi compra cerca la praticità di tutti i giorni e un piatto che sappia di ristorante.</p>
+      </div>
+      <p class="t3-piatto-angolo t3-piatto-angolo--dx">Gamberi sgusciati, 500 g<br><em>nei paccheri con il datterino</em></p>
+      <div class="t3-linea" aria-hidden="true">
+        <span class="t3-linea-traccia"><span data-linea></span></span>
         <ol class="t3-fasi">
-          <li class="t3-fase is-attiva" data-fase><strong>Dal freezer</strong> senza scongelare</li>
-          <li class="t3-fase" data-fase><strong>In padella</strong> da 5 a 8 minuti</li>
-          <li class="t3-fase" data-fase><strong>In tavola</strong> con il datterino e il basilico</li>
+          <li class="t3-fase is-attiva" data-fase>Dal freezer</li>
+          <li class="t3-fase" data-fase>In padella, <span data-minuti>0</span> minuti</li>
+          <li class="t3-fase" data-fase>In tavola</li>
         </ol>
       </div>
     </div>
   </section>
 
-{VALORI}{RICETTE_BLOCCO}  <!-- ============ DAL MARE ALLA BUSTA: tre scene; l'acqua sale e porta alla successiva mentre si scorre ============ -->
-  <section class="t3-rotta" id="tracciabilita" aria-labelledby="tracc-title" data-rotta>
-    <div class="t3-rotta-fissa" data-rotta-palco>
-      <div class="t3-rotta-statico" aria-hidden="true">
-        <img src="../assets/img/hero/3d/scelta-fronte.webp" alt="" width="768" height="868" loading="lazy" decoding="async">
-      </div>
-      <div class="wrap t3-rotta-testo">
-        <h2 class="t3-rotta-titolo" id="tracc-title">Dal mare alla busta</h2>
-        <ol class="t3-rotta-tappe">
-          <li class="t3-tappa is-attiva" data-tappa><span class="t3-tappa-n">Origine</span><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
-          <li class="t3-tappa" data-tappa><span class="t3-tappa-n">Lavorazione</span><p>Il prodotto viene pulito, cucinato e surgelato: dalle finestre della busta si vede com'è.</p></li>
-          <li class="t3-tappa" data-tappa><span class="t3-tappa-n">Lotto in busta</span><p>Sul retro peso, minuti in padella e il lotto che collega ogni confezione alla sua materia prima.</p></li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ RISPETTO PER IL MARE: la striscia dei prodotti disegnati che scorre ============ -->
+{VALORI}{RICETTE_BLOCCO}  <!-- ============ RISPETTO PER IL MARE: la striscia dei prodotti disegnati che scorre ============ -->
   <section class="t3-sost tema-scuro" id="sostenibilita" aria-labelledby="sost-title" data-tema="scuro">
     <div class="wrap t3-sost-testo">
       <h2 class="t3-sost-titolo" id="sost-title">Rispetto <em>per il mare</em></h2>
