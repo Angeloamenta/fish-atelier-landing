@@ -30,6 +30,7 @@ const SIM_LATO = 256;            // risoluzione della simulazione: la scia è mo
 const COLORI = {                 // sRGB grezzo: lo shader non converte lo spazio colore
   velluto: new Vector3(10 / 255, 26 / 255, 39 / 255),
   carta: new Vector3(239 / 255, 238 / 255, 222 / 255),
+  oro: new Vector3(200 / 255, 170 / 255, 105 / 255),
   inchiostro: new Vector3(0, 49 / 255, 79 / 255),
 };
 
@@ -120,7 +121,7 @@ const SIM_FRAGMENT = /* glsl */ `
 `;
 
 // la composizione: dentro l'acqua il piatto, visto come attraverso una lente d'acqua;
-// sul bordo un riflesso chiaro (luce dall'alto a sinistra) e un'ombra sottile, niente oro
+// sul bordo un riflesso chiaro (luce dall'alto a sinistra), un'ombra sottile e un alone d'oro molto sfumato
 const MOSTRA_FRAGMENT = /* glsl */ `
   precision highp float;
   uniform sampler2D uSim;
@@ -135,6 +136,7 @@ const MOSTRA_FRAGMENT = /* glsl */ `
   uniform vec3 uVelluto;
   uniform vec3 uCarta;
   uniform vec3 uInchiostro;
+  uniform vec3 uOro;
   varying vec2 vUv;
   ${SIMPLEX}
 
@@ -178,10 +180,18 @@ const MOSTRA_FRAGMENT = /* glsl */ `
     float ombra = max(dot(normale.xy, vec2(0.45, -0.55)), 0.0) * bordo;
     colore = mix(colore, vec3(1.0), riflesso * 0.75);
 
-    float aOmbra = ombra * 0.35 * (1.0 - svela);
+    // un alone d'oro molto sfumato attorno all'acqua, che si spegne verso fuori
+    float alone = smoothstep(0.06, 0.36, campo) * (1.0 - svela);
+    // dentro, appena sotto il bordo, un velo d'oro che sfuma verso il centro
+    float veloOro = smoothstep(0.62, 0.36, campo) * svela;
+    colore = mix(colore, uOro, veloOro * 0.22);
+
+    float aOro = alone * alone * 0.32;
+    float aOmbra = ombra * 0.3 * (1.0 - svela);
     float aRiflesso = riflesso * 0.6 * (1.0 - svela);
-    vec3 rgb = colore * svela + vec3(1.0) * aRiflesso + uInchiostro * aOmbra;
-    gl_FragColor = vec4(rgb, svela + aRiflesso + aOmbra);
+    float resto = 1.0 - svela;
+    vec3 rgb = colore * svela + vec3(1.0) * aRiflesso + uInchiostro * aOmbra * (1.0 - aOro) + uOro * aOro * resto;
+    gl_FragColor = vec4(rgb, svela + min(aRiflesso + aOmbra + aOro * resto, 1.0 - svela));
   }
 `;
 
@@ -231,7 +241,7 @@ export class FluidReveal {
         uSim: { value: null }, uPiatto: { value: null }, uScritta: { value: this.scrittaTex },
         uRisoluzione: { value: new Vector2() }, uCentro: { value: new Vector2() }, uLato: { value: 1 },
         uTempo: { value: 0 }, uPiede: { value: 0.16 }, uTexel: { value: new Vector2(1 / SIM_LATO, 1 / SIM_LATO) },
-        uVelluto: { value: COLORI.velluto }, uCarta: { value: COLORI.carta }, uInchiostro: { value: COLORI.inchiostro },
+        uVelluto: { value: COLORI.velluto }, uCarta: { value: COLORI.carta }, uInchiostro: { value: COLORI.inchiostro }, uOro: { value: COLORI.oro },
       },
     });
     this.mostraScene = new Scene();

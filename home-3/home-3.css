@@ -170,42 +170,6 @@
 }
 
 /* ==========================================================================
-   I CARATTERI DEL MARCHIO — come nel logo: un bastoni condensato per i nomi
-   (Oswald, vicino a "FISH ATELIER" e "1956") e un serif graziato per il testo
-   (Bitter, vicino a "QUALITY SEAFOOD EXPERIENCE"). Solo in questa pagina.
-   ========================================================================== */
-@font-face { font-family: "Oswald"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/oswald-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Oswald"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/oswald-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Oswald"; font-weight: 600; font-style: normal; font-display: swap; src: url("../assets/fonts/oswald-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Bitter"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/bitter-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Bitter"; font-weight: 600; font-style: normal; font-display: swap; src: url("../assets/fonts/bitter-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Bitter"; font-weight: 400; font-style: italic; font-display: swap; src: url("../assets/fonts/bitter-latin-400-italic.woff2") format("woff2"); }
-
-:root {
-  --font: "Bitter", Georgia, serif;
-  --font-nome: "Oswald", "Arial Narrow", sans-serif;
-  /* Bitter ha l'occhio più grande dell'Instrument: la scala del testo scende di un gradino */
-  --fs-13: 0.75rem; --fs-17: 0.9375rem; --fs-21: 1.0625rem; --fs-26: 1.3125rem; --fs-34: 1.75rem;
-  --fs-h2: clamp(2.4rem, 4.4vw, 4.25rem);
-}
-body { line-height: 1.55; }
-/* tutto ciò che è un nome (titoli, marchi, prodotti, bottoni, menu) va in Oswald maiuscolo */
-.h2, .marchio-grande, .t3-h1-tondo, .t3-scritta, .t3-portate h3 span, .t3-listino-nome, .t3-faq-voce summary h3,
-.menu-nome-tondo, .menu-minuti span, .referenza-nome, .t3-pezzo-nome, .t3-nome, .t3-testata,
-.btn, .main-nav a, .campo label, .t3-qualita-dati dt, .menu-dettagli > summary, .t3-listino-titolo, .fiera dt {
-  font-family: var(--font-nome); font-weight: 500; font-style: normal;
-}
-.h2 { font-weight: 500; text-transform: uppercase; line-height: 1; letter-spacing: 0.005em; }
-.btn, .main-nav a, .menu-dettagli > summary, .campo label, .fiera dt, .t3-qualita-dati dt { font-weight: 400; letter-spacing: 0.08em; }
-.marchio-grande { line-height: 0.95; }
-.marchio-piccolo, .t3-h1-corsivo, .menu-nome-corsivo, .t3-portate h3 em, .t3-citazione p, .t3-ref-stato { font-family: var(--font); font-style: italic; font-weight: 400; }
-.t3-faq-voce summary h3 { font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.01em; font-weight: 400; }
-.t3-listino-nome { font-size: 1.35rem; }
-.menu-nome-tondo { font-size: clamp(1.9rem, 2.6vw, 2.6rem); }
-.t3-citazione p { font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 1.1; }
-.footer-claim { font-family: var(--font-nome); text-transform: uppercase; font-weight: 400; }
-
-/* ==========================================================================
    IL LOADER — il marchio grande al centro; quando la pagina è pronta vola
    nell'header (src/home3.js) e la hero entra dopo di lui.
    ========================================================================== */
@@ -250,13 +214,12 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 }
 
 /* ==========================================================================
-   HERO — il nome in Oswald come nel logo, in oro; la busta un poco più piccola
+   HERO — il nome in oro, come nel logo; la busta un poco più piccola
    ========================================================================== */
-.t3-scritta { font-family: var(--font-nome); font-weight: 500; font-size: clamp(5rem, 19.5vw, 21rem); line-height: 0.82; gap: 0.18em; color: var(--oro); top: 45%; }
+.t3-scritta { font-size: clamp(5rem, 15.4vw, 17rem); line-height: 0.82; gap: 0.22em; color: var(--oro); top: 45%; }
 .t3-busta-box { height: min(44svh, 27vw); top: 45%; }
-.t3-hint { top: calc(45% + min(22svh, 13.5vw) + 2.6rem); font-family: var(--font); }
-.t3-h1-tondo { font-size: clamp(1.75rem, 2.5vw, 2.6rem); letter-spacing: 0.01em; }
-.t3-h1-corsivo { font-size: clamp(1.15rem, 1.5vw, 1.5rem); }
+.t3-hint { top: calc(45% + min(22svh, 13.5vw) + 2.6rem); }
+
 
 /* ==========================================================================
    LE NOVITÀ — la vetrina: la sezione resta ferma e lo scroll fa passare le otto
@@ -277,7 +240,7 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 .t3-pezzo .busta--card { width: 52%; }
 .t3-pezzo-nome {
   position: absolute; left: 0; right: 0; bottom: -0.2em; z-index: 2;
-  font-size: clamp(2.6rem, 4.6vw, 4.6rem); line-height: 0.9; text-transform: uppercase; text-align: center; color: var(--inchiostro);
+  font-size: clamp(2.4rem, 4vw, 4rem); line-height: 0.9; text-transform: uppercase; text-align: center; color: var(--inchiostro);
   text-shadow: 0 0 1.2rem var(--carta-chiara), 0 0 0.3rem var(--carta-chiara);
 }
 .t3-pezzo .referenza-scena { margin-top: -4%; }
@@ -287,14 +250,14 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 .t3-vetrina-nomi { margin-block: var(--space-8); padding: 0; list-style: none; border-top: 1px solid var(--filo); }
 .t3-nome {
   display: block; width: 100%; padding: 0.55rem 0; border: 0; border-bottom: 1px solid var(--filo); background: none; cursor: pointer;
-  text-align: left; font-size: 1.3rem; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em; color: rgb(0 49 79 / 0.45);
+  text-align: left; font-size: var(--fs-26); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; color: rgb(0 49 79 / 0.45);
   transition: color 250ms ease, padding-left 350ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .t3-nome:hover { color: var(--inchiostro); }
 .t3-nome.is-attivo { color: var(--inchiostro); padding-left: var(--space-6); background: linear-gradient(var(--oro), var(--oro)) 0 50% / 0.9rem 2px no-repeat; }
 
 @media (max-width: 860px) {
-  .t3-scritta { font-size: 30vw; gap: min(20svh, 36vw); top: 37%; }
+  .t3-scritta { font-size: 25vw; gap: min(20svh, 36vw); top: 37%; }
   .t3-busta-box { top: 37%; height: min(32svh, 52vw); }
   /* su telefono la vetrina diventa una fila da sfogliare col dito */
   .t3-vetrina { height: auto; }
