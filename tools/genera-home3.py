@@ -12,7 +12,7 @@ sorgente = (RADICE / "tools" / "genera-index.py").read_text()
 dati = {}
 exec(sorgente[: sorgente.index("MOSTRA_ARCHIVIO")], dati)  # solo dati e funzioni, non la pagina
 NOVITA, IN_GAMMA, SCHEDE, RICETTE = dati["NOVITA"], dati["IN_GAMMA"], dati["SCHEDE"], dati["RICETTE"]
-pack, ricetta = dati["pack"], dati["ricetta"]
+pack, ricette_menu = dati["pack"], dati["ricette_menu"]
 
 URL = "https://polite-narwhal-61a165.netlify.app/home-3/"
 TITOLO = "Piatti di mare surgelati premium | Fish Atelier"
@@ -22,8 +22,12 @@ assert 150 <= len(DESCRIZIONE) <= 160, len(DESCRIZIONE)
 
 
 def novita(nome, incisione, tinta):
-    return f'''        <li class="t3-ref">
-          {pack(nome, incisione, tinta, " busta--card")}
+    return f'''        <li class="t3-ref referenza" style="--tinta:{tinta}">
+          <div class="referenza-scena">
+            <span class="referenza-oblo" aria-hidden="true"></span>
+            <span class="referenza-incisione inc inc-{incisione}" aria-hidden="true"></span>
+            {pack(nome, incisione, tinta, " busta--card")}
+          </div>
           <h3 class="t3-ref-nome">{nome}</h3>
           <p class="t3-ref-stato">Novità</p>
         </li>'''
@@ -40,7 +44,7 @@ def in_gamma(nome, formati):
 
 # tre ricette, quelle con le foto migliori e le referenze già in gamma
 SCELTE = {"Tagliolini al Gambero Rosso di Sicilia", "Paccheri, gamberi e datterino", "Polpo su crema di patate"}
-ricette = "\n".join(ricetta(*r) for r in RICETTE if r[2] in SCELTE)
+ricette = ricette_menu([r for r in RICETTE if r[2] in SCELTE])
 
 FAQ = [
     ("A chi si rivolge Fish Atelier?",
@@ -210,9 +214,7 @@ page = f'''<!DOCTYPE html>
       <h2 class="marchio" id="ricette-title"><span class="marchio-grande">Le ricette</span><em class="marchio-piccolo">dell'Atelier</em></h2>
       <p>Tre piatti, tutti sotto i quindici minuti, con le referenze della gamma. Le altre sono tra <a href="../#ricette">tutte le ricette dell'Atelier</a>.</p>
     </div>
-    <ul class="wrap ricette-griglia">
 {ricette}
-    </ul>
   </section>
 
   <!-- ============ LA FIDUCIA: qualità e tracciabilità ============ -->

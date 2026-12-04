@@ -38,7 +38,6 @@
         <li><a href="#sostenibilita">Sostenibilità</a></li>
       </ul>
     </nav>
-    <a class="btn btn--pieno" href="#buyer" aria-label="Richiedi un campione"><span>Richiedi<span class="cta-coda"> un campione</span></span></a>
   </div>
 </header>
 
@@ -50,7 +49,6 @@
   <!-- ============ HERO: la giostra delle buste, poi la busta si apre e versa nel piatto ============ -->
   <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
     <div class="hero-palco" data-hero-palco>
-      <p class="hero-fondo" aria-hidden="true" data-hero-fondo><span>Quality</span><em>seafood</em></p>
       <h1 class="hero-titolo" id="hero-title" data-hero-titolo>Piatti di mare <span class="riga">da ristorante, in pochi minuti</span></h1>
 
       <!-- la giostra: un clic su una busta apre la sua scheda -->
@@ -66,10 +64,6 @@
           <li class="giostra-voce" data-giostra-voce data-tex="sugo-allo-scoglio"><button class="giostra-pack" type="button" data-ref="ref-sugo-allo-scoglio" aria-label="Sugo allo scoglio: apri la scheda"><span class="busta busta--giostra" style="--tinta:#B4553C" role="img" aria-label="Pack provvisorio Sugo allo scoglio: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-cozza"></span><span class="busta-disegno busta-disegno--dx inc inc-cozza"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false"><span class="busta-riflesso" aria-hidden="true"></span></span><span class="giostra-nome">Sugo allo scoglio</span></button></li>
           <li class="giostra-voce" data-giostra-voce data-tex="gamberi-interi"><button class="giostra-pack" type="button" data-ref="ref-gamberi-interi" aria-label="Gamberi interi: apri la scheda"><span class="busta busta--giostra" style="--tinta:#D8826A" role="img" aria-label="Pack provvisorio Gamberi interi: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false"><span class="busta-riflesso" aria-hidden="true"></span></span><span class="giostra-nome">Gamberi interi</span></button></li>
         </ul>
-        <div class="giostra-frecce" data-giostra-frecce hidden>
-          <button class="freccia" type="button" data-giostra-prev aria-label="Busta precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button class="freccia" type="button" data-giostra-next aria-label="Busta successiva"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
       </div>
 
       <!-- l'oblò sul piatto: prima vuoto, poi la ricetta pronta -->
@@ -96,9 +90,6 @@
       <p class="h-tip h-tip--1" data-h-tip><span class="h-tip-n">1</span><span><strong>Si apre facilmente</strong> Basta uno strappo, senza forbici</span></p>
       <p class="h-tip h-tip--2" data-h-tip><span class="h-tip-n">2</span><span><strong>5–9 minuti in padella</strong> Direttamente da surgelato</span></p>
       <p class="h-tip h-tip--3" data-h-tip><span class="h-tip-n">3</span><span><strong>Nel piatto</strong> Paccheri, gamberi e datterino</span></p>
-      <ol class="h-passi" data-h-passi aria-hidden="true">
-        <li>Si apre</li><li>In padella</li><li>Nel piatto</li>
-      </ol>
 
       <div class="h-firma" data-h-firma>
         <p class="firma"><span class="firma-piccolo">i piatti</span><span class="firma-grande">dell'Atelier</span></p>
@@ -107,7 +98,6 @@
 
       <div class="hero-piede" data-hero-piede>
         <p class="hero-lead">La linea premium di Comavicola: materia prima valorizzata, preparazioni curate e un piatto da ristorante in pochi passaggi.</p>
-        <p class="hero-scorri" aria-hidden="true">Scorri per scegliere</p>
       </div>
     </div>
   </section>
@@ -120,16 +110,19 @@
         <p>Diciassette referenze, otto nuove. Per ognuna: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>
       </div>
       <div class="filtri" role="group" aria-label="Filtra le referenze" data-filtri hidden>
-        <button class="filtro" type="button" data-filtro="tutte" aria-pressed="true">Tutte <span>17</span></button>
-        <button class="filtro" type="button" data-filtro="novita" aria-pressed="false">Novità <span>8</span></button>
+        <button class="filtro" type="button" data-filtro="tutte" aria-pressed="false">Tutte <span>17</span></button>
+        <button class="filtro" type="button" data-filtro="novita" aria-pressed="true">Novità <span>8</span></button>
         <button class="filtro" type="button" data-filtro="gamma" aria-pressed="false">Già in gamma <span>9</span></button>
       </div>
     </div>
-    <div class="nastro" data-nastro>
-      <ul class="nastro-binario" data-binario tabindex="0" aria-label="Referenze: scorri in orizzontale">
-        <li class="referenza" data-gruppo="novita">
+    <ul class="wrap gamma-griglia" data-binario aria-label="Le referenze">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#C99A8E">
           <article class="referenza-card" aria-labelledby="ref-polpo-e-patate">
-            <div class="busta busta--card" style="--tinta:#C99A8E" role="img" aria-label="Pack provvisorio Polpo e patate: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-polpo" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#C99A8E" role="img" aria-label="Pack provvisorio Polpo e patate: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-polpo-e-patate">Polpo e patate</h3>
             <p class="referenza-stato referenza-stato--novita">Novità</p>
             <details class="referenza-scheda" data-scheda>
@@ -143,9 +136,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="novita">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#E9E1D3">
           <article class="referenza-card" aria-labelledby="ref-merluzzo-alla-mediterranea">
-            <div class="busta busta--card" style="--tinta:#E9E1D3" role="img" aria-label="Pack provvisorio Merluzzo alla mediterranea: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-pesce"></span><span class="busta-disegno busta-disegno--dx inc inc-pesce"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-pesce" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#E9E1D3" role="img" aria-label="Pack provvisorio Merluzzo alla mediterranea: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-pesce"></span><span class="busta-disegno busta-disegno--dx inc inc-pesce"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-merluzzo-alla-mediterranea">Merluzzo alla mediterranea</h3>
             <p class="referenza-stato referenza-stato--novita">Novità</p>
             <details class="referenza-scheda" data-scheda>
@@ -156,9 +153,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="novita">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#B4553C">
           <article class="referenza-card" aria-labelledby="ref-sugo-allo-scoglio">
-            <div class="busta busta--card" style="--tinta:#B4553C" role="img" aria-label="Pack provvisorio Sugo allo scoglio: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-cozza"></span><span class="busta-disegno busta-disegno--dx inc inc-cozza"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-cozza" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#B4553C" role="img" aria-label="Pack provvisorio Sugo allo scoglio: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-cozza"></span><span class="busta-disegno busta-disegno--dx inc inc-cozza"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-sugo-allo-scoglio">Sugo allo scoglio</h3>
             <p class="referenza-stato referenza-stato--novita">Novità</p>
             <details class="referenza-scheda" data-scheda>
@@ -169,9 +170,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="novita">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#D8C9A6">
           <article class="referenza-card" aria-labelledby="ref-sugo-alle-vongole">
-            <div class="busta busta--card" style="--tinta:#D8C9A6" role="img" aria-label="Pack provvisorio Sugo alle vongole: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-vongola" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#D8C9A6" role="img" aria-label="Pack provvisorio Sugo alle vongole: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-sugo-alle-vongole">Sugo alle vongole</h3>
             <p class="referenza-stato referenza-stato--novita">Novità</p>
             <details class="referenza-scheda" data-scheda>
@@ -182,9 +187,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="novita">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#C4643F">
           <article class="referenza-card" aria-labelledby="ref-sugo-ai-crostacei">
-            <div class="busta busta--card" style="--tinta:#C4643F" role="img" aria-label="Pack provvisorio Sugo ai crostacei: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scampo"></span><span class="busta-disegno busta-disegno--dx inc inc-scampo"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-scampo" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#C4643F" role="img" aria-label="Pack provvisorio Sugo ai crostacei: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scampo"></span><span class="busta-disegno busta-disegno--dx inc inc-scampo"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-sugo-ai-crostacei">Sugo ai crostacei</h3>
             <p class="referenza-stato referenza-stato--novita">Novità</p>
             <details class="referenza-scheda" data-scheda>
@@ -195,9 +204,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="novita">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#B9583F">
           <article class="referenza-card" aria-labelledby="ref-sugo-ai-frutti-di-mare">
-            <div class="busta busta--card" style="--tinta:#B9583F" role="img" aria-label="Pack provvisorio Sugo ai frutti di mare: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-canocchia"></span><span class="busta-disegno busta-disegno--dx inc inc-canocchia"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-canocchia" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#B9583F" role="img" aria-label="Pack provvisorio Sugo ai frutti di mare: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-canocchia"></span><span class="busta-disegno busta-disegno--dx inc inc-canocchia"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-sugo-ai-frutti-di-mare">Sugo ai frutti di mare</h3>
             <p class="referenza-stato referenza-stato--novita">Novità</p>
             <details class="referenza-scheda" data-scheda>
@@ -208,9 +221,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="novita">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#E6D9C2">
           <article class="referenza-card" aria-labelledby="ref-calamari-ripieni">
-            <div class="busta busta--card" style="--tinta:#E6D9C2" role="img" aria-label="Pack provvisorio Calamari ripieni: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-calamaro"></span><span class="busta-disegno busta-disegno--dx inc inc-calamaro"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-calamaro" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#E6D9C2" role="img" aria-label="Pack provvisorio Calamari ripieni: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-calamaro"></span><span class="busta-disegno busta-disegno--dx inc inc-calamaro"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-calamari-ripieni">Calamari ripieni</h3>
             <p class="referenza-stato referenza-stato--novita">Novità</p>
             <details class="referenza-scheda" data-scheda>
@@ -221,9 +238,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="novita">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#C77A45">
           <article class="referenza-card" aria-labelledby="ref-zuppa">
-            <div class="busta busta--card" style="--tinta:#C77A45" role="img" aria-label="Pack provvisorio Zuppa: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scorfano"></span><span class="busta-disegno busta-disegno--dx inc inc-scorfano"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-scorfano" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#C77A45" role="img" aria-label="Pack provvisorio Zuppa: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scorfano"></span><span class="busta-disegno busta-disegno--dx inc inc-scorfano"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-zuppa">Zuppa</h3>
             <p class="referenza-stato referenza-stato--novita">Novità</p>
             <details class="referenza-scheda" data-scheda>
@@ -234,9 +255,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#E39A7C">
           <article class="referenza-card" aria-labelledby="ref-code-di-gambero">
-            <div class="busta busta--card" style="--tinta:#E39A7C" role="img" aria-label="Pack provvisorio Code di gambero: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-gambero" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#E39A7C" role="img" aria-label="Pack provvisorio Code di gambero: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-code-di-gambero">Code di gambero</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -252,9 +277,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#D8826A">
           <article class="referenza-card" aria-labelledby="ref-gamberi-interi">
-            <div class="busta busta--card" style="--tinta:#D8826A" role="img" aria-label="Pack provvisorio Gamberi interi: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-gambero-intero" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#D8826A" role="img" aria-label="Pack provvisorio Gamberi interi: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-gamberi-interi">Gamberi interi</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -270,9 +299,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#C2443A">
           <article class="referenza-card" aria-labelledby="ref-gambero-rosso-sicilia">
-            <div class="busta busta--card" style="--tinta:#C2443A" role="img" aria-label="Pack provvisorio Gambero Rosso Sicilia: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-gambero" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#C2443A" role="img" aria-label="Pack provvisorio Gambero Rosso Sicilia: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-gambero-rosso-sicilia">Gambero Rosso Sicilia</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -288,9 +321,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#DCCBB0">
           <article class="referenza-card" aria-labelledby="ref-insalata-di-mare-in-busta">
-            <div class="busta busta--card" style="--tinta:#DCCBB0" role="img" aria-label="Pack provvisorio Insalata di mare in busta: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-seppia"></span><span class="busta-disegno busta-disegno--dx inc inc-seppia"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-seppia" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#DCCBB0" role="img" aria-label="Pack provvisorio Insalata di mare in busta: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-seppia"></span><span class="busta-disegno busta-disegno--dx inc inc-seppia"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-insalata-di-mare-in-busta">Insalata di mare in busta</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -302,9 +339,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#CFA79A">
           <article class="referenza-card" aria-labelledby="ref-insalata-con-polpo">
-            <div class="busta busta--card" style="--tinta:#CFA79A" role="img" aria-label="Pack provvisorio Insalata con polpo: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-polpo" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#CFA79A" role="img" aria-label="Pack provvisorio Insalata con polpo: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-insalata-con-polpo">Insalata con polpo</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -316,9 +357,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#D9C29A">
           <article class="referenza-card" aria-labelledby="ref-insalata-per-risotto">
-            <div class="busta busta--card" style="--tinta:#D9C29A" role="img" aria-label="Pack provvisorio Insalata per risotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-vongola" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#D9C29A" role="img" aria-label="Pack provvisorio Insalata per risotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-insalata-per-risotto">Insalata per risotto</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -330,9 +375,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#E7A88E">
           <article class="referenza-card" aria-labelledby="ref-gamberi-sgusciati">
-            <div class="busta busta--card" style="--tinta:#E7A88E" role="img" aria-label="Pack provvisorio Gamberi sgusciati: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-gambero-intero" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#E7A88E" role="img" aria-label="Pack provvisorio Gamberi sgusciati: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-gamberi-sgusciati">Gamberi sgusciati</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -348,9 +397,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#EE9A78">
           <article class="referenza-card" aria-labelledby="ref-fette-di-salmone">
-            <div class="busta busta--card" style="--tinta:#EE9A78" role="img" aria-label="Pack provvisorio Fette di salmone: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-fette"></span><span class="busta-disegno busta-disegno--dx inc inc-fette"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-fette" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#EE9A78" role="img" aria-label="Pack provvisorio Fette di salmone: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-fette"></span><span class="busta-disegno busta-disegno--dx inc inc-fette"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-fette-di-salmone">Fette di salmone</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -365,9 +418,13 @@
             </details>
           </article>
         </li>
-        <li class="referenza" data-gruppo="gamma">
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#B98C86">
           <article class="referenza-card" aria-labelledby="ref-polpo-tagliato-cotto">
-            <div class="busta busta--card" style="--tinta:#B98C86" role="img" aria-label="Pack provvisorio Polpo tagliato cotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-polpo" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#B98C86" role="img" aria-label="Pack provvisorio Polpo tagliato cotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
             <h3 class="referenza-nome" id="ref-polpo-tagliato-cotto">Polpo tagliato cotto</h3>
             <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
             <details class="referenza-scheda" data-scheda>
@@ -382,13 +439,7 @@
             </details>
           </article>
         </li>
-      </ul>
-    </div>
-    <div class="wrap nastro-comandi" data-comandi hidden>
-      <div class="nastro-avanzamento" aria-hidden="true"><span data-nastro-pieno></span></div>
-      <button class="freccia" type="button" data-prev aria-label="Referenze precedenti"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="freccia" type="button" data-next aria-label="Referenze successive"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
+    </ul>
   </section>
 
   <!-- scheda aperta da una referenza (con JS); senza JS la scheda si apre dentro la card -->
@@ -411,98 +462,120 @@
       <h2 class="marchio" id="ricette-title"><span class="marchio-grande">Le ricette</span><em class="marchio-piccolo">dell'Atelier</em></h2>
       <p>Un grande piatto parte sempre da una materia prima di qualità. Sei preparazioni con le nostre referenze, quasi tutte sotto i dieci minuti: la cucina di un ristorante di pesce, a casa.</p>
     </div>
-    <ul class="wrap ricette-griglia">
-        <li class="ricetta">
-          <div class="ricetta-oblo ricetta-oblo--foto" aria-hidden="true"><img class="ricetta-foto" src="assets/img/foto/tagliolini-1400.webp" srcset="assets/img/foto/tagliolini-800.webp 800w, assets/img/foto/tagliolini-1400.webp 1400w" sizes="(min-width: 861px) 12rem, 40vw" width="1400" height="1738" alt="" style="object-position:50% 50%" loading="lazy" decoding="async"></div>
-          <h3 class="ricetta-nome"><span class="ricetta-nome-tondo">Tagliolini</span> <em class="ricetta-nome-corsivo">al Gambero Rosso di Sicilia</em></h3>
-          <p class="ricetta-racconto">Tagliolini sottili, una salsa cremosa e le note agrumate del limone.</p>
-          <p class="ricetta-meta">9 minuti, per 2 persone. Con Gambero Rosso Sicilia.</p>
-          <details class="ricetta-dettagli">
-            <summary>La ricetta</summary>
-            <p class="ricetta-ingredienti">Gambero Rosso di Sicilia Fish Atelier, 200 g di tagliolini freschi, 1 limone non trattato, una noce di burro, prezzemolo.</p>
-            <ol class="ricetta-passi">
-              <li>Scalda i gamberi in padella con un filo d&#x27;olio, direttamente da surgelati: 4 minuti.</li>
-              <li>Cuoci i tagliolini per 2 minuti e saltali nella padella con il burro e un mestolo d&#x27;acqua di cottura.</li>
-              <li>Completa con scorza di limone grattugiata e prezzemolo, e servi subito.</li>
-            </ol>
-          </details>
-        </li>
-        <li class="ricetta">
-          <div class="ricetta-oblo ricetta-oblo--foto" aria-hidden="true"><img class="ricetta-foto" src="assets/img/foto/paccheri-1856.webp" srcset="assets/img/foto/paccheri-1100.webp 1100w, assets/img/foto/paccheri-1856.webp 1856w" sizes="(min-width: 861px) 12rem, 40vw" width="1856" height="2304" alt="" style="object-position:50% 50%" loading="lazy" decoding="async"></div>
-          <h3 class="ricetta-nome"><span class="ricetta-nome-tondo">Paccheri</span> <em class="ricetta-nome-corsivo">gamberi e datterino</em></h3>
-          <p class="ricetta-racconto">La dolcezza del pomodorino datterino e gamberi già sgusciati, pronti in padella.</p>
-          <p class="ricetta-meta">12 minuti, per 2 persone. Con Gamberi sgusciati.</p>
-          <details class="ricetta-dettagli">
-            <summary>La ricetta</summary>
-            <p class="ricetta-ingredienti">Gamberi sgusciati Fish Atelier, 200 g di paccheri, 250 g di pomodorini datterino, 1 spicchio d&#x27;aglio, basilico, olio extravergine d&#x27;oliva.</p>
-            <ol class="ricetta-passi">
-              <li>Metti a cuocere i paccheri. Intanto rosola l&#x27;aglio nell&#x27;olio e aggiungi i datterini tagliati a metà.</li>
-              <li>Dopo 5 minuti unisci i gamberi da surgelati e cuoci altri 4 minuti.</li>
-              <li>Scola la pasta al dente, mantecala nel sugo e chiudi con il basilico.</li>
-            </ol>
-          </details>
-        </li>
-        <li class="ricetta">
-          <div class="ricetta-oblo ricetta-oblo--foto" aria-hidden="true"><img class="ricetta-foto" src="assets/img/ricette/agrumi.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
-          <h3 class="ricetta-nome"><span class="ricetta-nome-tondo">Gambero rosso</span> <em class="ricetta-nome-corsivo">agli agrumi di Sicilia</em></h3>
-          <p class="ricetta-racconto">Limone, arancia rossa e scorza grattugiata: un antipasto curato in cinque minuti.</p>
-          <p class="ricetta-meta">5 minuti, per 2 persone. Con Gamberi interi.</p>
-          <details class="ricetta-dettagli">
-            <summary>La ricetta</summary>
-            <p class="ricetta-ingredienti">Gamberi Fish Atelier, 1 limone e 1 arancia rossa di Sicilia, olio extravergine d&#x27;oliva, sale in fiocchi.</p>
-            <ol class="ricetta-passi">
-              <li>Scotta i gamberi in padella con un filo d&#x27;olio, un minuto per lato.</li>
-              <li>Condiscili con il succo di limone e di arancia rossa e un filo d&#x27;olio.</li>
-              <li>Completa con una pioggia di scorza grattugiata e il sale in fiocchi.</li>
-            </ol>
-          </details>
-        </li>
-        <li class="ricetta">
-          <div class="ricetta-oblo ricetta-oblo--foto" aria-hidden="true"><img class="ricetta-foto" src="assets/img/ricette/burrata.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
-          <h3 class="ricetta-nome"><span class="ricetta-nome-tondo">Gamberi</span> <em class="ricetta-nome-corsivo">burrata e limone</em></h3>
-          <p class="ricetta-racconto">Pochi ingredienti, un piatto fresco ed elegante: la burrata accoglie il gambero appena scottato.</p>
-          <p class="ricetta-meta">6 minuti, per 2 persone. Con Code di gambero.</p>
-          <details class="ricetta-dettagli">
-            <summary>La ricetta</summary>
-            <p class="ricetta-ingredienti">Code di gambero Fish Atelier, 1 burrata, 1 limone, olio extravergine d&#x27;oliva, pepe nero.</p>
-            <ol class="ricetta-passi">
-              <li>Cuoci le code di gambero in padella con un filo d&#x27;olio per 4-5 minuti.</li>
-              <li>Apri la burrata al centro del piatto e adagia i gamberi intorno.</li>
-              <li>Rifinisci con scorza di limone, pepe e un filo d&#x27;olio a crudo.</li>
-            </ol>
-          </details>
-        </li>
-        <li class="ricetta">
-          <div class="ricetta-oblo ricetta-oblo--foto" aria-hidden="true"><img class="ricetta-foto" src="assets/img/ricette/polpo.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
-          <h3 class="ricetta-nome"><span class="ricetta-nome-tondo">Polpo</span> <em class="ricetta-nome-corsivo">su crema di patate</em></h3>
-          <p class="ricetta-racconto">Dorato in superficie, morbido al taglio, su una crema di patate liscia.</p>
-          <p class="ricetta-meta">8 minuti, per 2 persone. Con Polpo tagliato cotto.</p>
-          <details class="ricetta-dettagli">
-            <summary>La ricetta</summary>
-            <p class="ricetta-ingredienti">Polpo tagliato cotto Fish Atelier, 2 patate lessate, latte, olio extravergine d&#x27;oliva, paprika dolce, prezzemolo.</p>
-            <ol class="ricetta-passi">
-              <li>Schiaccia le patate calde con un goccio di latte e olio fino a ottenere una crema.</li>
-              <li>Rosola il polpo in padella ben calda per 3-4 minuti, finché è dorato in superficie.</li>
-              <li>Servilo sulla crema con paprika, prezzemolo e un filo d&#x27;olio.</li>
-            </ol>
-          </details>
-        </li>
-        <li class="ricetta">
-          <div class="ricetta-oblo ricetta-oblo--foto" aria-hidden="true"><img class="ricetta-foto" src="assets/img/ricette/salmone.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
-          <h3 class="ricetta-nome"><span class="ricetta-nome-tondo">Salmone</span> <em class="ricetta-nome-corsivo">su crema vellutata e germogli</em></h3>
-          <p class="ricetta-racconto">Struttura compatta e colore vivo, su una crema vellutata con germogli freschi.</p>
-          <p class="ricetta-meta">7 minuti, per 2 persone. Con Fette di salmone.</p>
-          <details class="ricetta-dettagli">
-            <summary>La ricetta</summary>
-            <p class="ricetta-ingredienti">Fette di salmone Fish Atelier, una crema vellutata a scelta (piselli, zucca o cavolfiore), germogli freschi, olio extravergine d&#x27;oliva.</p>
-            <ol class="ricetta-passi">
-              <li>Cuoci le fette di salmone in padella, 3 minuti per lato, senza muoverle.</li>
-              <li>Scalda la crema e stendila a specchio nel piatto.</li>
-              <li>Adagia il salmone sulla crema e rifinisci con i germogli.</li>
-            </ol>
-          </details>
-        </li>
-    </ul>
+    <div class="wrap menu">
+      <div class="menu-oblo" aria-hidden="true">
+<img data-menu-foto="0" class="menu-foto is-attiva" src="assets/img/foto/tagliolini-1400.webp" srcset="assets/img/foto/tagliolini-800.webp 800w, assets/img/foto/tagliolini-1400.webp 1400w" sizes="(min-width: 861px) 34vw, 30vw" width="1400" height="1738" alt="" style="object-position:50% 50%" loading="lazy" decoding="async">
+<img data-menu-foto="1" class="menu-foto" src="assets/img/foto/paccheri-1856.webp" srcset="assets/img/foto/paccheri-1100.webp 1100w, assets/img/foto/paccheri-1856.webp 1856w" sizes="(min-width: 861px) 34vw, 30vw" width="1856" height="2304" alt="" style="object-position:50% 50%" loading="lazy" decoding="async">
+<img class="menu-foto" src="assets/img/ricette/agrumi.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="2">
+<img class="menu-foto" src="assets/img/ricette/burrata.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="3">
+<img class="menu-foto" src="assets/img/ricette/polpo.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="4">
+<img class="menu-foto" src="assets/img/ricette/salmone.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="5">
+      </div>
+      <ol class="menu-lista">
+          <li class="menu-riga" data-menu-riga="0">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="assets/img/foto/tagliolini-1400.webp" srcset="assets/img/foto/tagliolini-800.webp 800w, assets/img/foto/tagliolini-1400.webp 1400w" sizes="(min-width: 861px) 34vw, 30vw" width="1400" height="1738" alt="" style="object-position:50% 50%" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Tagliolini</span> <em class="menu-nome-corsivo">al Gambero Rosso di Sicilia</em></h3>
+              <p class="menu-racconto">Tagliolini sottili, una salsa cremosa e le note agrumate del limone. Con Gambero Rosso Sicilia, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Gambero Rosso di Sicilia Fish Atelier, 200 g di tagliolini freschi, 1 limone non trattato, una noce di burro, prezzemolo.</p>
+                <ol class="ricetta-passi">
+                <li>Scalda i gamberi in padella con un filo d&#x27;olio, direttamente da surgelati: 4 minuti.</li>
+                <li>Cuoci i tagliolini per 2 minuti e saltali nella padella con il burro e un mestolo d&#x27;acqua di cottura.</li>
+                <li>Completa con scorza di limone grattugiata e prezzemolo, e servi subito.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>9</span> minuti</p>
+          </li>
+          <li class="menu-riga" data-menu-riga="1">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="assets/img/foto/paccheri-1856.webp" srcset="assets/img/foto/paccheri-1100.webp 1100w, assets/img/foto/paccheri-1856.webp 1856w" sizes="(min-width: 861px) 34vw, 30vw" width="1856" height="2304" alt="" style="object-position:50% 50%" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Paccheri</span> <em class="menu-nome-corsivo">gamberi e datterino</em></h3>
+              <p class="menu-racconto">La dolcezza del pomodorino datterino e gamberi già sgusciati, pronti in padella. Con Gamberi sgusciati, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Gamberi sgusciati Fish Atelier, 200 g di paccheri, 250 g di pomodorini datterino, 1 spicchio d&#x27;aglio, basilico, olio extravergine d&#x27;oliva.</p>
+                <ol class="ricetta-passi">
+                <li>Metti a cuocere i paccheri. Intanto rosola l&#x27;aglio nell&#x27;olio e aggiungi i datterini tagliati a metà.</li>
+                <li>Dopo 5 minuti unisci i gamberi da surgelati e cuoci altri 4 minuti.</li>
+                <li>Scola la pasta al dente, mantecala nel sugo e chiudi con il basilico.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>12</span> minuti</p>
+          </li>
+          <li class="menu-riga" data-menu-riga="2">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="assets/img/ricette/agrumi.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Gambero rosso</span> <em class="menu-nome-corsivo">agli agrumi di Sicilia</em></h3>
+              <p class="menu-racconto">Limone, arancia rossa e scorza grattugiata: un antipasto curato in cinque minuti. Con Gamberi interi, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Gamberi Fish Atelier, 1 limone e 1 arancia rossa di Sicilia, olio extravergine d&#x27;oliva, sale in fiocchi.</p>
+                <ol class="ricetta-passi">
+                <li>Scotta i gamberi in padella con un filo d&#x27;olio, un minuto per lato.</li>
+                <li>Condiscili con il succo di limone e di arancia rossa e un filo d&#x27;olio.</li>
+                <li>Completa con una pioggia di scorza grattugiata e il sale in fiocchi.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>5</span> minuti</p>
+          </li>
+          <li class="menu-riga" data-menu-riga="3">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="assets/img/ricette/burrata.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Gamberi</span> <em class="menu-nome-corsivo">burrata e limone</em></h3>
+              <p class="menu-racconto">Pochi ingredienti, un piatto fresco ed elegante: la burrata accoglie il gambero appena scottato. Con Code di gambero, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Code di gambero Fish Atelier, 1 burrata, 1 limone, olio extravergine d&#x27;oliva, pepe nero.</p>
+                <ol class="ricetta-passi">
+                <li>Cuoci le code di gambero in padella con un filo d&#x27;olio per 4-5 minuti.</li>
+                <li>Apri la burrata al centro del piatto e adagia i gamberi intorno.</li>
+                <li>Rifinisci con scorza di limone, pepe e un filo d&#x27;olio a crudo.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>6</span> minuti</p>
+          </li>
+          <li class="menu-riga" data-menu-riga="4">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="assets/img/ricette/polpo.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Polpo</span> <em class="menu-nome-corsivo">su crema di patate</em></h3>
+              <p class="menu-racconto">Dorato in superficie, morbido al taglio, su una crema di patate liscia. Con Polpo tagliato cotto, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Polpo tagliato cotto Fish Atelier, 2 patate lessate, latte, olio extravergine d&#x27;oliva, paprika dolce, prezzemolo.</p>
+                <ol class="ricetta-passi">
+                <li>Schiaccia le patate calde con un goccio di latte e olio fino a ottenere una crema.</li>
+                <li>Rosola il polpo in padella ben calda per 3-4 minuti, finché è dorato in superficie.</li>
+                <li>Servilo sulla crema con paprika, prezzemolo e un filo d&#x27;olio.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>8</span> minuti</p>
+          </li>
+          <li class="menu-riga" data-menu-riga="5">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="assets/img/ricette/salmone.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Salmone</span> <em class="menu-nome-corsivo">su crema vellutata e germogli</em></h3>
+              <p class="menu-racconto">Struttura compatta e colore vivo, su una crema vellutata con germogli freschi. Con Fette di salmone, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Fette di salmone Fish Atelier, una crema vellutata a scelta (piselli, zucca o cavolfiore), germogli freschi, olio extravergine d&#x27;oliva.</p>
+                <ol class="ricetta-passi">
+                <li>Cuoci le fette di salmone in padella, 3 minuti per lato, senza muoverle.</li>
+                <li>Scalda la crema e stendila a specchio nel piatto.</li>
+                <li>Adagia il salmone sulla crema e rifinisci con i germogli.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>7</span> minuti</p>
+          </li>
+      </ol>
+    </div>
   </section>
 
   <!-- ============ TRACCIABILITÀ ============ -->
@@ -537,21 +610,18 @@
 
   <!-- ============ VALORI: le parole chiave dei post approvati ============ -->
   <section class="valore" id="valori" aria-labelledby="valore-title">
-    <img class="decoro valore-polpo valore-polpo--1" src="assets/img/tratto/seppia.svg" alt="" width="1068" height="888" loading="lazy" decoding="async" aria-hidden="true" data-deriva>
-    <img class="decoro valore-polpo valore-polpo--2" src="assets/img/tratto/calamaro.svg" alt="" width="1680" height="1044" loading="lazy" decoding="async" aria-hidden="true" data-deriva>
-    <img class="decoro valore-polpo valore-polpo--3" src="assets/img/tratto/polpo.svg" alt="" width="1572" height="1256" loading="lazy" decoding="async" aria-hidden="true" data-deriva>
-    <div class="wrap valore-wrap">
+    <div class="wrap">
       <h2 class="marchio valore-titolo" id="valore-title"><span class="marchio-grande">I valori</span><em class="marchio-piccolo">dell'Atelier</em></h2>
       <ol class="valore-lista">
-        <li class="valore-voce" data-valore>
+        <li class="valore-voce">
           <h3 class="valore-parola">Qualità</h3>
           <p>Materia prima scelta, ricette da ristorante. Si sceglie prima di cucinare, si riconosce quando si serve.</p>
         </li>
-        <li class="valore-voce" data-valore>
+        <li class="valore-voce">
           <h3 class="valore-parola">Gusto</h3>
-          <p>Il mare autentico, sulla tua tavola. Nasce dalla selezione rigorosa delle materie prime e dalla cura di chi lavora ogni prodotto.</p>
+          <p>Il mare autentico, sulla tua tavola: nasce dalla selezione rigorosa delle materie prime e dalla cura di chi lavora ogni prodotto.</p>
         </li>
-        <li class="valore-voce" data-valore>
+        <li class="valore-voce">
           <h3 class="valore-parola">Praticità</h3>
           <p>Un'esperienza gastronomica curata, da portare in tavola con pochi e semplici passaggi.</p>
         </li>

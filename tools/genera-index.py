@@ -93,9 +93,13 @@ def scheda(i, nome, incisione, tinta, gruppo, formati):
         voci.append(("In padella", f"{minuti} minuti"))
     voci.append(("Conservazione", "−18 °C"))
     righe = "\n".join(f"                <div><dt>{t}</dt><dd>{H.escape(d)}</dd></div>" for t, d in voci)
-    return f'''        <li class="referenza" data-gruppo="{gruppo}">
+    return f'''        <li class="referenza" data-gruppo="{gruppo}" style="--tinta:{tinta}">
           <article class="referenza-card" aria-labelledby="ref-{slug}">
-            {pack(nome, incisione, tinta, " busta--card")}
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione {maschera(incisione)}" aria-hidden="true"></span>
+              {pack(nome, incisione, tinta, " busta--card")}
+            </div>
             <h3 class="referenza-nome" id="ref-{slug}">{nome}</h3>
             <p class="referenza-stato referenza-stato--{gruppo}">{stato}</p>
             <details class="referenza-scheda" data-scheda>
@@ -225,6 +229,44 @@ def ricetta(immagine, rubrica, titolo, tempo, persone, referenza, ingredienti, p
 
 
 
+def ricette_menu(lista):
+    """Le ricette come la carta di un ristorante: a sinistra l'oblò con il piatto della riga attiva,
+    a destra le righe del menù. Su telefono ogni riga ha la sua foto tonda."""
+    def immagine(sorgente, cls, extra=""):
+        if sorgente.startswith("img:"):
+            return f'<img class="{cls}" src="assets/img/ricette/{sorgente[4:]}.webp" alt="" width="640" height="640" loading="lazy" decoding="async"{extra}>'
+        return foto(sorgente.split(":")[1], "", cls, "(min-width: 861px) 34vw, 30vw").replace("<img ", f"<img{extra} ", 1)
+    foto_grandi = "\n".join(immagine(r[0], "menu-foto" + (" is-attiva" if i == 0 else ""), f' data-menu-foto="{i}"') for i, r in enumerate(lista))
+    righe = []
+    for i, (sorgente, rubrica, titolo, tempo, persone, referenza, ingredienti, passi) in enumerate(lista):
+        nome, seconda, racconto = RICETTE_TITOLI[titolo]
+        minuti = tempo.replace(" min", "")
+        voci = "\n".join(f"                <li>{H.escape(p)}</li>" for p in passi)
+        righe.append(f'''          <li class="menu-riga" data-menu-riga="{i}">
+            <span class="menu-foto-piccola" aria-hidden="true">{immagine(sorgente, "menu-foto-mini")}</span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">{nome}</span> <em class="menu-nome-corsivo">{seconda}</em></h3>
+              <p class="menu-racconto">{racconto} Con {referenza}, per {persone}.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">{H.escape(ingredienti)}</p>
+                <ol class="ricetta-passi">
+{voci}
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>{minuti}</span> minuti</p>
+          </li>''')
+    return f'''    <div class="wrap menu">
+      <div class="menu-oblo" aria-hidden="true">
+{foto_grandi}
+      </div>
+      <ol class="menu-lista">
+{chr(10).join(righe)}
+      </ol>
+    </div>'''
+
+
 # Sezioni tolte dalla pagina il 1/12/2026 (richiesta del cliente): restano qui e sul ramo backup/v5-con-materia.
 # Per rimetterle: MOSTRA_ARCHIVIO = True e si rigenera (servono anche setupMateria/setupRoute dal ramo di backup).
 MOSTRA_ARCHIVIO = False
@@ -303,7 +345,6 @@ page = f'''<!doctype html>
         <li><a href="#sostenibilita">Sostenibilità</a></li>
       </ul>
     </nav>
-    <a class="btn btn--pieno" href="#buyer" aria-label="Richiedi un campione"><span>Richiedi<span class="cta-coda"> un campione</span></span></a>
   </div>
 </header>
 
@@ -315,7 +356,6 @@ page = f'''<!doctype html>
   <!-- ============ HERO: la giostra delle buste, poi la busta si apre e versa nel piatto ============ -->
   <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
     <div class="hero-palco" data-hero-palco>
-      <p class="hero-fondo" aria-hidden="true" data-hero-fondo><span>Quality</span><em>seafood</em></p>
       <h1 class="hero-titolo" id="hero-title" data-hero-titolo>Piatti di mare <span class="riga">da ristorante, in pochi minuti</span></h1>
 
       <!-- la giostra: un clic su una busta apre la sua scheda -->
@@ -323,10 +363,6 @@ page = f'''<!doctype html>
         <ul class="giostra-binario" data-giostra-binario aria-label="Le buste Fish Atelier">
 {giostra}
         </ul>
-        <div class="giostra-frecce" data-giostra-frecce hidden>
-          <button class="freccia" type="button" data-giostra-prev aria-label="Busta precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button class="freccia" type="button" data-giostra-next aria-label="Busta successiva"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
       </div>
 
       <!-- l'oblò sul piatto: prima vuoto, poi la ricetta pronta -->
@@ -353,9 +389,6 @@ page = f'''<!doctype html>
       <p class="h-tip h-tip--1" data-h-tip><span class="h-tip-n">1</span><span><strong>Si apre facilmente</strong> Basta uno strappo, senza forbici</span></p>
       <p class="h-tip h-tip--2" data-h-tip><span class="h-tip-n">2</span><span><strong>5–9 minuti in padella</strong> Direttamente da surgelato</span></p>
       <p class="h-tip h-tip--3" data-h-tip><span class="h-tip-n">3</span><span><strong>Nel piatto</strong> Paccheri, gamberi e datterino</span></p>
-      <ol class="h-passi" data-h-passi aria-hidden="true">
-        <li>Si apre</li><li>In padella</li><li>Nel piatto</li>
-      </ol>
 
       <div class="h-firma" data-h-firma>
         <p class="firma"><span class="firma-piccolo">i piatti</span><span class="firma-grande">dell'Atelier</span></p>
@@ -364,7 +397,6 @@ page = f'''<!doctype html>
 
       <div class="hero-piede" data-hero-piede>
         <p class="hero-lead">La linea premium di Comavicola: materia prima valorizzata, preparazioni curate e un piatto da ristorante in pochi passaggi.</p>
-        <p class="hero-scorri" aria-hidden="true">Scorri per scegliere</p>
       </div>
     </div>
   </section>
@@ -377,21 +409,14 @@ page = f'''<!doctype html>
         <p>Diciassette referenze, otto nuove. Per ognuna: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>
       </div>
       <div class="filtri" role="group" aria-label="Filtra le referenze" data-filtri hidden>
-        <button class="filtro" type="button" data-filtro="tutte" aria-pressed="true">Tutte <span>17</span></button>
-        <button class="filtro" type="button" data-filtro="novita" aria-pressed="false">Novità <span>8</span></button>
+        <button class="filtro" type="button" data-filtro="tutte" aria-pressed="false">Tutte <span>17</span></button>
+        <button class="filtro" type="button" data-filtro="novita" aria-pressed="true">Novità <span>8</span></button>
         <button class="filtro" type="button" data-filtro="gamma" aria-pressed="false">Già in gamma <span>9</span></button>
       </div>
     </div>
-    <div class="nastro" data-nastro>
-      <ul class="nastro-binario" data-binario tabindex="0" aria-label="Referenze: scorri in orizzontale">
+    <ul class="wrap gamma-griglia" data-binario aria-label="Le referenze">
 {referenze}
-      </ul>
-    </div>
-    <div class="wrap nastro-comandi" data-comandi hidden>
-      <div class="nastro-avanzamento" aria-hidden="true"><span data-nastro-pieno></span></div>
-      <button class="freccia" type="button" data-prev aria-label="Referenze precedenti"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="freccia" type="button" data-next aria-label="Referenze successive"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
+    </ul>
   </section>
 
   <!-- scheda aperta da una referenza (con JS); senza JS la scheda si apre dentro la card -->
@@ -414,9 +439,7 @@ page = f'''<!doctype html>
       <h2 class="marchio" id="ricette-title"><span class="marchio-grande">Le ricette</span><em class="marchio-piccolo">dell'Atelier</em></h2>
       <p>Un grande piatto parte sempre da una materia prima di qualità. Sei preparazioni con le nostre referenze, quasi tutte sotto i dieci minuti: la cucina di un ristorante di pesce, a casa.</p>
     </div>
-    <ul class="wrap ricette-griglia">
-{"\n".join(ricetta(*r) for r in RICETTE)}
-    </ul>
+{ricette_menu(RICETTE)}
   </section>
 
   <!-- ============ TRACCIABILITÀ ============ -->
@@ -451,21 +474,18 @@ page = f'''<!doctype html>
 
   <!-- ============ VALORI: le parole chiave dei post approvati ============ -->
   <section class="valore" id="valori" aria-labelledby="valore-title">
-    {decoro("seppia", "valore-polpo valore-polpo--1", " data-deriva")}
-    {decoro("calamaro", "valore-polpo valore-polpo--2", " data-deriva")}
-    {decoro("polpo", "valore-polpo valore-polpo--3", " data-deriva")}
-    <div class="wrap valore-wrap">
+    <div class="wrap">
       <h2 class="marchio valore-titolo" id="valore-title"><span class="marchio-grande">I valori</span><em class="marchio-piccolo">dell'Atelier</em></h2>
       <ol class="valore-lista">
-        <li class="valore-voce" data-valore>
+        <li class="valore-voce">
           <h3 class="valore-parola">Qualità</h3>
           <p>Materia prima scelta, ricette da ristorante. Si sceglie prima di cucinare, si riconosce quando si serve.</p>
         </li>
-        <li class="valore-voce" data-valore>
+        <li class="valore-voce">
           <h3 class="valore-parola">Gusto</h3>
-          <p>Il mare autentico, sulla tua tavola. Nasce dalla selezione rigorosa delle materie prime e dalla cura di chi lavora ogni prodotto.</p>
+          <p>Il mare autentico, sulla tua tavola: nasce dalla selezione rigorosa delle materie prime e dalla cura di chi lavora ogni prodotto.</p>
         </li>
-        <li class="valore-voce" data-valore>
+        <li class="valore-voce">
           <h3 class="valore-parola">Praticità</h3>
           <p>Un'esperienza gastronomica curata, da portare in tavola con pochi e semplici passaggi.</p>
         </li>

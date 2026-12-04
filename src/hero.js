@@ -61,7 +61,7 @@ const DEPTH = 0.6;                           // quanto arretrano le buste lontan
 const TURN_AWAY = 22;                        // gradi: le buste laterali guardano verso il centro
 const LOOK_DOWN = 8;                         // gradi: si vede un filo del bordo alto, come in una foto di prodotto
 // inclinazioni proprie di ogni busta (gradi), come i vasetti di Agrumea: ognuno un po' storto a modo suo
-const TILT = [-9, 6, -4, 10, 0, -7, 5, -11, 8];
+const TILT = [0, 0, 0, 0, 0, 0, 0, 0, 0];     // buste dritte: la fila si legge come uno scaffale, non come un mucchio
 const PICK_SCALE = 1.12;                     // la busta scelta cresce un poco quando resta sola
 
 // --- tempi della sequenza (unità della timeline: 10,6 = tutta la hero) ---
@@ -275,11 +275,9 @@ export function setupHero({ reducedMotion, openCard, getLenis }) {
   // 1. la giostra scorre fino ai Gamberi sgusciati, poi le altre buste escono a onda
   timeline
     .to(carousel, { pos: chosenIndex, duration: T.carousel, ease: 'power1.inOut' }, 0)
-    .to(SEL.background, { xPercent: -8, duration: T.open, ease: 'none' }, 0)
     .to(carousel, { exit: 1, duration: 0.7, ease: 'power2.in' }, T.handoff)
     .to([SEL.title, SEL.footer], { autoAlpha: 0, y: -16, duration: 0.5, ease: 'power2.out' }, T.handoff)
     .to(picked, { s: PICK_SCALE, rx: 0, y: () => geo.restY + geo.h * 0.03, float: 0.35, duration: 0.6, ease: 'power3.out' }, T.handoff + 0.05)
-    .to('[data-h-passi]', { autoAlpha: 1, duration: 0.4 }, T.tip1)
 
     // 2. prima della rotazione: i due tooltip attorno alla busta
     .to(tips[0], { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' }, T.tip1)
@@ -299,7 +297,6 @@ export function setupHero({ reducedMotion, openCard, getLenis }) {
     .to(picked, { rz: 3, duration: 0.08, ease: 'power1.out', yoyo: true, repeat: 1 }, T.tear + 0.15)
 
     // 3. l'oblò si apre allargandosi dal centro; la busta va sopra il piatto e si inclina
-    .to(SEL.background, { autoAlpha: 0, duration: 0.6 }, T.open)
     .fromTo(porthole, { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', duration: 1, ease: 'power3.out' }, T.open)
     .fromTo(SEL.photos, { scale: 1.15 }, { scale: 1, duration: 1.2, ease: 'power2.out' }, T.open)
     .to(picked, {

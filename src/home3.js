@@ -361,6 +361,24 @@ function avvia() {
 }
 if (document.readyState === 'complete') avvia(); else addEventListener('load', avvia);
 
+/* --- le ricette: la riga sotto il cursore porta il suo piatto nell'oblò ---- */
+const righe = [...document.querySelectorAll('[data-menu-riga]')];
+const fotoMenu = [...document.querySelectorAll('[data-menu-foto]')];
+if (righe.length && fotoMenu.length) {
+  let attiva = 0;
+  righe[0].classList.add('is-attiva');
+  righe.forEach((riga, indice) => {
+    const mostra = () => {
+      if (indice === attiva) return;
+      fotoMenu[attiva].classList.remove('is-attiva'); righe[attiva].classList.remove('is-attiva');
+      fotoMenu[indice].classList.add('is-attiva'); riga.classList.add('is-attiva');
+      attiva = indice;
+    };
+    riga.addEventListener('pointerenter', mostra);
+    riga.addEventListener('focusin', mostra);
+  });
+}
+
 /* --- header che si stacca dal fondo e grazie dopo l'invio del modulo ------ */
 const header = document.querySelector('[data-header]');
 if (header) {

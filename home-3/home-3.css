@@ -100,7 +100,11 @@
 
 /* --- GAMMA --------------------------------------------------------------- */
 .t3-novita { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16) var(--space-8); padding: 0; list-style: none; }
-.t3-ref .busta { width: 100%; }
+.t3-ref { text-align: center; }
+@media (hover: hover) and (pointer: fine) {
+  .t3-ref:hover .busta--card { rotate: 0deg !important; translate: -50% -6%; box-shadow: var(--ombra-busta-alzata); }
+  .t3-ref:hover .referenza-oblo { scale: 1.04; }
+}
 .t3-ref-nome { min-height: 2.1em; margin-top: var(--space-6); font-weight: 400; font-size: var(--fs-26); line-height: 1.05; letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; }
 .t3-ref-stato { margin-top: var(--space-2); font-size: var(--fs-21); font-style: italic; color: var(--brace); }
 

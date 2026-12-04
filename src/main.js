@@ -246,6 +246,10 @@ function setupFilters(onChange) {
   const buttons = [...group.querySelectorAll('[data-filtro]')];
   const items = [...rail.querySelectorAll('.referenza')];
 
+  // all'arrivo vale il filtro già premuto nel markup (le novità), senza animazione
+  const initial = buttons.find((button) => button.getAttribute('aria-pressed') === 'true');
+  if (initial) items.forEach((item) => { item.hidden = initial.dataset.filtro !== 'tutte' && item.dataset.gruppo !== initial.dataset.filtro; });
+
   buttons.forEach((button) => {
     button.addEventListener('click', () => {
       const filter = button.dataset.filtro;
@@ -319,6 +323,29 @@ function setupProductDialog() {
     const target = document.querySelector('#buyer');
     if (lenis) lenis.scrollTo(target, { duration: 1.4 });
     else target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+  });
+}
+
+/* ==========================================================================
+   LE RICETTE — il menù: la riga sotto il cursore (o col focus) porta il suo piatto nell'oblò
+   ========================================================================== */
+function setupRecipeMenu() {
+  const rows = [...document.querySelectorAll('[data-menu-riga]')];
+  const photos = [...document.querySelectorAll('[data-menu-foto]')];
+  if (!rows.length || !photos.length) return;
+  let active = 0;
+  const show = (index) => {
+    if (index === active) return;
+    photos[active].classList.remove('is-attiva');
+    photos[index].classList.add('is-attiva');
+    rows[active].classList.remove('is-attiva');
+    rows[index].classList.add('is-attiva');
+    active = index;
+  };
+  rows[0].classList.add('is-attiva');
+  rows.forEach((row, index) => {
+    row.addEventListener('pointerenter', () => show(index));
+    row.addEventListener('focusin', () => show(index));
   });
 }
 
@@ -429,6 +456,7 @@ function init() {
   const updateRail = setupRail();
   setupFilters(updateRail);
   setupValueRows();
+  setupRecipeMenu();
   setupSplitTitles();
   setupBand();
   setupForm();
