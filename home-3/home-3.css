@@ -312,3 +312,5 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 .t3-qualita-dati div { grid-template-columns: 7.5rem minmax(0, 1fr); }
 @media (max-width: 860px) { .t3-qualita .t3-due { grid-template-columns: minmax(0, 1fr); } .t3-qualita-dati div { grid-template-columns: minmax(0, 1fr); } }
 .t3-gamma .t3-listino { margin-top: 0; }
+.t3-problema-cta { justify-self: start; }
+.gamma { padding-top: var(--space-24); }

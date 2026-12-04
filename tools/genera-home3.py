@@ -14,43 +14,30 @@ exec(sorgente[: sorgente.index("MOSTRA_ARCHIVIO")], dati)  # solo dati e funzion
 NOVITA, IN_GAMMA, SCHEDE, RICETTE = dati["NOVITA"], dati["IN_GAMMA"], dati["SCHEDE"], dati["RICETTE"]
 pack, ricette_menu = dati["pack"], dati["ricette_menu"]
 
+HOME = (RADICE / "index.html").read_text()
+
+
+def dalla_home(inizio, fine):
+    """Un pezzo della home, da un commento-marcatore al successivo: così le sezioni restano identiche."""
+    a = HOME.index(inizio)
+    b = HOME.index(fine, a)
+    return HOME[a:b].replace('href="#buyer"', 'href="#richiesta"')
+
+
+GAMMA = dalla_home("  <!-- ============ LA GAMMA ============ -->", "  <!-- ============ LE RICETTE")
+GAMMA = GAMMA.replace(
+    "<p>Diciassette referenze, otto nuove. Per ognuna: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>",
+    "<p>Diciassette piatti di mare surgelati premium, otto nuovi. Per ognuno: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>")
+TRACC_SOST = dalla_home("  <!-- ============ TRACCIABILITÀ ============ -->", "  <!-- ============ VALORI")
+VALORI = dalla_home("  <!-- ============ VALORI", "  <!-- ============ BUYER")
+RICETTE_HOME = dalla_home("  <!-- ============ LE RICETTE", "  <!-- ============ TRACCIABILITÀ")
+
 URL = "https://polite-narwhal-61a165.netlify.app/home-3/"
 TITOLO = "Piatti di mare surgelati premium | Fish Atelier"
 DESCRIZIONE = ("Piatti di mare surgelati premium Fish Atelier: materia prima selezionata, ricette da ristorante "
                "e un piatto pronto in pochi minuti. Richiedete la campionatura.")
 assert 150 <= len(DESCRIZIONE) <= 160, len(DESCRIZIONE)
 
-
-def pezzo(indice, nome, incisione, tinta):
-    attivo = " is-attivo" if indice == 0 else ""
-    return f'''          <li class="t3-pezzo{attivo}" data-vetrina-pezzo style="--tinta:{tinta}">
-            <div class="referenza-scena">
-              <span class="referenza-oblo" aria-hidden="true"></span>
-              <span class="referenza-incisione inc inc-{incisione}" aria-hidden="true"></span>
-              {pack(nome, incisione, tinta, " busta--card")}
-            </div>
-            <h3 class="t3-pezzo-nome">{nome}</h3>
-          </li>'''
-
-
-def nome_vetrina(indice, nome):
-    attivo = " is-attivo" if indice == 0 else ""
-    return f'''          <li><button class="t3-nome{attivo}" type="button" data-vetrina-nome="{indice}">{nome}</button></li>'''
-
-
-def in_gamma(nome, incisione, tinta, formati):
-    testi = SCHEDE.get(nome)
-    nota = f'<p class="t3-listino-nota">{H.escape(testi[0])}</p>' if testi else ""
-    return f'''        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta>{pack(nome, incisione, tinta, " busta--card")}</template>
-          <div><h3 class="t3-listino-nome">{nome}</h3>{nota}</div>
-          <p class="t3-listino-formati">{", ".join(formati)}</p>
-        </li>'''
-
-
-# tre ricette, quelle con le foto migliori e le referenze già in gamma
-SCELTE = {"Tagliolini al Gambero Rosso di Sicilia", "Paccheri, gamberi e datterino", "Polpo su crema di patate"}
-ricette = ricette_menu([r for r in RICETTE if r[2] in SCELTE])
 
 FAQ = [
     ("A chi si rivolge Fish Atelier?",
@@ -127,8 +114,8 @@ page = f'''<!DOCTYPE html>
 <header class="site-header" data-header>
   <nav class="main-nav main-nav--sx" aria-label="Sezioni">
     <ul>
-      <li><a href="#novita">Le novità</a></li>
-      <li><a href="#ricette">Le ricette</a></li>
+      <li><a href="#gamma">Prodotti</a></li>
+      <li><a href="#ricette">Ricette</a></li>
     </ul>
   </nav>
   <a class="logo" href="#top" aria-label="Fish Atelier, torna all'inizio">
@@ -138,7 +125,7 @@ page = f'''<!DOCTYPE html>
   <div class="header-dx">
     <nav class="main-nav main-nav--dx" aria-label="Altre sezioni">
       <ul>
-        <li><a href="#qualita">Qualità</a></li>
+        <li><a href="#tracciabilita">Tracciabilità</a></li>
         <li><a href="#domande">Domande</a></li>
       </ul>
     </nav>
@@ -162,45 +149,12 @@ page = f'''<!DOCTYPE html>
       </div>
       <div class="t3-hero-azioni">
         <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#novita">Le otto novità</a></p>
+        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#gamma">I prodotti</a></p>
       </div>
     </div>
   </section>
 
-  <!-- ============ LE NOVITÀ: subito dopo la hero, in primo piano. Lo scroll le fa passare una alla volta ============ -->
-  <section class="t3-vetrina" id="novita" aria-labelledby="t3-vetrina-titolo" data-vetrina>
-    <div class="t3-vetrina-fissa">
-      <div class="wrap t3-vetrina-griglia">
-        <ul class="t3-vetrina-palco" aria-label="Le otto novità">
-{chr(10).join(pezzo(k, *v) for k, v in enumerate(NOVITA))}
-        </ul>
-        <div class="t3-vetrina-testo">
-          <h2 class="marchio t3-vetrina-titolo" id="t3-vetrina-titolo"><span class="marchio-grande">Le novità</span><em class="marchio-piccolo">dell'Atelier</em></h2>
-          <p class="t3-vetrina-lead">Otto piatti di mare surgelati nuovi: secondi, sughi e una zuppa, ognuno con la sua materia prima e la sua ricetta.</p>
-          <ol class="t3-vetrina-nomi" aria-label="Scegli una novità">
-{chr(10).join(nome_vetrina(k, v[0]) for k, v in enumerate(NOVITA))}
-          </ol>
-          <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ GIÀ IN GAMMA ============ -->
-  <section class="t3-gamma" id="gamma" aria-labelledby="t3-gamma-titolo">
-    <div class="wrap t3-due t3-testa">
-      <h2 class="h2" id="t3-gamma-titolo">Già in gamma: nove piatti di mare surgelati</h2>
-      <div class="t3-testo"><p>Dai gamberi al polpo, le referenze che la distribuzione conosce già, con i loro formati. Le <a href="../#gamma">schede prodotto complete della gamma</a> raccontano per ognuna materia prima, ricetta e piatto.</p></div>
-    </div>
-    <div class="wrap t3-listino">
-      <ul class="t3-listino-lista">
-{chr(10).join(in_gamma(n, i, t, f) for n, i, t, f in IN_GAMMA)}
-      </ul>
-    </div>
-    <div class="t3-segui" data-segui-mostra aria-hidden="true"></div>
-  </section>
-
-  <!-- ============ LA STAMPA: la prova sociale vera, dopo i prodotti ============ -->
+{GAMMA}  <!-- ============ LA STAMPA: la prova sociale vera, dopo i prodotti ============ -->
   <section class="t3-stampa" aria-label="Dicono di noi">
     <figure class="wrap t3-stampa-figura">
       <blockquote class="t3-citazione"><p>«Una nuova espressione del pesce surgelato.»</p></blockquote>
@@ -221,55 +175,12 @@ page = f'''<!DOCTYPE html>
         <p>Chi compra pesce surgelato oggi cerca due cose insieme: la praticità di tutti i giorni e, sempre più spesso, un piatto che sappia di ristorante. Per le occasioni speciali, per una cena curata, per chi ha poco tempo ma non vuole rinunciare al gusto.</p>
         <p>Gran parte dell'assortimento però parla solo di prezzo. Al buyer serve una proposta che si faccia scegliere per quello che c'è nella busta e per come arriva nel piatto.</p>
       </div>
+      <a class="btn btn--pieno t3-btn t3-problema-cta" href="#richiesta">Richiedi la campionatura delle novità</a>
       </div>
     </div>
   </section>
 
-  <!-- ============ LA SOLUZIONE: impaginata come il menù dell'Atelier ============ -->
-  <section class="t3-menu" aria-labelledby="t3-menu-titolo">
-    <div class="wrap">
-      <div class="t3-menu-carta">
-        <h2 class="marchio t3-menu-titolo" id="t3-menu-titolo"><span class="marchio-grande">Il menù</span><em class="marchio-piccolo">dell'Atelier</em></h2>
-        <ol class="t3-portate">
-          <li><h3><span>Materia prima</span> <em>scelta con rigore</em></h3><p>Gambero rosso di Sicilia, polpo morbido al taglio, salmone dalla struttura compatta: la selezione parte dal mare e si vede già prima della cottura.</p></li>
-          <li><h3><span>Ricetta</span> <em>da chi lavora in cucina</em></h3><p>Pochi ingredienti e una cottura pensata come al ristorante: i tagliolini al limone, i paccheri con il datterino, il polpo su crema di patate.</p></li>
-          <li><h3><span>Nel piatto</span> <em>un risultato da ristorante</em></h3><p>Dalla busta alla padella, senza scongelare. In pochi minuti il piatto è in tavola, curato come quello di un ristorante di pesce.</p></li>
-        </ol>
-        <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ LE RICETTE ============ -->
-  <section class="ricette t3-ricette" id="ricette" aria-labelledby="ricette-title">
-    <div class="wrap sezione-testa">
-      <h2 class="marchio" id="ricette-title"><span class="marchio-grande">Le ricette</span><em class="marchio-piccolo">dell'Atelier</em></h2>
-      <p>Tre piatti, tutti sotto i quindici minuti, con le referenze della gamma. Le altre sono tra <a href="../#ricette">tutte le ricette dell'Atelier</a>.</p>
-    </div>
-{ricette}
-  </section>
-
-  <!-- ============ LA FIDUCIA: qualità e tracciabilità ============ -->
-  <section class="t3-qualita tema-scuro" id="qualita" aria-labelledby="t3-qualita-titolo" data-tema="scuro">
-    <div class="wrap t3-due">
-      <div>
-        <h2 class="h2" id="t3-qualita-titolo">Qualità che si può verificare, dal mare alla busta</h2>
-        <p class="t3-qualita-lead">Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza. Per ogni referenza sappiamo dire da dove arriva e come ritrovarla.</p>
-        <a class="btn btn--chiaro t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-      </div>
-      <div class="t3-qualita-destra">
-      <img class="t3-retro" src="../assets/img/hero/3d/retro.webp" width="768" height="868" alt="Il retro della busta Fish Atelier: peso netto, minuti in padella e conservazione" loading="lazy" decoding="async">
-      <dl class="t3-qualita-dati">
-        <div><dt>Origine</dt><dd>Zona di pesca o di allevamento indicata in busta per ogni referenza.</dd></div>
-        <div><dt>Lavorazione</dt><dd>Il prodotto viene pulito, cucinato e surgelato; in padella si cuoce senza scongelare.</dd></div>
-        <div><dt>Lotto</dt><dd>Il lotto sul retro collega ogni confezione alla sua materia prima.</dd></div>
-        <div><dt>Conservazione</dt><dd>In congelatore a −18 °C.</dd></div>
-      </dl>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
+{VALORI}{RICETTE_HOME}{TRACC_SOST}  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
   <section class="t3-faq" id="domande" aria-labelledby="t3-faq-titolo">
     <div class="wrap t3-due">
       <h2 class="h2" id="t3-faq-titolo">Domande sui piatti di mare surgelati Fish Atelier</h2>

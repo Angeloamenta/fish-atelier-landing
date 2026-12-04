@@ -33,8 +33,8 @@
 <header class="site-header" data-header>
   <nav class="main-nav main-nav--sx" aria-label="Sezioni">
     <ul>
-      <li><a href="#novita">Le novità</a></li>
-      <li><a href="#ricette">Le ricette</a></li>
+      <li><a href="#gamma">Prodotti</a></li>
+      <li><a href="#ricette">Ricette</a></li>
     </ul>
   </nav>
   <a class="logo" href="#top" aria-label="Fish Atelier, torna all'inizio">
@@ -44,7 +44,7 @@
   <div class="header-dx">
     <nav class="main-nav main-nav--dx" aria-label="Altre sezioni">
       <ul>
-        <li><a href="#qualita">Qualità</a></li>
+        <li><a href="#tracciabilita">Tracciabilità</a></li>
         <li><a href="#domande">Domande</a></li>
       </ul>
     </nav>
@@ -68,157 +68,364 @@
       </div>
       <div class="t3-hero-azioni">
         <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#novita">Le otto novità</a></p>
+        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#gamma">I prodotti</a></p>
       </div>
     </div>
   </section>
 
-  <!-- ============ LE NOVITÀ: subito dopo la hero, in primo piano. Lo scroll le fa passare una alla volta ============ -->
-  <section class="t3-vetrina" id="novita" aria-labelledby="t3-vetrina-titolo" data-vetrina>
-    <div class="t3-vetrina-fissa">
-      <div class="wrap t3-vetrina-griglia">
-        <ul class="t3-vetrina-palco" aria-label="Le otto novità">
-          <li class="t3-pezzo is-attivo" data-vetrina-pezzo style="--tinta:#C99A8E">
+  <!-- ============ LA GAMMA ============ -->
+  <section class="gamma" id="gamma" aria-labelledby="gamma-title">
+    <div class="wrap gamma-testa">
+      <div>
+        <h2 class="marchio" id="gamma-title"><span class="marchio-grande">I prodotti</span><em class="marchio-piccolo">dell'Atelier</em></h2>
+        <p>Diciassette piatti di mare surgelati premium, otto nuovi. Per ognuno: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>
+      </div>
+      <div class="filtri" role="group" aria-label="Filtra le referenze" data-filtri hidden>
+        <button class="filtro" type="button" data-filtro="tutte" aria-pressed="false">Tutte <span>17</span></button>
+        <button class="filtro" type="button" data-filtro="novita" aria-pressed="true">Novità <span>8</span></button>
+        <button class="filtro" type="button" data-filtro="gamma" aria-pressed="false">Già in gamma <span>9</span></button>
+      </div>
+    </div>
+    <ul class="wrap gamma-griglia" data-binario aria-label="Le referenze">
+        <li class="referenza" data-gruppo="novita" style="--tinta:#C99A8E">
+          <article class="referenza-card" aria-labelledby="ref-polpo-e-patate">
             <div class="referenza-scena">
               <span class="referenza-oblo" aria-hidden="true"></span>
               <span class="referenza-incisione inc inc-polpo" aria-hidden="true"></span>
               <div class="busta busta--card" style="--tinta:#C99A8E" role="img" aria-label="Pack provvisorio Polpo e patate: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
             </div>
-            <h3 class="t3-pezzo-nome">Polpo e patate</h3>
-          </li>
-          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#E9E1D3">
+            <h3 class="referenza-nome" id="ref-polpo-e-patate">Polpo e patate</h3>
+            <p class="referenza-stato referenza-stato--novita">Novità</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Materia prima</dt><dd>Polpo morbido al taglio e dorato in superficie.</dd></div>
+                <div><dt>Ricetta</dt><dd>Su crema di patate: cottura lenta e pochi ingredienti.</dd></div>
+                <div><dt>Nel piatto</dt><dd>Un antipasto elegante.</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="novita" style="--tinta:#E9E1D3">
+          <article class="referenza-card" aria-labelledby="ref-merluzzo-alla-mediterranea">
             <div class="referenza-scena">
               <span class="referenza-oblo" aria-hidden="true"></span>
               <span class="referenza-incisione inc inc-pesce" aria-hidden="true"></span>
               <div class="busta busta--card" style="--tinta:#E9E1D3" role="img" aria-label="Pack provvisorio Merluzzo alla mediterranea: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-pesce"></span><span class="busta-disegno busta-disegno--dx inc inc-pesce"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
             </div>
-            <h3 class="t3-pezzo-nome">Merluzzo alla mediterranea</h3>
-          </li>
-          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#B4553C">
+            <h3 class="referenza-nome" id="ref-merluzzo-alla-mediterranea">Merluzzo alla mediterranea</h3>
+            <p class="referenza-stato referenza-stato--novita">Novità</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="novita" style="--tinta:#B4553C">
+          <article class="referenza-card" aria-labelledby="ref-sugo-allo-scoglio">
             <div class="referenza-scena">
               <span class="referenza-oblo" aria-hidden="true"></span>
               <span class="referenza-incisione inc inc-cozza" aria-hidden="true"></span>
               <div class="busta busta--card" style="--tinta:#B4553C" role="img" aria-label="Pack provvisorio Sugo allo scoglio: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-cozza"></span><span class="busta-disegno busta-disegno--dx inc inc-cozza"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
             </div>
-            <h3 class="t3-pezzo-nome">Sugo allo scoglio</h3>
-          </li>
-          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#D8C9A6">
+            <h3 class="referenza-nome" id="ref-sugo-allo-scoglio">Sugo allo scoglio</h3>
+            <p class="referenza-stato referenza-stato--novita">Novità</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="novita" style="--tinta:#D8C9A6">
+          <article class="referenza-card" aria-labelledby="ref-sugo-alle-vongole">
             <div class="referenza-scena">
               <span class="referenza-oblo" aria-hidden="true"></span>
               <span class="referenza-incisione inc inc-vongola" aria-hidden="true"></span>
               <div class="busta busta--card" style="--tinta:#D8C9A6" role="img" aria-label="Pack provvisorio Sugo alle vongole: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
             </div>
-            <h3 class="t3-pezzo-nome">Sugo alle vongole</h3>
-          </li>
-          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#C4643F">
+            <h3 class="referenza-nome" id="ref-sugo-alle-vongole">Sugo alle vongole</h3>
+            <p class="referenza-stato referenza-stato--novita">Novità</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="novita" style="--tinta:#C4643F">
+          <article class="referenza-card" aria-labelledby="ref-sugo-ai-crostacei">
             <div class="referenza-scena">
               <span class="referenza-oblo" aria-hidden="true"></span>
               <span class="referenza-incisione inc inc-scampo" aria-hidden="true"></span>
               <div class="busta busta--card" style="--tinta:#C4643F" role="img" aria-label="Pack provvisorio Sugo ai crostacei: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scampo"></span><span class="busta-disegno busta-disegno--dx inc inc-scampo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
             </div>
-            <h3 class="t3-pezzo-nome">Sugo ai crostacei</h3>
-          </li>
-          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#B9583F">
+            <h3 class="referenza-nome" id="ref-sugo-ai-crostacei">Sugo ai crostacei</h3>
+            <p class="referenza-stato referenza-stato--novita">Novità</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="novita" style="--tinta:#B9583F">
+          <article class="referenza-card" aria-labelledby="ref-sugo-ai-frutti-di-mare">
             <div class="referenza-scena">
               <span class="referenza-oblo" aria-hidden="true"></span>
               <span class="referenza-incisione inc inc-canocchia" aria-hidden="true"></span>
               <div class="busta busta--card" style="--tinta:#B9583F" role="img" aria-label="Pack provvisorio Sugo ai frutti di mare: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-canocchia"></span><span class="busta-disegno busta-disegno--dx inc inc-canocchia"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
             </div>
-            <h3 class="t3-pezzo-nome">Sugo ai frutti di mare</h3>
-          </li>
-          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#E6D9C2">
+            <h3 class="referenza-nome" id="ref-sugo-ai-frutti-di-mare">Sugo ai frutti di mare</h3>
+            <p class="referenza-stato referenza-stato--novita">Novità</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="novita" style="--tinta:#E6D9C2">
+          <article class="referenza-card" aria-labelledby="ref-calamari-ripieni">
             <div class="referenza-scena">
               <span class="referenza-oblo" aria-hidden="true"></span>
               <span class="referenza-incisione inc inc-calamaro" aria-hidden="true"></span>
               <div class="busta busta--card" style="--tinta:#E6D9C2" role="img" aria-label="Pack provvisorio Calamari ripieni: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-calamaro"></span><span class="busta-disegno busta-disegno--dx inc inc-calamaro"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
             </div>
-            <h3 class="t3-pezzo-nome">Calamari ripieni</h3>
-          </li>
-          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#C77A45">
+            <h3 class="referenza-nome" id="ref-calamari-ripieni">Calamari ripieni</h3>
+            <p class="referenza-stato referenza-stato--novita">Novità</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="novita" style="--tinta:#C77A45">
+          <article class="referenza-card" aria-labelledby="ref-zuppa">
             <div class="referenza-scena">
               <span class="referenza-oblo" aria-hidden="true"></span>
               <span class="referenza-incisione inc inc-scorfano" aria-hidden="true"></span>
               <div class="busta busta--card" style="--tinta:#C77A45" role="img" aria-label="Pack provvisorio Zuppa: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scorfano"></span><span class="busta-disegno busta-disegno--dx inc inc-scorfano"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
             </div>
-            <h3 class="t3-pezzo-nome">Zuppa</h3>
-          </li>
-        </ul>
-        <div class="t3-vetrina-testo">
-          <h2 class="marchio t3-vetrina-titolo" id="t3-vetrina-titolo"><span class="marchio-grande">Le novità</span><em class="marchio-piccolo">dell'Atelier</em></h2>
-          <p class="t3-vetrina-lead">Otto piatti di mare surgelati nuovi: secondi, sughi e una zuppa, ognuno con la sua materia prima e la sua ricetta.</p>
-          <ol class="t3-vetrina-nomi" aria-label="Scegli una novità">
-          <li><button class="t3-nome is-attivo" type="button" data-vetrina-nome="0">Polpo e patate</button></li>
-          <li><button class="t3-nome" type="button" data-vetrina-nome="1">Merluzzo alla mediterranea</button></li>
-          <li><button class="t3-nome" type="button" data-vetrina-nome="2">Sugo allo scoglio</button></li>
-          <li><button class="t3-nome" type="button" data-vetrina-nome="3">Sugo alle vongole</button></li>
-          <li><button class="t3-nome" type="button" data-vetrina-nome="4">Sugo ai crostacei</button></li>
-          <li><button class="t3-nome" type="button" data-vetrina-nome="5">Sugo ai frutti di mare</button></li>
-          <li><button class="t3-nome" type="button" data-vetrina-nome="6">Calamari ripieni</button></li>
-          <li><button class="t3-nome" type="button" data-vetrina-nome="7">Zuppa</button></li>
-          </ol>
-          <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-        </div>
-      </div>
-    </div>
+            <h3 class="referenza-nome" id="ref-zuppa">Zuppa</h3>
+            <p class="referenza-stato referenza-stato--novita">Novità</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#E39A7C">
+          <article class="referenza-card" aria-labelledby="ref-code-di-gambero">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-gambero" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#E39A7C" role="img" aria-label="Pack provvisorio Code di gambero: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-code-di-gambero">Code di gambero</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Materia prima</dt><dd>Gambero dal gusto delicato, versatile e ricco di nutrienti.</dd></div>
+                <div><dt>Ricetta</dt><dd>Con burrata cremosa, limone e un filo d&#x27;olio.</dd></div>
+                <div><dt>Nel piatto</dt><dd>Un piatto fresco ed elegante, con pochi ingredienti.</dd></div>
+                <div><dt>Formati</dt><dd>2 kg (astuccio), 750 g</dd></div>
+                <div><dt>In padella</dt><dd>5–8 minuti</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#D8826A">
+          <article class="referenza-card" aria-labelledby="ref-gamberi-interi">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-gambero-intero" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#D8826A" role="img" aria-label="Pack provvisorio Gamberi interi: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-gamberi-interi">Gamberi interi</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Materia prima</dt><dd>Gambero intero dal gusto delicato, fonte naturale di proteine e omega 3.</dd></div>
+                <div><dt>Ricetta</dt><dd>Agli agrumi di Sicilia: limone, arancia rossa e scorza grattugiata.</dd></div>
+                <div><dt>Nel piatto</dt><dd>Un antipasto curato, da portare in tavola.</dd></div>
+                <div><dt>Formati</dt><dd>400 g</dd></div>
+                <div><dt>In padella</dt><dd>5–8 minuti</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#C2443A">
+          <article class="referenza-card" aria-labelledby="ref-gambero-rosso-sicilia">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-gambero" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#C2443A" role="img" aria-label="Pack provvisorio Gambero Rosso Sicilia: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-gambero-rosso-sicilia">Gambero Rosso Sicilia</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Materia prima</dt><dd>Gambero rosso di Sicilia, dal gusto delicato e inconfondibile.</dd></div>
+                <div><dt>Ricetta</dt><dd>Con tagliolini sottili, una salsa cremosa e le note agrumate del limone.</dd></div>
+                <div><dt>Nel piatto</dt><dd>Pochi passaggi, un risultato da ristorante.</dd></div>
+                <div><dt>Formati</dt><dd>400 g</dd></div>
+                <div><dt>In padella</dt><dd>5–8 minuti</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#DCCBB0">
+          <article class="referenza-card" aria-labelledby="ref-insalata-di-mare-in-busta">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-seppia" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#DCCBB0" role="img" aria-label="Pack provvisorio Insalata di mare in busta: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-seppia"></span><span class="busta-disegno busta-disegno--dx inc inc-seppia"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-insalata-di-mare-in-busta">Insalata di mare in busta</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Formati</dt><dd>800 g, 500 g</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#CFA79A">
+          <article class="referenza-card" aria-labelledby="ref-insalata-con-polpo">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-polpo" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#CFA79A" role="img" aria-label="Pack provvisorio Insalata con polpo: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-insalata-con-polpo">Insalata con polpo</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Formati</dt><dd>800 g</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#D9C29A">
+          <article class="referenza-card" aria-labelledby="ref-insalata-per-risotto">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-vongola" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#D9C29A" role="img" aria-label="Pack provvisorio Insalata per risotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-insalata-per-risotto">Insalata per risotto</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Formati</dt><dd>800 g</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#E7A88E">
+          <article class="referenza-card" aria-labelledby="ref-gamberi-sgusciati">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-gambero-intero" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#E7A88E" role="img" aria-label="Pack provvisorio Gamberi sgusciati: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-gamberi-sgusciati">Gamberi sgusciati</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Materia prima</dt><dd>Gamberi già sgusciati, fonte naturale di proteine e omega 3.</dd></div>
+                <div><dt>Ricetta</dt><dd>Con i paccheri e la dolcezza del pomodorino datterino.</dd></div>
+                <div><dt>Nel piatto</dt><dd>Il mare in tavola con pochi passaggi e un risultato da ristorante.</dd></div>
+                <div><dt>Formati</dt><dd>500 g</dd></div>
+                <div><dt>In padella</dt><dd>5–8 minuti</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#EE9A78">
+          <article class="referenza-card" aria-labelledby="ref-fette-di-salmone">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-fette" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#EE9A78" role="img" aria-label="Pack provvisorio Fette di salmone: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-fette"></span><span class="busta-disegno busta-disegno--dx inc inc-fette"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-fette-di-salmone">Fette di salmone</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Materia prima</dt><dd>Struttura compatta e colore vivo, già prima della cottura.</dd></div>
+                <div><dt>Ricetta</dt><dd>In padella, adagiate su una crema vellutata e rifinite con germogli freschi.</dd></div>
+                <div><dt>Nel piatto</dt><dd>Un secondo di pesce curato, pronto in pochi minuti.</dd></div>
+                <div><dt>Formati</dt><dd>800 g</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+        <li class="referenza" data-gruppo="gamma" style="--tinta:#B98C86">
+          <article class="referenza-card" aria-labelledby="ref-polpo-tagliato-cotto">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-polpo" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#B98C86" role="img" aria-label="Pack provvisorio Polpo tagliato cotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="referenza-nome" id="ref-polpo-tagliato-cotto">Polpo tagliato cotto</h3>
+            <p class="referenza-stato referenza-stato--gamma">Già in gamma</p>
+            <details class="referenza-scheda" data-scheda>
+              <summary>Scheda prodotto</summary>
+              <dl class="scheda-voci">
+                <div><dt>Materia prima</dt><dd>Polpo già cotto e tagliato, morbido al taglio.</dd></div>
+                <div><dt>Ricetta</dt><dd>Dorato in padella e servito su crema di patate.</dd></div>
+                <div><dt>Nel piatto</dt><dd>Un antipasto curato, dal menù di Natale all&#x27;aperitivo.</dd></div>
+                <div><dt>Formati</dt><dd>800 g</dd></div>
+                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+              </dl>
+            </details>
+          </article>
+        </li>
+    </ul>
   </section>
 
-  <!-- ============ GIÀ IN GAMMA ============ -->
-  <section class="t3-gamma" id="gamma" aria-labelledby="t3-gamma-titolo">
-    <div class="wrap t3-due t3-testa">
-      <h2 class="h2" id="t3-gamma-titolo">Già in gamma: nove piatti di mare surgelati</h2>
-      <div class="t3-testo"><p>Dai gamberi al polpo, le referenze che la distribuzione conosce già, con i loro formati. Le <a href="../#gamma">schede prodotto complete della gamma</a> raccontano per ognuna materia prima, ricetta e piatto.</p></div>
+  <!-- scheda aperta da una referenza (con JS); senza JS la scheda si apre dentro la card -->
+  <dialog class="scheda" data-dialog aria-labelledby="scheda-titolo">
+    <div class="scheda-corpo">
+      <div class="scheda-pack" data-scheda-pack></div>
+      <div class="scheda-testo">
+        <p class="referenza-stato" data-scheda-stato></p>
+        <h3 class="scheda-titolo" id="scheda-titolo" data-scheda-titolo></h3>
+        <div data-scheda-voci></div>
+        <a class="btn btn--pieno" href="#richiesta" data-scheda-cta>Richiedi un campione</a>
+      </div>
     </div>
-    <div class="wrap t3-listino">
-      <ul class="t3-listino-lista">
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#E39A7C" role="img" aria-label="Pack provvisorio Code di gambero: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Code di gambero</h3><p class="t3-listino-nota">Gambero dal gusto delicato, versatile e ricco di nutrienti.</p></div>
-          <p class="t3-listino-formati">2 kg (astuccio), 750 g</p>
-        </li>
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#D8826A" role="img" aria-label="Pack provvisorio Gamberi interi: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Gamberi interi</h3><p class="t3-listino-nota">Gambero intero dal gusto delicato, fonte naturale di proteine e omega 3.</p></div>
-          <p class="t3-listino-formati">400 g</p>
-        </li>
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#C2443A" role="img" aria-label="Pack provvisorio Gambero Rosso Sicilia: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Gambero Rosso Sicilia</h3><p class="t3-listino-nota">Gambero rosso di Sicilia, dal gusto delicato e inconfondibile.</p></div>
-          <p class="t3-listino-formati">400 g</p>
-        </li>
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#DCCBB0" role="img" aria-label="Pack provvisorio Insalata di mare in busta: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-seppia"></span><span class="busta-disegno busta-disegno--dx inc inc-seppia"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Insalata di mare in busta</h3></div>
-          <p class="t3-listino-formati">800 g, 500 g</p>
-        </li>
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#CFA79A" role="img" aria-label="Pack provvisorio Insalata con polpo: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Insalata con polpo</h3></div>
-          <p class="t3-listino-formati">800 g</p>
-        </li>
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#D9C29A" role="img" aria-label="Pack provvisorio Insalata per risotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Insalata per risotto</h3></div>
-          <p class="t3-listino-formati">800 g</p>
-        </li>
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#E7A88E" role="img" aria-label="Pack provvisorio Gamberi sgusciati: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Gamberi sgusciati</h3><p class="t3-listino-nota">Gamberi già sgusciati, fonte naturale di proteine e omega 3.</p></div>
-          <p class="t3-listino-formati">500 g</p>
-        </li>
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#EE9A78" role="img" aria-label="Pack provvisorio Fette di salmone: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-fette"></span><span class="busta-disegno busta-disegno--dx inc inc-fette"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Fette di salmone</h3><p class="t3-listino-nota">Struttura compatta e colore vivo, già prima della cottura.</p></div>
-          <p class="t3-listino-formati">800 g</p>
-        </li>
-        <li class="t3-listino-voce" data-segui>
-          <template data-segui-busta><div class="busta busta--card" style="--tinta:#B98C86" role="img" aria-label="Pack provvisorio Polpo tagliato cotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
-          <div><h3 class="t3-listino-nome">Polpo tagliato cotto</h3><p class="t3-listino-nota">Polpo già cotto e tagliato, morbido al taglio.</p></div>
-          <p class="t3-listino-formati">800 g</p>
-        </li>
-      </ul>
-    </div>
-    <div class="t3-segui" data-segui-mostra aria-hidden="true"></div>
-  </section>
+    <button class="scheda-chiudi" type="button" data-chiudi aria-label="Chiudi la scheda"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </dialog>
 
   <!-- ============ LA STAMPA: la prova sociale vera, dopo i prodotti ============ -->
   <section class="t3-stampa" aria-label="Dicono di noi">
@@ -241,36 +448,46 @@
         <p>Chi compra pesce surgelato oggi cerca due cose insieme: la praticità di tutti i giorni e, sempre più spesso, un piatto che sappia di ristorante. Per le occasioni speciali, per una cena curata, per chi ha poco tempo ma non vuole rinunciare al gusto.</p>
         <p>Gran parte dell'assortimento però parla solo di prezzo. Al buyer serve una proposta che si faccia scegliere per quello che c'è nella busta e per come arriva nel piatto.</p>
       </div>
+      <a class="btn btn--pieno t3-btn t3-problema-cta" href="#richiesta">Richiedi la campionatura delle novità</a>
       </div>
     </div>
   </section>
 
-  <!-- ============ LA SOLUZIONE: impaginata come il menù dell'Atelier ============ -->
-  <section class="t3-menu" aria-labelledby="t3-menu-titolo">
+  <!-- ============ VALORI: le parole chiave dei post approvati ============ -->
+  <section class="valore" id="valori" aria-labelledby="valore-title">
     <div class="wrap">
-      <div class="t3-menu-carta">
-        <h2 class="marchio t3-menu-titolo" id="t3-menu-titolo"><span class="marchio-grande">Il menù</span><em class="marchio-piccolo">dell'Atelier</em></h2>
-        <ol class="t3-portate">
-          <li><h3><span>Materia prima</span> <em>scelta con rigore</em></h3><p>Gambero rosso di Sicilia, polpo morbido al taglio, salmone dalla struttura compatta: la selezione parte dal mare e si vede già prima della cottura.</p></li>
-          <li><h3><span>Ricetta</span> <em>da chi lavora in cucina</em></h3><p>Pochi ingredienti e una cottura pensata come al ristorante: i tagliolini al limone, i paccheri con il datterino, il polpo su crema di patate.</p></li>
-          <li><h3><span>Nel piatto</span> <em>un risultato da ristorante</em></h3><p>Dalla busta alla padella, senza scongelare. In pochi minuti il piatto è in tavola, curato come quello di un ristorante di pesce.</p></li>
-        </ol>
-        <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-      </div>
+      <h2 class="marchio valore-titolo" id="valore-title"><span class="marchio-grande">I valori</span><em class="marchio-piccolo">dell'Atelier</em></h2>
+      <ol class="valore-lista">
+        <li class="valore-voce">
+          <h3 class="valore-parola">Qualità</h3>
+          <p>Materia prima scelta, ricette da ristorante. Si sceglie prima di cucinare, si riconosce quando si serve.</p>
+        </li>
+        <li class="valore-voce">
+          <h3 class="valore-parola">Gusto</h3>
+          <p>Il mare autentico, sulla tua tavola: nasce dalla selezione rigorosa delle materie prime e dalla cura di chi lavora ogni prodotto.</p>
+        </li>
+        <li class="valore-voce">
+          <h3 class="valore-parola">Praticità</h3>
+          <p>Un'esperienza gastronomica curata, da portare in tavola con pochi e semplici passaggi.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <!-- ============ LE RICETTE ============ -->
-  <section class="ricette t3-ricette" id="ricette" aria-labelledby="ricette-title">
+  <!-- ============ LE RICETTE DELL'ATELIER (dal PED, di esempio) ============ -->
+  <section class="ricette" id="ricette" aria-labelledby="ricette-title">
     <div class="wrap sezione-testa">
       <h2 class="marchio" id="ricette-title"><span class="marchio-grande">Le ricette</span><em class="marchio-piccolo">dell'Atelier</em></h2>
-      <p>Tre piatti, tutti sotto i quindici minuti, con le referenze della gamma. Le altre sono tra <a href="../#ricette">tutte le ricette dell'Atelier</a>.</p>
+      <p>Un grande piatto parte sempre da una materia prima di qualità. Sei preparazioni con le nostre referenze, quasi tutte sotto i dieci minuti: la cucina di un ristorante di pesce, a casa.</p>
     </div>
     <div class="wrap menu">
       <div class="menu-oblo" aria-hidden="true">
 <img data-menu-foto="0" class="menu-foto is-attiva" src="../assets/img/foto/tagliolini-1400.webp" srcset="../assets/img/foto/tagliolini-800.webp 800w, ../assets/img/foto/tagliolini-1400.webp 1400w" sizes="(min-width: 861px) 34vw, 30vw" width="1400" height="1738" alt="" style="object-position:50% 50%" loading="lazy" decoding="async">
 <img data-menu-foto="1" class="menu-foto" src="../assets/img/foto/paccheri-1856.webp" srcset="../assets/img/foto/paccheri-1100.webp 1100w, ../assets/img/foto/paccheri-1856.webp 1856w" sizes="(min-width: 861px) 34vw, 30vw" width="1856" height="2304" alt="" style="object-position:50% 50%" loading="lazy" decoding="async">
-<img class="menu-foto" src="../assets/img/ricette/polpo.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="2">
+<img class="menu-foto" src="../assets/img/ricette/agrumi.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="2">
+<img class="menu-foto" src="../assets/img/ricette/burrata.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="3">
+<img class="menu-foto" src="../assets/img/ricette/polpo.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="4">
+<img class="menu-foto" src="../assets/img/ricette/salmone.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="5">
       </div>
       <ol class="menu-lista">
           <li class="menu-riga" data-menu-riga="0">
@@ -308,6 +525,40 @@
             <p class="menu-minuti"><span>12</span> minuti</p>
           </li>
           <li class="menu-riga" data-menu-riga="2">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="../assets/img/ricette/agrumi.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Gambero rosso</span> <em class="menu-nome-corsivo">agli agrumi di Sicilia</em></h3>
+              <p class="menu-racconto">Limone, arancia rossa e scorza grattugiata: un antipasto curato in cinque minuti. Con Gamberi interi, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Gamberi Fish Atelier, 1 limone e 1 arancia rossa di Sicilia, olio extravergine d&#x27;oliva, sale in fiocchi.</p>
+                <ol class="ricetta-passi">
+                <li>Scotta i gamberi in padella con un filo d&#x27;olio, un minuto per lato.</li>
+                <li>Condiscili con il succo di limone e di arancia rossa e un filo d&#x27;olio.</li>
+                <li>Completa con una pioggia di scorza grattugiata e il sale in fiocchi.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>5</span> minuti</p>
+          </li>
+          <li class="menu-riga" data-menu-riga="3">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="../assets/img/ricette/burrata.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Gamberi</span> <em class="menu-nome-corsivo">burrata e limone</em></h3>
+              <p class="menu-racconto">Pochi ingredienti, un piatto fresco ed elegante: la burrata accoglie il gambero appena scottato. Con Code di gambero, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Code di gambero Fish Atelier, 1 burrata, 1 limone, olio extravergine d&#x27;oliva, pepe nero.</p>
+                <ol class="ricetta-passi">
+                <li>Cuoci le code di gambero in padella con un filo d&#x27;olio per 4-5 minuti.</li>
+                <li>Apri la burrata al centro del piatto e adagia i gamberi intorno.</li>
+                <li>Rifinisci con scorza di limone, pepe e un filo d&#x27;olio a crudo.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>6</span> minuti</p>
+          </li>
+          <li class="menu-riga" data-menu-riga="4">
             <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="../assets/img/ricette/polpo.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span>
             <div class="menu-testo">
               <h3 class="menu-nome"><span class="menu-nome-tondo">Polpo</span> <em class="menu-nome-corsivo">su crema di patate</em></h3>
@@ -324,27 +575,54 @@
             </div>
             <p class="menu-minuti"><span>8</span> minuti</p>
           </li>
+          <li class="menu-riga" data-menu-riga="5">
+            <span class="menu-foto-piccola" aria-hidden="true"><img class="menu-foto-mini" src="../assets/img/ricette/salmone.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></span>
+            <div class="menu-testo">
+              <h3 class="menu-nome"><span class="menu-nome-tondo">Salmone</span> <em class="menu-nome-corsivo">su crema vellutata e germogli</em></h3>
+              <p class="menu-racconto">Struttura compatta e colore vivo, su una crema vellutata con germogli freschi. Con Fette di salmone, per 2 persone.</p>
+              <details class="menu-dettagli">
+                <summary>La ricetta</summary>
+                <p class="ricetta-ingredienti">Fette di salmone Fish Atelier, una crema vellutata a scelta (piselli, zucca o cavolfiore), germogli freschi, olio extravergine d&#x27;oliva.</p>
+                <ol class="ricetta-passi">
+                <li>Cuoci le fette di salmone in padella, 3 minuti per lato, senza muoverle.</li>
+                <li>Scalda la crema e stendila a specchio nel piatto.</li>
+                <li>Adagia il salmone sulla crema e rifinisci con i germogli.</li>
+                </ol>
+              </details>
+            </div>
+            <p class="menu-minuti"><span>7</span> minuti</p>
+          </li>
       </ol>
     </div>
   </section>
 
-  <!-- ============ LA FIDUCIA: qualità e tracciabilità ============ -->
-  <section class="t3-qualita tema-scuro" id="qualita" aria-labelledby="t3-qualita-titolo" data-tema="scuro">
-    <div class="wrap t3-due">
+  <!-- ============ TRACCIABILITÀ ============ -->
+  <section class="tracc" id="tracciabilita" aria-labelledby="tracc-title">
+    <div class="wrap sezione-testa">
+      <h2 class="h2" id="tracc-title">Tracciabilità, dal mare alla busta</h2>
+      <p>Per ogni referenza: da dove arriva la materia prima, dove viene lavorata e come ritrovarla dal lotto stampato sulla busta.</p>
+    </div>
+    <ol class="wrap tracc-lista">
+      <li class="tracc-voce"><span class="tracc-n">1</span><h3 class="tracc-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
+      <li class="tracc-voce"><span class="tracc-n">2</span><h3 class="tracc-titolo">Lavorazione</h3><p>Dove il prodotto viene pulito, cucinato e surgelato.</p></li>
+      <li class="tracc-voce"><span class="tracc-n">3</span><h3 class="tracc-titolo">Lotto in busta</h3><p>Il lotto sul retro collega ogni confezione alla sua materia prima.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============ SOSTENIBILITÀ ============ -->
+  <section class="sost tema-scuro" id="sostenibilita" aria-labelledby="sost-title" data-tema="scuro">
+    <div class="wrap sost-grid">
       <div>
-        <h2 class="h2" id="t3-qualita-titolo">Qualità che si può verificare, dal mare alla busta</h2>
-        <p class="t3-qualita-lead">Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza. Per ogni referenza sappiamo dire da dove arriva e come ritrovarla.</p>
-        <a class="btn btn--chiaro t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
+        <h2 class="h2" id="sost-title">Rispetto per il mare</h2>
+        <p class="sost-lead">Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza.</p>
+        <p class="nota">Impegni e certificazioni da fornire: i loghi qui accanto sono dimostrativi.</p>
       </div>
-      <div class="t3-qualita-destra">
-      <img class="t3-retro" src="../assets/img/hero/3d/retro.webp" width="768" height="868" alt="Il retro della busta Fish Atelier: peso netto, minuti in padella e conservazione" loading="lazy" decoding="async">
-      <dl class="t3-qualita-dati">
-        <div><dt>Origine</dt><dd>Zona di pesca o di allevamento indicata in busta per ogni referenza.</dd></div>
-        <div><dt>Lavorazione</dt><dd>Il prodotto viene pulito, cucinato e surgelato; in padella si cuoce senza scongelare.</dd></div>
-        <div><dt>Lotto</dt><dd>Il lotto sul retro collega ogni confezione alla sua materia prima.</dd></div>
-        <div><dt>Conservazione</dt><dd>In congelatore a −18 °C.</dd></div>
-      </dl>
-      </div>
+      <ul class="loghi" aria-label="Certificazioni (loghi dimostrativi)">
+        <li class="logo-demo"><span>Logo</span><em>certificazione</em></li>
+        <li class="logo-demo"><span>Logo</span><em>certificazione</em></li>
+        <li class="logo-demo"><span>Logo</span><em>certificazione</em></li>
+        <li class="logo-demo"><span>Logo</span><em>certificazione</em></li>
+      </ul>
     </div>
   </section>
 

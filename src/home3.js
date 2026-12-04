@@ -418,39 +418,62 @@ async function avviaLoader() {
   requestAnimationFrame(() => requestAnimationFrame(() => loader.remove()));
 }
 
-/* --- la vetrina delle novità: lo scroll sceglie la busta attiva ------------- */
-function avviaVetrina() {
-  const vetrina = document.querySelector('[data-vetrina]');
-  if (!vetrina) return;
-  const pezzi = [...vetrina.querySelectorAll('[data-vetrina-pezzo]')];
-  const nomi = [...vetrina.querySelectorAll('[data-vetrina-nome]')];
-  const schermoLargo = matchMedia('(min-width: 861px)');
-  let attivo = 0;
+/* --- i prodotti: filtri e scheda nel dialog, come nella home --------------- */
+function avviaProdotti() {
+  const griglia = document.querySelector('[data-binario]');
+  const filtri = document.querySelector('[data-filtri]');
+  if (griglia && filtri) {
+    filtri.hidden = false;
+    const bottoni = [...filtri.querySelectorAll('[data-filtro]')];
+    const voci = [...griglia.querySelectorAll('.referenza')];
+    const applica = (filtro) => voci.forEach((voce) => { voce.hidden = filtro !== 'tutte' && voce.dataset.gruppo !== filtro; });
+    const iniziale = bottoni.find((bottone) => bottone.getAttribute('aria-pressed') === 'true');
+    if (iniziale) applica(iniziale.dataset.filtro);
+    bottoni.forEach((bottone) => bottone.addEventListener('click', () => {
+      bottoni.forEach((altro) => altro.setAttribute('aria-pressed', String(altro === bottone)));
+      applica(bottone.dataset.filtro);
+      if (!riduci) {
+        voci.filter((voce) => !voce.hidden).forEach((voce, k) => voce.animate(
+          [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 450, delay: k * 40, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' },
+        ));
+      }
+    }));
+  }
 
-  const mostra = (indice) => {
-    if (indice === attivo) return;
-    pezzi.forEach((pezzo, i) => {
-      pezzo.classList.toggle('is-attivo', i === indice);
-      pezzo.classList.toggle('is-passato', i < indice);
-    });
-    nomi.forEach((nome, i) => nome.classList.toggle('is-attivo', i === indice));
-    attivo = indice;
-  };
-  const progresso = () => {
-    const box = vetrina.getBoundingClientRect();
-    return Math.min(Math.max(-box.top / (box.height - innerHeight), 0), 0.999);
-  };
-  const aggiorna = () => { if (schermoLargo.matches) mostra(Math.floor(progresso() * pezzi.length)); };
-  addEventListener('scroll', aggiorna, { passive: true });
-  aggiorna();
-
-  // un clic su un nome porta lo scroll a quella busta
-  nomi.forEach((nome, indice) => nome.addEventListener('click', () => {
-    if (!schermoLargo.matches) return;
-    const inizio = vetrina.getBoundingClientRect().top + scrollY;
-    const corsa = vetrina.offsetHeight - innerHeight;
-    scrollTo({ top: inizio + ((indice + 0.5) / pezzi.length) * corsa, behavior: riduci ? 'auto' : 'smooth' });
+  const dialog = document.querySelector('[data-dialog]');
+  if (!dialog || typeof dialog.showModal !== 'function') {
+    radice.classList.remove('js');   // senza dialog la scheda si apre dentro la card
+    return;
+  }
+  const titolo = dialog.querySelector('[data-scheda-titolo]');
+  document.querySelectorAll('[data-scheda] > summary').forEach((summary) => summary.addEventListener('click', (evento) => {
+    evento.preventDefault();
+    const card = summary.closest('.referenza-card');
+    const busta = card.querySelector('.busta').cloneNode(true);
+    busta.classList.remove('busta--card');
+    const img = busta.querySelector('img');
+    img.src = '../assets/img/pack-finestre.webp';
+    img.removeAttribute('loading');
+    dialog.querySelector('[data-scheda-pack]').replaceChildren(busta);
+    const stato = card.querySelector('.referenza-stato');
+    const slotStato = dialog.querySelector('[data-scheda-stato]');
+    slotStato.textContent = stato.textContent;
+    slotStato.className = stato.className;
+    titolo.textContent = card.querySelector('.referenza-nome').textContent;
+    dialog.querySelector('[data-scheda-voci]').replaceChildren(card.querySelector('.scheda-voci').cloneNode(true));
+    dialog.showModal();
   }));
+  dialog.querySelector('[data-chiudi]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (evento) => { if (evento.target === dialog) dialog.close(); });
+  // "Richiedi un campione": chiude, porta al modulo e scrive già la richiesta
+  dialog.querySelector('[data-scheda-cta]').addEventListener('click', (evento) => {
+    evento.preventDefault();
+    dialog.close();
+    const scelta = document.querySelector('#f-richiesta');
+    if (scelta) scelta.value = 'Campionatura delle novità';
+    document.querySelector('#richiesta').scrollIntoView({ behavior: riduci ? 'auto' : 'smooth' });
+  });
 }
 
 /* --- il piatto vuoto si riempie mentre attraversa lo schermo ------------- */
@@ -468,31 +491,6 @@ function avviaPiatto() {
   aggiorna();
 }
 
-/* --- già in gamma: la busta della riga sotto il cursore lo segue ---------- */
-function avviaSegui() {
-  const mostra = document.querySelector('[data-segui-mostra]');
-  if (!mostra || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  let x = 0; let y = 0; let px = 0; let py = 0; let anima = 0;
-  const muovi = () => {
-    // la busta insegue il cursore con un filo di ritardo: sembra appesa, non incollata
-    px += (x - px) * 0.18; py += (y - py) * 0.18;
-    mostra.style.transform = `translate(${px + 24}px, ${py - 80}px)`;
-    anima = Math.abs(x - px) + Math.abs(y - py) > 0.5 ? requestAnimationFrame(muovi) : 0;
-  };
-  document.querySelectorAll('[data-segui]').forEach((riga) => {
-    riga.addEventListener('pointerenter', (evento) => {
-      mostra.replaceChildren(riga.querySelector('[data-segui-busta]').content.cloneNode(true));
-      if (!mostra.classList.contains('is-visibile')) { px = evento.clientX; py = evento.clientY; }
-      mostra.classList.add('is-visibile');
-    });
-    riga.addEventListener('pointerleave', () => mostra.classList.remove('is-visibile'));
-  });
-  addEventListener('pointermove', (evento) => {
-    x = evento.clientX; y = evento.clientY;
-    if (!anima) anima = requestAnimationFrame(muovi);
-  }, { passive: true });
-}
-
 /* --- avvio: prima il loader, poi la hero; il fluido mai con reduced-motion --- */
 function avviaFluido() {
   const hero = document.querySelector(SELECTORS.hero);
@@ -501,9 +499,8 @@ function avviaFluido() {
   if (!prova.getContext('webgl2')) return;   // senza WebGL2 resta la hero statica
   new FluidReveal(hero).init();
 }
-avviaVetrina();
+avviaProdotti();
 avviaPiatto();
-avviaSegui();
 avviaLoader().then(() => aspetta(riduci ? 0 : 1100)).then(avviaFluido);
 
 /* --- le ricette: la riga sotto il cursore porta il suo piatto nell'oblò ---- */
