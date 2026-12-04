@@ -21,22 +21,28 @@ DESCRIZIONE = ("Piatti di mare surgelati premium Fish Atelier: materia prima sel
 assert 150 <= len(DESCRIZIONE) <= 160, len(DESCRIZIONE)
 
 
-def novita(nome, incisione, tinta):
-    return f'''        <li class="t3-ref referenza" style="--tinta:{tinta}">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-{incisione}" aria-hidden="true"></span>
-            {pack(nome, incisione, tinta, " busta--card")}
-          </div>
-          <h3 class="t3-ref-nome">{nome}</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>'''
+def pezzo(indice, nome, incisione, tinta):
+    attivo = " is-attivo" if indice == 0 else ""
+    return f'''          <li class="t3-pezzo{attivo}" data-vetrina-pezzo style="--tinta:{tinta}">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-{incisione}" aria-hidden="true"></span>
+              {pack(nome, incisione, tinta, " busta--card")}
+            </div>
+            <h3 class="t3-pezzo-nome">{nome}</h3>
+          </li>'''
 
 
-def in_gamma(nome, formati):
+def nome_vetrina(indice, nome):
+    attivo = " is-attivo" if indice == 0 else ""
+    return f'''          <li><button class="t3-nome{attivo}" type="button" data-vetrina-nome="{indice}">{nome}</button></li>'''
+
+
+def in_gamma(nome, incisione, tinta, formati):
     testi = SCHEDE.get(nome)
     nota = f'<p class="t3-listino-nota">{H.escape(testi[0])}</p>' if testi else ""
-    return f'''        <li class="t3-listino-voce">
+    return f'''        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta>{pack(nome, incisione, tinta, " busta--card")}</template>
           <div><h3 class="t3-listino-nome">{nome}</h3>{nota}</div>
           <p class="t3-listino-formati">{", ".join(formati)}</p>
         </li>'''
@@ -103,8 +109,10 @@ page = f'''<!DOCTYPE html>
   <meta property="og:image" content="{URL.replace("home-3/", "assets/img/hero/oblo-piena-1200.webp")}">
   <meta name="theme-color" content="#EFEEDE">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2300314F'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23C8B482' stroke-width='2'/%3E%3C/svg%3E">
-  <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add('js', 'is-caricando');</script>
+  <link rel="preload" href="../assets/fonts/oswald-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/bitter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/img/logo-fa.webp" as="image">
   <link rel="preload" href="../assets/img/hero/3d/scelta-fronte.webp" as="image">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/incisioni.css">
@@ -112,12 +120,14 @@ page = f'''<!DOCTYPE html>
 {schema_html}
 </head>
 <body id="top">
+<!-- il loader: il marchio grande al centro, poi va al suo posto nell'header -->
+<div class="t3-loader" data-loader aria-hidden="true"><img class="t3-loader-logo" data-loader-logo src="../assets/img/logo-fa.webp" alt="" width="361" height="488"></div>
 <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
 <header class="site-header" data-header>
   <nav class="main-nav main-nav--sx" aria-label="Sezioni">
     <ul>
-      <li><a href="#gamma">La gamma</a></li>
+      <li><a href="#novita">Le novità</a></li>
       <li><a href="#ricette">Le ricette</a></li>
     </ul>
   </nav>
@@ -152,12 +162,45 @@ page = f'''<!DOCTYPE html>
       </div>
       <div class="t3-hero-azioni">
         <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#gamma">Le 17 referenze</a></p>
+        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#novita">Le otto novità</a></p>
       </div>
     </div>
   </section>
 
-  <!-- ============ LA STAMPA: la prova sociale vera, subito dopo la piega ============ -->
+  <!-- ============ LE NOVITÀ: subito dopo la hero, in primo piano. Lo scroll le fa passare una alla volta ============ -->
+  <section class="t3-vetrina" id="novita" aria-labelledby="t3-vetrina-titolo" data-vetrina>
+    <div class="t3-vetrina-fissa">
+      <div class="wrap t3-vetrina-griglia">
+        <ul class="t3-vetrina-palco" aria-label="Le otto novità">
+{chr(10).join(pezzo(k, *v) for k, v in enumerate(NOVITA))}
+        </ul>
+        <div class="t3-vetrina-testo">
+          <h2 class="marchio t3-vetrina-titolo" id="t3-vetrina-titolo"><span class="marchio-grande">Le novità</span><em class="marchio-piccolo">dell'Atelier</em></h2>
+          <p class="t3-vetrina-lead">Otto piatti di mare surgelati nuovi: secondi, sughi e una zuppa, ognuno con la sua materia prima e la sua ricetta.</p>
+          <ol class="t3-vetrina-nomi" aria-label="Scegli una novità">
+{chr(10).join(nome_vetrina(k, v[0]) for k, v in enumerate(NOVITA))}
+          </ol>
+          <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GIÀ IN GAMMA ============ -->
+  <section class="t3-gamma" id="gamma" aria-labelledby="t3-gamma-titolo">
+    <div class="wrap t3-due t3-testa">
+      <h2 class="h2" id="t3-gamma-titolo">Già in gamma: nove piatti di mare surgelati</h2>
+      <div class="t3-testo"><p>Dai gamberi al polpo, le referenze che la distribuzione conosce già, con i loro formati. Le <a href="../#gamma">schede prodotto complete della gamma</a> raccontano per ognuna materia prima, ricetta e piatto.</p></div>
+    </div>
+    <div class="wrap t3-listino">
+      <ul class="t3-listino-lista">
+{chr(10).join(in_gamma(n, i, t, f) for n, i, t, f in IN_GAMMA)}
+      </ul>
+    </div>
+    <div class="t3-segui" data-segui-mostra aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ LA STAMPA: la prova sociale vera, dopo i prodotti ============ -->
   <section class="t3-stampa" aria-label="Dicono di noi">
     <figure class="wrap t3-stampa-figura">
       <blockquote class="t3-citazione"><p>«Una nuova espressione del pesce surgelato.»</p></blockquote>
@@ -167,11 +210,17 @@ page = f'''<!DOCTYPE html>
 
   <!-- ============ IL PROBLEMA ============ -->
   <section class="t3-problema" aria-labelledby="t3-problema-titolo">
-    <div class="wrap t3-due">
+    <div class="wrap t3-problema-griglia">
+      <figure class="t3-piatto" data-piatto aria-hidden="true">
+        <img class="t3-piatto-vuoto" src="../assets/img/hero/oblo-vuota-760.webp" srcset="../assets/img/hero/oblo-vuota-760.webp 760w, ../assets/img/hero/oblo-vuota-1200.webp 1200w" sizes="(min-width: 861px) 38vw, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
+        <img class="t3-piatto-pieno" src="../assets/img/hero/oblo-piena-760.webp" srcset="../assets/img/hero/oblo-piena-760.webp 760w, ../assets/img/hero/oblo-piena-1200.webp 1200w" sizes="(min-width: 861px) 38vw, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
+      </figure>
+      <div class="t3-problema-testo">
       <h2 class="h2" id="t3-problema-titolo">Il banco surgelati ha una fascia premium ancora da riempire</h2>
       <div class="t3-testo">
         <p>Chi compra pesce surgelato oggi cerca due cose insieme: la praticità di tutti i giorni e, sempre più spesso, un piatto che sappia di ristorante. Per le occasioni speciali, per una cena curata, per chi ha poco tempo ma non vuole rinunciare al gusto.</p>
         <p>Gran parte dell'assortimento però parla solo di prezzo. Al buyer serve una proposta che si faccia scegliere per quello che c'è nella busta e per come arriva nel piatto.</p>
+      </div>
       </div>
     </div>
   </section>
@@ -188,23 +237,6 @@ page = f'''<!DOCTYPE html>
         </ol>
         <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ LA GAMMA ============ -->
-  <section class="t3-gamma" id="gamma" aria-labelledby="t3-gamma-titolo">
-    <div class="wrap t3-due t3-testa">
-      <h2 class="h2" id="t3-gamma-titolo">La gamma, otto novità comprese</h2>
-      <div class="t3-testo"><p>Diciassette piatti di mare surgelati: otto novità tra secondi, sughi e zuppa, e nove referenze già in gamma, dai gamberi al polpo. Le <a href="../#gamma">schede prodotto complete della gamma</a> raccontano per ognuna materia prima, ricetta e piatto.</p></div>
-    </div>
-    <ul class="wrap t3-novita" aria-label="Le novità">
-{chr(10).join(novita(*v) for v in NOVITA)}
-    </ul>
-    <div class="wrap t3-listino">
-      <h3 class="t3-listino-titolo">Già in gamma</h3>
-      <ul class="t3-listino-lista">
-{chr(10).join(in_gamma(n, f) for n, i, t, f in IN_GAMMA)}
-      </ul>
     </div>
   </section>
 
@@ -225,12 +257,15 @@ page = f'''<!DOCTYPE html>
         <p class="t3-qualita-lead">Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza. Per ogni referenza sappiamo dire da dove arriva e come ritrovarla.</p>
         <a class="btn btn--chiaro t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
       </div>
+      <div class="t3-qualita-destra">
+      <img class="t3-retro" src="../assets/img/hero/3d/retro.webp" width="768" height="868" alt="Il retro della busta Fish Atelier: peso netto, minuti in padella e conservazione" loading="lazy" decoding="async">
       <dl class="t3-qualita-dati">
         <div><dt>Origine</dt><dd>Zona di pesca o di allevamento indicata in busta per ogni referenza.</dd></div>
         <div><dt>Lavorazione</dt><dd>Il prodotto viene pulito, cucinato e surgelato; in padella si cuoce senza scongelare.</dd></div>
         <div><dt>Lotto</dt><dd>Il lotto sul retro collega ogni confezione alla sua materia prima.</dd></div>
         <div><dt>Conservazione</dt><dd>In congelatore a −18 °C.</dd></div>
       </dl>
+      </div>
     </div>
   </section>
 

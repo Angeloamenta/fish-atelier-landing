@@ -3,7 +3,7 @@
 
    Cosa fa: sopra la hero (busta al centro, FISH ATELIER grande dietro) un canvas
    WebGL trasparente disegna, solo dove passa il cursore, il piatto finito sul
-   velluto. La scia è un campo di densità simulato a bassa risoluzione
+   velluto, come visto attraverso una pozza d'acqua (rifrazione, riflesso, caustiche). La scia è un campo di densità simulato a bassa risoluzione
    (ping-pong di due render target): si sposta con la velocità del mouse,
    ondeggia con un rumore "curl" e si spegne in un paio di secondi.
    Perché: è il racconto del marchio in un gesto — la busta che diventa piatto —
@@ -29,7 +29,7 @@ const PIATTO_FUOCO = new Vector2(0.5, 0.28);
 const SIM_LATO = 256;            // risoluzione della simulazione: la scia è morbida, non serve di più
 const COLORI = {                 // sRGB grezzo: lo shader non converte lo spazio colore
   velluto: new Vector3(10 / 255, 26 / 255, 39 / 255),
-  oro: new Vector3(200 / 255, 180 / 255, 130 / 255),
+  carta: new Vector3(239 / 255, 238 / 255, 222 / 255),
   inchiostro: new Vector3(0, 49 / 255, 79 / 255),
 };
 
@@ -64,7 +64,8 @@ const VERTEX = /* glsl */ `
   void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 `;
 
-// la simulazione: r = densità della scia, gb = velocità
+// la simulazione: r = densità dell'acqua, gb = velocità. Un fluido semplificato:
+// la velocità trasporta sé stessa e la densità, si diffonde un poco e gira con un rumore "curl"
 const SIM_FRAGMENT = /* glsl */ `
   precision highp float;
   uniform sampler2D uPrev;
@@ -75,10 +76,10 @@ const SIM_FRAGMENT = /* glsl */ `
   uniform float uRaggio;     // raggio del pennello, in altezze di hero
   uniform float uTempo;
   uniform float uDt;
+  uniform vec2 uTexel;       // 1 / risoluzione della simulazione
   varying vec2 vUv;
   ${SIMPLEX}
 
-  // curl del rumore: un campo che gira senza comprimersi, dà alla scia l'aria di un liquido
   vec2 curl(vec2 p) {
     const float e = 0.01;
     float n1 = snoise(p + vec2(0.0, e));
@@ -88,7 +89,6 @@ const SIM_FRAGMENT = /* glsl */ `
     return vec2(n1 - n2, n4 - n3) / (2.0 * e);
   }
 
-  // distanza dal segmento percorso dal cursore in questo frame: niente buchi se il mouse va veloce
   float distanzaSegmento(vec2 p, vec2 a, vec2 b) {
     vec2 ab = b - a;
     float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
@@ -97,24 +97,30 @@ const SIM_FRAGMENT = /* glsl */ `
 
   void main() {
     vec2 scala = vec2(uAspetto, 1.0);
-    vec4 prima = texture(uPrev, vUv);
-    vec2 vortice = curl(vUv * scala * 2.2 + uTempo * 0.08) * 0.0011;
-    vec2 indietro = vUv - prima.gb * uDt * 0.9 - vortice;
+    vec4 qui = texture(uPrev, vUv);
+    // l'acqua si muove con la sua velocità e con un vortice lento: il bordo ondeggia anche da fermo
+    vec2 vortice = curl(vUv * scala * 1.6 + uTempo * 0.06) * 0.0016;
+    vec2 indietro = vUv - qui.gb * uDt * 1.6 - vortice;
     vec4 campo = texture(uPrev, indietro);
+    // diffusione: la media dei vicini ammorbidisce il fronte come una goccia che si allarga
+    vec4 vicini = (texture(uPrev, indietro + vec2(uTexel.x, 0.0)) + texture(uPrev, indietro - vec2(uTexel.x, 0.0))
+                 + texture(uPrev, indietro + vec2(0.0, uTexel.y)) + texture(uPrev, indietro - vec2(0.0, uTexel.y))) * 0.25;
+    campo = mix(campo, vicini, 0.45);
 
-    float densita = campo.r * pow(0.972, uDt * 60.0);          // si spegne in ~2 s
-    vec2 velocita = campo.gb * pow(0.93, uDt * 60.0);
+    float densita = campo.r * pow(0.975, uDt * 60.0);
+    vec2 velocita = campo.gb * pow(0.965, uDt * 60.0);
 
     float d = distanzaSegmento(vUv * scala, uMousePrev * scala, uMouse * scala);
     float pennello = exp(-(d * d) / (uRaggio * uRaggio));
-    densita += pennello * uForza * 0.75;
-    velocita += (uMouse - uMousePrev) * pennello * 6.0 * uForza;
+    densita += pennello * uForza * 0.6;
+    velocita += (uMouse - uMousePrev) * pennello * 9.0 * uForza;
 
     gl_FragColor = vec4(min(densita, 1.6), velocita, 1.0);
   }
 `;
 
-// la composizione: dentro la scia il piatto sul velluto e la scritta in oro, sul bordo un filo d'oro
+// la composizione: dentro l'acqua il piatto, visto come attraverso una lente d'acqua;
+// sul bordo un riflesso chiaro (luce dall'alto a sinistra) e un'ombra sottile, niente oro
 const MOSTRA_FRAGMENT = /* glsl */ `
   precision highp float;
   uniform sampler2D uSim;
@@ -125,38 +131,57 @@ const MOSTRA_FRAGMENT = /* glsl */ `
   uniform float uLato;         // px: lato della foto (quadrata)
   uniform float uTempo;
   uniform float uPiede;        // 0..1 dal basso: la fascia dei testi resta sempre leggibile
+  uniform vec2 uTexel;         // passo della simulazione per il gradiente
   uniform vec3 uVelluto;
-  uniform vec3 uOro;
+  uniform vec3 uCarta;
   uniform vec3 uInchiostro;
   varying vec2 vUv;
   ${SIMPLEX}
 
+  float altezza(vec2 uv, float rumore) {
+    return (texture(uSim, uv).r + rumore) * smoothstep(uPiede, uPiede + 0.12, uv.y);
+  }
+
   void main() {
     vec2 px = vUv * uRisoluzione;
-    vec4 sim = texture(uSim, vUv);
     vec2 q = px / uRisoluzione.y;
-    float rumore = snoise(q * 3.2 + vec2(0.0, uTempo * 0.12)) * 0.6 + snoise(q * 9.0 - uTempo * 0.2) * 0.25;
-    float campo = (sim.r + rumore * 0.16) * smoothstep(uPiede, uPiede + 0.12, vUv.y);
+    float rumore = (snoise(q * 2.6 + vec2(0.0, uTempo * 0.1)) * 0.6 + snoise(q * 7.0 - uTempo * 0.15) * 0.25) * 0.12;
+    vec4 sim = texture(uSim, vUv);
+    float campo = altezza(vUv, rumore);
 
-    float svela = smoothstep(0.36, 0.42, campo);
-    float filo = smoothstep(0.30, 0.355, campo) * (1.0 - svela);
-    float alone = smoothstep(0.05, 0.32, campo) * (1.0 - svela - filo);
+    // la superficie dell'acqua: il gradiente del campo è la sua pendenza
+    vec2 passo = uTexel * 2.0;
+    float dx = altezza(vUv + vec2(passo.x, 0.0), rumore) - altezza(vUv - vec2(passo.x, 0.0), rumore);
+    float dy = altezza(vUv + vec2(0.0, passo.y), rumore) - altezza(vUv - vec2(0.0, passo.y), rumore);
+    vec3 normale = normalize(vec3(-dx * 6.0, -dy * 6.0, 1.0));
 
-    // la foto si deforma appena con la velocità: sembra vista attraverso l'acqua
-    vec2 uvPiatto = (px - uCentro) / uLato + 0.5 + sim.gb * 0.05;
+    float svela = smoothstep(0.33, 0.39, campo);
+    float bordo = smoothstep(0.26, 0.36, campo) * (1.0 - smoothstep(0.42, 0.62, campo));
+
+    // rifrazione: sul bordo la lente piega la foto; dentro ondeggia appena con la velocità
+    vec2 uvPiatto = (px - uCentro) / uLato + 0.5 + normale.xy * 0.07 + sim.gb * 0.035;
     vec3 piatto = texture(uPiatto, uvPiatto).rgb;
     float dentro = smoothstep(0.0, 0.1, uvPiatto.x) * smoothstep(1.0, 0.9, uvPiatto.x)
                  * smoothstep(0.0, 0.1, uvPiatto.y) * smoothstep(1.0, 0.9, uvPiatto.y);
     piatto = mix(uVelluto, piatto, dentro);
 
-    float scritta = texture(uScritta, vUv + sim.gb * 0.02).a;
-    vec3 colore = mix(piatto, uOro, scritta * 0.92);
+    // caustiche: la luce che passa nell'acqua disegna reti chiare che si muovono
+    float caustica = pow(1.0 - abs(snoise(q * 5.0 + normale.xy * 2.0 + uTempo * 0.25)), 6.0);
+    piatto += caustica * 0.05;
 
-    // colore premoltiplicato: il canvas è trasparente fuori dalla scia
-    float aFilo = filo * 0.85;
-    float aAlone = alone * 0.07;
-    vec3 rgb = colore * svela + uOro * aFilo + uInchiostro * aAlone;
-    gl_FragColor = vec4(rgb, svela + aFilo + aAlone);
+    float scritta = texture(uScritta, vUv + normale.xy * 0.02).a;
+    vec3 colore = mix(piatto, uCarta, scritta * 0.9);
+
+    // riflesso e ombra del menisco
+    vec3 luce = normalize(vec3(-0.45, 0.55, 0.7));
+    float riflesso = pow(max(dot(normale, luce), 0.0), 24.0) * bordo;
+    float ombra = max(dot(normale.xy, vec2(0.45, -0.55)), 0.0) * bordo;
+    colore = mix(colore, vec3(1.0), riflesso * 0.75);
+
+    float aOmbra = ombra * 0.35 * (1.0 - svela);
+    float aRiflesso = riflesso * 0.6 * (1.0 - svela);
+    vec3 rgb = colore * svela + vec3(1.0) * aRiflesso + uInchiostro * aOmbra;
+    gl_FragColor = vec4(rgb, svela + aRiflesso + aOmbra);
   }
 `;
 
@@ -193,6 +218,7 @@ export class FluidReveal {
       uniforms: {
         uPrev: { value: null }, uMouse: { value: this.mouse }, uMousePrev: { value: this.mousePrima },
         uForza: { value: 0 }, uAspetto: { value: 1 }, uRaggio: { value: 0.075 }, uTempo: { value: 0 }, uDt: { value: 1 / 60 },
+        uTexel: { value: new Vector2(1 / SIM_LATO, 1 / SIM_LATO) },
       },
     });
     this.simScene = new Scene();
@@ -204,8 +230,8 @@ export class FluidReveal {
       uniforms: {
         uSim: { value: null }, uPiatto: { value: null }, uScritta: { value: this.scrittaTex },
         uRisoluzione: { value: new Vector2() }, uCentro: { value: new Vector2() }, uLato: { value: 1 },
-        uTempo: { value: 0 }, uPiede: { value: 0.16 },
-        uVelluto: { value: COLORI.velluto }, uOro: { value: COLORI.oro }, uInchiostro: { value: COLORI.inchiostro },
+        uTempo: { value: 0 }, uPiede: { value: 0.16 }, uTexel: { value: new Vector2(1 / SIM_LATO, 1 / SIM_LATO) },
+        uVelluto: { value: COLORI.velluto }, uCarta: { value: COLORI.carta }, uInchiostro: { value: COLORI.inchiostro },
       },
     });
     this.mostraScene = new Scene();
@@ -310,7 +336,7 @@ export class FluidReveal {
     this.disegnaScritta();
   }
 
-  // ridisegna "FISH ATELIER" nella stessa posizione del testo HTML, per mostrarlo in oro dentro la scia
+  // ridisegna "FISH ATELIER" nella stessa posizione del testo HTML, per mostrarlo chiaro dentro l'acqua
   disegnaScritta() {
     if (!this.scritta) return;
     const box = this.hero.getBoundingClientRect();
@@ -351,15 +377,124 @@ export class FluidReveal {
   }
 }
 
-/* --- avvio: dopo il caricamento della pagina, mai con reduced-motion ------ */
-function avvia() {
+/* --- il loader: il marchio grande al centro vola al suo posto nell'header ---- */
+const radice = document.documentElement;
+const riduci = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const aspetta = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
+const immaginePronta = (img) => (!img || img.complete ? Promise.resolve() : new Promise((fatto) => { img.onload = fatto; img.onerror = fatto; }));
+
+async function avviaLoader() {
+  const loader = document.querySelector('[data-loader]');
+  if (!loader) { radice.classList.remove('is-caricando'); return; }
+  const logo = loader.querySelector('[data-loader-logo]');
+  const destinazione = document.querySelector('.site-header .logo-blu');
+  // il tempo per leggere il marchio, ma mai più di 2,4 s di attesa
+  const pronto = Promise.all([document.fonts.ready, immaginePronta(document.querySelector('[data-fluido-busta]')), aspetta(riduci ? 200 : 1100)]);
+  await Promise.race([pronto, aspetta(2400)]);
+
+  loader.classList.add('is-via');
+  if (!riduci && destinazione) {
+    const da = logo.getBoundingClientRect();
+    const a = destinazione.getBoundingClientRect();
+    const scala = a.width / da.width;
+    await logo.animate(
+      [{ transform: 'translate(0, 0) scale(1)' }, { transform: `translate(${a.left - da.left}px, ${a.top - da.top}px) scale(${scala})` }],
+      { duration: 950, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' },
+    ).finished;
+  } else {
+    await logo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished;
+  }
+  radice.classList.remove('is-caricando');            // il logo dell'header compare nello stesso frame
+  requestAnimationFrame(() => requestAnimationFrame(() => loader.remove()));
+}
+
+/* --- la vetrina delle novità: lo scroll sceglie la busta attiva ------------- */
+function avviaVetrina() {
+  const vetrina = document.querySelector('[data-vetrina]');
+  if (!vetrina) return;
+  const pezzi = [...vetrina.querySelectorAll('[data-vetrina-pezzo]')];
+  const nomi = [...vetrina.querySelectorAll('[data-vetrina-nome]')];
+  const schermoLargo = matchMedia('(min-width: 861px)');
+  let attivo = 0;
+
+  const mostra = (indice) => {
+    if (indice === attivo) return;
+    pezzi.forEach((pezzo, i) => {
+      pezzo.classList.toggle('is-attivo', i === indice);
+      pezzo.classList.toggle('is-passato', i < indice);
+    });
+    nomi.forEach((nome, i) => nome.classList.toggle('is-attivo', i === indice));
+    attivo = indice;
+  };
+  const progresso = () => {
+    const box = vetrina.getBoundingClientRect();
+    return Math.min(Math.max(-box.top / (box.height - innerHeight), 0), 0.999);
+  };
+  const aggiorna = () => { if (schermoLargo.matches) mostra(Math.floor(progresso() * pezzi.length)); };
+  addEventListener('scroll', aggiorna, { passive: true });
+  aggiorna();
+
+  // un clic su un nome porta lo scroll a quella busta
+  nomi.forEach((nome, indice) => nome.addEventListener('click', () => {
+    if (!schermoLargo.matches) return;
+    const inizio = vetrina.getBoundingClientRect().top + scrollY;
+    const corsa = vetrina.offsetHeight - innerHeight;
+    scrollTo({ top: inizio + ((indice + 0.5) / pezzi.length) * corsa, behavior: riduci ? 'auto' : 'smooth' });
+  }));
+}
+
+/* --- il piatto vuoto si riempie mentre attraversa lo schermo ------------- */
+function avviaPiatto() {
+  const piatto = document.querySelector('[data-piatto]');
+  if (!piatto) return;
+  if (riduci) { piatto.style.setProperty('--riempi', 1); return; }
+  const aggiorna = () => {
+    const box = piatto.getBoundingClientRect();
+    // 0 quando il piatto entra dal basso, 1 quando il suo centro arriva a un terzo dello schermo
+    const t = (innerHeight - box.top) / (innerHeight * 0.67 + box.height * 0.5);
+    piatto.style.setProperty('--riempi', Math.min(Math.max(t, 0), 1).toFixed(3));
+  };
+  addEventListener('scroll', aggiorna, { passive: true });
+  aggiorna();
+}
+
+/* --- già in gamma: la busta della riga sotto il cursore lo segue ---------- */
+function avviaSegui() {
+  const mostra = document.querySelector('[data-segui-mostra]');
+  if (!mostra || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let x = 0; let y = 0; let px = 0; let py = 0; let anima = 0;
+  const muovi = () => {
+    // la busta insegue il cursore con un filo di ritardo: sembra appesa, non incollata
+    px += (x - px) * 0.18; py += (y - py) * 0.18;
+    mostra.style.transform = `translate(${px + 24}px, ${py - 80}px)`;
+    anima = Math.abs(x - px) + Math.abs(y - py) > 0.5 ? requestAnimationFrame(muovi) : 0;
+  };
+  document.querySelectorAll('[data-segui]').forEach((riga) => {
+    riga.addEventListener('pointerenter', (evento) => {
+      mostra.replaceChildren(riga.querySelector('[data-segui-busta]').content.cloneNode(true));
+      if (!mostra.classList.contains('is-visibile')) { px = evento.clientX; py = evento.clientY; }
+      mostra.classList.add('is-visibile');
+    });
+    riga.addEventListener('pointerleave', () => mostra.classList.remove('is-visibile'));
+  });
+  addEventListener('pointermove', (evento) => {
+    x = evento.clientX; y = evento.clientY;
+    if (!anima) anima = requestAnimationFrame(muovi);
+  }, { passive: true });
+}
+
+/* --- avvio: prima il loader, poi la hero; il fluido mai con reduced-motion --- */
+function avviaFluido() {
   const hero = document.querySelector(SELECTORS.hero);
-  if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!hero || riduci) return;
   const prova = document.createElement('canvas');
   if (!prova.getContext('webgl2')) return;   // senza WebGL2 resta la hero statica
   new FluidReveal(hero).init();
 }
-if (document.readyState === 'complete') avvia(); else addEventListener('load', avvia);
+avviaVetrina();
+avviaPiatto();
+avviaSegui();
+avviaLoader().then(() => aspetta(riduci ? 0 : 1100)).then(avviaFluido);
 
 /* --- le ricette: la riga sotto il cursore porta il suo piatto nell'oblò ---- */
 const righe = [...document.querySelectorAll('[data-menu-riga]')];

@@ -12,8 +12,10 @@
   <meta property="og:image" content="https://polite-narwhal-61a165.netlify.app/assets/img/hero/oblo-piena-1200.webp">
   <meta name="theme-color" content="#EFEEDE">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2300314F'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23C8B482' stroke-width='2'/%3E%3C/svg%3E">
-  <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add('js', 'is-caricando');</script>
+  <link rel="preload" href="../assets/fonts/oswald-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/bitter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/img/logo-fa.webp" as="image">
   <link rel="preload" href="../assets/img/hero/3d/scelta-fronte.webp" as="image">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/incisioni.css">
@@ -24,12 +26,14 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "A chi si rivolge Fish Atelier?", "acceptedAnswer": {"@type": "Answer", "text": "Alle insegne della distribuzione, alle catene e alla ristorazione che vogliono ampliare la fascia premium del banco surgelati. Al consumatore finale offre un'esperienza gastronomica curata, da portare in tavola con pochi e semplici passaggi."}}, {"@type": "Question", "name": "Che cosa distingue un piatto di mare surgelato premium?", "acceptedAnswer": {"@type": "Answer", "text": "Tre cose che si vedono: la materia prima scelta con rigore, una ricetta pensata da chi lavora in cucina e il risultato nel piatto. La qualità si riconosce prima della cottura, nel colore e nella struttura del prodotto, e dopo, quando si serve."}}, {"@type": "Question", "name": "Come si preparano i prodotti?", "acceptedAnswer": {"@type": "Answer", "text": "Direttamente da surgelati, senza scongelare. I gamberi sono pronti in padella in 5–8 minuti; le ricette dell'Atelier stanno quasi tutte sotto i dieci minuti, con pochi ingredienti freschi da aggiungere."}}, {"@type": "Question", "name": "Quali formati sono disponibili?", "acceptedAnswer": {"@type": "Answer", "text": "Le referenze già in gamma vanno dalla busta da 400 g all'astuccio da 2 kg delle code di gambero. I formati delle otto novità sono nel listino: chiedetelo insieme alla campionatura."}}, {"@type": "Question", "name": "Come si conservano?", "acceptedAnswer": {"@type": "Answer", "text": "In congelatore a −18 °C, fino alla data indicata sulla confezione. Il lotto stampato sul retro collega ogni busta alla sua materia prima."}}, {"@type": "Question", "name": "Come richiedo una campionatura o il listino?", "acceptedAnswer": {"@type": "Answer", "text": "Compilate il modulo qui sotto con il nome dell'azienda e cosa vi interessa: campionatura delle novità, listino o incontro con il commerciale. Vi risponde direttamente il referente commerciale."}}]}</script>
 </head>
 <body id="top">
+<!-- il loader: il marchio grande al centro, poi va al suo posto nell'header -->
+<div class="t3-loader" data-loader aria-hidden="true"><img class="t3-loader-logo" data-loader-logo src="../assets/img/logo-fa.webp" alt="" width="361" height="488"></div>
 <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
 <header class="site-header" data-header>
   <nav class="main-nav main-nav--sx" aria-label="Sezioni">
     <ul>
-      <li><a href="#gamma">La gamma</a></li>
+      <li><a href="#novita">Le novità</a></li>
       <li><a href="#ricette">Le ricette</a></li>
     </ul>
   </nav>
@@ -64,12 +68,159 @@
       </div>
       <div class="t3-hero-azioni">
         <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
-        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#gamma">Le 17 referenze</a></p>
+        <p class="t3-fiducia">Quality Seafood Experience dal 1956, una linea di Comavicola. <a class="t3-link" href="#novita">Le otto novità</a></p>
       </div>
     </div>
   </section>
 
-  <!-- ============ LA STAMPA: la prova sociale vera, subito dopo la piega ============ -->
+  <!-- ============ LE NOVITÀ: subito dopo la hero, in primo piano. Lo scroll le fa passare una alla volta ============ -->
+  <section class="t3-vetrina" id="novita" aria-labelledby="t3-vetrina-titolo" data-vetrina>
+    <div class="t3-vetrina-fissa">
+      <div class="wrap t3-vetrina-griglia">
+        <ul class="t3-vetrina-palco" aria-label="Le otto novità">
+          <li class="t3-pezzo is-attivo" data-vetrina-pezzo style="--tinta:#C99A8E">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-polpo" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#C99A8E" role="img" aria-label="Pack provvisorio Polpo e patate: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="t3-pezzo-nome">Polpo e patate</h3>
+          </li>
+          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#E9E1D3">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-pesce" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#E9E1D3" role="img" aria-label="Pack provvisorio Merluzzo alla mediterranea: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-pesce"></span><span class="busta-disegno busta-disegno--dx inc inc-pesce"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="t3-pezzo-nome">Merluzzo alla mediterranea</h3>
+          </li>
+          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#B4553C">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-cozza" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#B4553C" role="img" aria-label="Pack provvisorio Sugo allo scoglio: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-cozza"></span><span class="busta-disegno busta-disegno--dx inc inc-cozza"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="t3-pezzo-nome">Sugo allo scoglio</h3>
+          </li>
+          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#D8C9A6">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-vongola" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#D8C9A6" role="img" aria-label="Pack provvisorio Sugo alle vongole: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="t3-pezzo-nome">Sugo alle vongole</h3>
+          </li>
+          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#C4643F">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-scampo" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#C4643F" role="img" aria-label="Pack provvisorio Sugo ai crostacei: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scampo"></span><span class="busta-disegno busta-disegno--dx inc inc-scampo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="t3-pezzo-nome">Sugo ai crostacei</h3>
+          </li>
+          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#B9583F">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-canocchia" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#B9583F" role="img" aria-label="Pack provvisorio Sugo ai frutti di mare: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-canocchia"></span><span class="busta-disegno busta-disegno--dx inc inc-canocchia"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="t3-pezzo-nome">Sugo ai frutti di mare</h3>
+          </li>
+          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#E6D9C2">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-calamaro" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#E6D9C2" role="img" aria-label="Pack provvisorio Calamari ripieni: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-calamaro"></span><span class="busta-disegno busta-disegno--dx inc inc-calamaro"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="t3-pezzo-nome">Calamari ripieni</h3>
+          </li>
+          <li class="t3-pezzo" data-vetrina-pezzo style="--tinta:#C77A45">
+            <div class="referenza-scena">
+              <span class="referenza-oblo" aria-hidden="true"></span>
+              <span class="referenza-incisione inc inc-scorfano" aria-hidden="true"></span>
+              <div class="busta busta--card" style="--tinta:#C77A45" role="img" aria-label="Pack provvisorio Zuppa: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scorfano"></span><span class="busta-disegno busta-disegno--dx inc inc-scorfano"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
+            </div>
+            <h3 class="t3-pezzo-nome">Zuppa</h3>
+          </li>
+        </ul>
+        <div class="t3-vetrina-testo">
+          <h2 class="marchio t3-vetrina-titolo" id="t3-vetrina-titolo"><span class="marchio-grande">Le novità</span><em class="marchio-piccolo">dell'Atelier</em></h2>
+          <p class="t3-vetrina-lead">Otto piatti di mare surgelati nuovi: secondi, sughi e una zuppa, ognuno con la sua materia prima e la sua ricetta.</p>
+          <ol class="t3-vetrina-nomi" aria-label="Scegli una novità">
+          <li><button class="t3-nome is-attivo" type="button" data-vetrina-nome="0">Polpo e patate</button></li>
+          <li><button class="t3-nome" type="button" data-vetrina-nome="1">Merluzzo alla mediterranea</button></li>
+          <li><button class="t3-nome" type="button" data-vetrina-nome="2">Sugo allo scoglio</button></li>
+          <li><button class="t3-nome" type="button" data-vetrina-nome="3">Sugo alle vongole</button></li>
+          <li><button class="t3-nome" type="button" data-vetrina-nome="4">Sugo ai crostacei</button></li>
+          <li><button class="t3-nome" type="button" data-vetrina-nome="5">Sugo ai frutti di mare</button></li>
+          <li><button class="t3-nome" type="button" data-vetrina-nome="6">Calamari ripieni</button></li>
+          <li><button class="t3-nome" type="button" data-vetrina-nome="7">Zuppa</button></li>
+          </ol>
+          <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GIÀ IN GAMMA ============ -->
+  <section class="t3-gamma" id="gamma" aria-labelledby="t3-gamma-titolo">
+    <div class="wrap t3-due t3-testa">
+      <h2 class="h2" id="t3-gamma-titolo">Già in gamma: nove piatti di mare surgelati</h2>
+      <div class="t3-testo"><p>Dai gamberi al polpo, le referenze che la distribuzione conosce già, con i loro formati. Le <a href="../#gamma">schede prodotto complete della gamma</a> raccontano per ognuna materia prima, ricetta e piatto.</p></div>
+    </div>
+    <div class="wrap t3-listino">
+      <ul class="t3-listino-lista">
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#E39A7C" role="img" aria-label="Pack provvisorio Code di gambero: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Code di gambero</h3><p class="t3-listino-nota">Gambero dal gusto delicato, versatile e ricco di nutrienti.</p></div>
+          <p class="t3-listino-formati">2 kg (astuccio), 750 g</p>
+        </li>
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#D8826A" role="img" aria-label="Pack provvisorio Gamberi interi: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Gamberi interi</h3><p class="t3-listino-nota">Gambero intero dal gusto delicato, fonte naturale di proteine e omega 3.</p></div>
+          <p class="t3-listino-formati">400 g</p>
+        </li>
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#C2443A" role="img" aria-label="Pack provvisorio Gambero Rosso Sicilia: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Gambero Rosso Sicilia</h3><p class="t3-listino-nota">Gambero rosso di Sicilia, dal gusto delicato e inconfondibile.</p></div>
+          <p class="t3-listino-formati">400 g</p>
+        </li>
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#DCCBB0" role="img" aria-label="Pack provvisorio Insalata di mare in busta: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-seppia"></span><span class="busta-disegno busta-disegno--dx inc inc-seppia"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Insalata di mare in busta</h3></div>
+          <p class="t3-listino-formati">800 g, 500 g</p>
+        </li>
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#CFA79A" role="img" aria-label="Pack provvisorio Insalata con polpo: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Insalata con polpo</h3></div>
+          <p class="t3-listino-formati">800 g</p>
+        </li>
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#D9C29A" role="img" aria-label="Pack provvisorio Insalata per risotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Insalata per risotto</h3></div>
+          <p class="t3-listino-formati">800 g</p>
+        </li>
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#E7A88E" role="img" aria-label="Pack provvisorio Gamberi sgusciati: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-gambero-intero"></span><span class="busta-disegno busta-disegno--dx inc inc-gambero-intero"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Gamberi sgusciati</h3><p class="t3-listino-nota">Gamberi già sgusciati, fonte naturale di proteine e omega 3.</p></div>
+          <p class="t3-listino-formati">500 g</p>
+        </li>
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#EE9A78" role="img" aria-label="Pack provvisorio Fette di salmone: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-fette"></span><span class="busta-disegno busta-disegno--dx inc inc-fette"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Fette di salmone</h3><p class="t3-listino-nota">Struttura compatta e colore vivo, già prima della cottura.</p></div>
+          <p class="t3-listino-formati">800 g</p>
+        </li>
+        <li class="t3-listino-voce" data-segui>
+          <template data-segui-busta><div class="busta busta--card" style="--tinta:#B98C86" role="img" aria-label="Pack provvisorio Polpo tagliato cotto: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div></template>
+          <div><h3 class="t3-listino-nome">Polpo tagliato cotto</h3><p class="t3-listino-nota">Polpo già cotto e tagliato, morbido al taglio.</p></div>
+          <p class="t3-listino-formati">800 g</p>
+        </li>
+      </ul>
+    </div>
+    <div class="t3-segui" data-segui-mostra aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ LA STAMPA: la prova sociale vera, dopo i prodotti ============ -->
   <section class="t3-stampa" aria-label="Dicono di noi">
     <figure class="wrap t3-stampa-figura">
       <blockquote class="t3-citazione"><p>«Una nuova espressione del pesce surgelato.»</p></blockquote>
@@ -79,11 +230,17 @@
 
   <!-- ============ IL PROBLEMA ============ -->
   <section class="t3-problema" aria-labelledby="t3-problema-titolo">
-    <div class="wrap t3-due">
+    <div class="wrap t3-problema-griglia">
+      <figure class="t3-piatto" data-piatto aria-hidden="true">
+        <img class="t3-piatto-vuoto" src="../assets/img/hero/oblo-vuota-760.webp" srcset="../assets/img/hero/oblo-vuota-760.webp 760w, ../assets/img/hero/oblo-vuota-1200.webp 1200w" sizes="(min-width: 861px) 38vw, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
+        <img class="t3-piatto-pieno" src="../assets/img/hero/oblo-piena-760.webp" srcset="../assets/img/hero/oblo-piena-760.webp 760w, ../assets/img/hero/oblo-piena-1200.webp 1200w" sizes="(min-width: 861px) 38vw, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
+      </figure>
+      <div class="t3-problema-testo">
       <h2 class="h2" id="t3-problema-titolo">Il banco surgelati ha una fascia premium ancora da riempire</h2>
       <div class="t3-testo">
         <p>Chi compra pesce surgelato oggi cerca due cose insieme: la praticità di tutti i giorni e, sempre più spesso, un piatto che sappia di ristorante. Per le occasioni speciali, per una cena curata, per chi ha poco tempo ma non vuole rinunciare al gusto.</p>
         <p>Gran parte dell'assortimento però parla solo di prezzo. Al buyer serve una proposta che si faccia scegliere per quello che c'è nella busta e per come arriva nel piatto.</p>
+      </div>
       </div>
     </div>
   </section>
@@ -100,129 +257,6 @@
         </ol>
         <a class="btn btn--pieno t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ LA GAMMA ============ -->
-  <section class="t3-gamma" id="gamma" aria-labelledby="t3-gamma-titolo">
-    <div class="wrap t3-due t3-testa">
-      <h2 class="h2" id="t3-gamma-titolo">La gamma, otto novità comprese</h2>
-      <div class="t3-testo"><p>Diciassette piatti di mare surgelati: otto novità tra secondi, sughi e zuppa, e nove referenze già in gamma, dai gamberi al polpo. Le <a href="../#gamma">schede prodotto complete della gamma</a> raccontano per ognuna materia prima, ricetta e piatto.</p></div>
-    </div>
-    <ul class="wrap t3-novita" aria-label="Le novità">
-        <li class="t3-ref referenza" style="--tinta:#C99A8E">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-polpo" aria-hidden="true"></span>
-            <div class="busta busta--card" style="--tinta:#C99A8E" role="img" aria-label="Pack provvisorio Polpo e patate: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-polpo"></span><span class="busta-disegno busta-disegno--dx inc inc-polpo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
-          </div>
-          <h3 class="t3-ref-nome">Polpo e patate</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>
-        <li class="t3-ref referenza" style="--tinta:#E9E1D3">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-pesce" aria-hidden="true"></span>
-            <div class="busta busta--card" style="--tinta:#E9E1D3" role="img" aria-label="Pack provvisorio Merluzzo alla mediterranea: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-pesce"></span><span class="busta-disegno busta-disegno--dx inc inc-pesce"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
-          </div>
-          <h3 class="t3-ref-nome">Merluzzo alla mediterranea</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>
-        <li class="t3-ref referenza" style="--tinta:#B4553C">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-cozza" aria-hidden="true"></span>
-            <div class="busta busta--card" style="--tinta:#B4553C" role="img" aria-label="Pack provvisorio Sugo allo scoglio: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-cozza"></span><span class="busta-disegno busta-disegno--dx inc inc-cozza"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
-          </div>
-          <h3 class="t3-ref-nome">Sugo allo scoglio</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>
-        <li class="t3-ref referenza" style="--tinta:#D8C9A6">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-vongola" aria-hidden="true"></span>
-            <div class="busta busta--card" style="--tinta:#D8C9A6" role="img" aria-label="Pack provvisorio Sugo alle vongole: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-vongola"></span><span class="busta-disegno busta-disegno--dx inc inc-vongola"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
-          </div>
-          <h3 class="t3-ref-nome">Sugo alle vongole</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>
-        <li class="t3-ref referenza" style="--tinta:#C4643F">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-scampo" aria-hidden="true"></span>
-            <div class="busta busta--card" style="--tinta:#C4643F" role="img" aria-label="Pack provvisorio Sugo ai crostacei: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scampo"></span><span class="busta-disegno busta-disegno--dx inc inc-scampo"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
-          </div>
-          <h3 class="t3-ref-nome">Sugo ai crostacei</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>
-        <li class="t3-ref referenza" style="--tinta:#B9583F">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-canocchia" aria-hidden="true"></span>
-            <div class="busta busta--card" style="--tinta:#B9583F" role="img" aria-label="Pack provvisorio Sugo ai frutti di mare: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-canocchia"></span><span class="busta-disegno busta-disegno--dx inc inc-canocchia"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
-          </div>
-          <h3 class="t3-ref-nome">Sugo ai frutti di mare</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>
-        <li class="t3-ref referenza" style="--tinta:#E6D9C2">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-calamaro" aria-hidden="true"></span>
-            <div class="busta busta--card" style="--tinta:#E6D9C2" role="img" aria-label="Pack provvisorio Calamari ripieni: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-calamaro"></span><span class="busta-disegno busta-disegno--dx inc inc-calamaro"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
-          </div>
-          <h3 class="t3-ref-nome">Calamari ripieni</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>
-        <li class="t3-ref referenza" style="--tinta:#C77A45">
-          <div class="referenza-scena">
-            <span class="referenza-oblo" aria-hidden="true"></span>
-            <span class="referenza-incisione inc inc-scorfano" aria-hidden="true"></span>
-            <div class="busta busta--card" style="--tinta:#C77A45" role="img" aria-label="Pack provvisorio Zuppa: il prodotto si vede dalle due finestre"><span class="busta-prodotto" aria-hidden="true"><span class="busta-disegno busta-disegno--sx inc inc-scorfano"></span><span class="busta-disegno busta-disegno--dx inc inc-scorfano"></span></span><img src="../assets/img/pack-finestre-600.webp" alt="" width="600" height="600" draggable="false" loading="lazy" decoding="async"><span class="busta-riflesso" aria-hidden="true"></span></div>
-          </div>
-          <h3 class="t3-ref-nome">Zuppa</h3>
-          <p class="t3-ref-stato">Novità</p>
-        </li>
-    </ul>
-    <div class="wrap t3-listino">
-      <h3 class="t3-listino-titolo">Già in gamma</h3>
-      <ul class="t3-listino-lista">
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Code di gambero</h3><p class="t3-listino-nota">Gambero dal gusto delicato, versatile e ricco di nutrienti.</p></div>
-          <p class="t3-listino-formati">2 kg (astuccio), 750 g</p>
-        </li>
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Gamberi interi</h3><p class="t3-listino-nota">Gambero intero dal gusto delicato, fonte naturale di proteine e omega 3.</p></div>
-          <p class="t3-listino-formati">400 g</p>
-        </li>
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Gambero Rosso Sicilia</h3><p class="t3-listino-nota">Gambero rosso di Sicilia, dal gusto delicato e inconfondibile.</p></div>
-          <p class="t3-listino-formati">400 g</p>
-        </li>
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Insalata di mare in busta</h3></div>
-          <p class="t3-listino-formati">800 g, 500 g</p>
-        </li>
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Insalata con polpo</h3></div>
-          <p class="t3-listino-formati">800 g</p>
-        </li>
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Insalata per risotto</h3></div>
-          <p class="t3-listino-formati">800 g</p>
-        </li>
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Gamberi sgusciati</h3><p class="t3-listino-nota">Gamberi già sgusciati, fonte naturale di proteine e omega 3.</p></div>
-          <p class="t3-listino-formati">500 g</p>
-        </li>
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Fette di salmone</h3><p class="t3-listino-nota">Struttura compatta e colore vivo, già prima della cottura.</p></div>
-          <p class="t3-listino-formati">800 g</p>
-        </li>
-        <li class="t3-listino-voce">
-          <div><h3 class="t3-listino-nome">Polpo tagliato cotto</h3><p class="t3-listino-nota">Polpo già cotto e tagliato, morbido al taglio.</p></div>
-          <p class="t3-listino-formati">800 g</p>
-        </li>
-      </ul>
     </div>
   </section>
 
@@ -302,12 +336,15 @@
         <p class="t3-qualita-lead">Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza. Per ogni referenza sappiamo dire da dove arriva e come ritrovarla.</p>
         <a class="btn btn--chiaro t3-btn" href="#richiesta">Richiedi la campionatura delle novità</a>
       </div>
+      <div class="t3-qualita-destra">
+      <img class="t3-retro" src="../assets/img/hero/3d/retro.webp" width="768" height="868" alt="Il retro della busta Fish Atelier: peso netto, minuti in padella e conservazione" loading="lazy" decoding="async">
       <dl class="t3-qualita-dati">
         <div><dt>Origine</dt><dd>Zona di pesca o di allevamento indicata in busta per ogni referenza.</dd></div>
         <div><dt>Lavorazione</dt><dd>Il prodotto viene pulito, cucinato e surgelato; in padella si cuoce senza scongelare.</dd></div>
         <div><dt>Lotto</dt><dd>Il lotto sul retro collega ogni confezione alla sua materia prima.</dd></div>
         <div><dt>Conservazione</dt><dd>In congelatore a −18 °C.</dd></div>
       </dl>
+      </div>
     </div>
   </section>
 
