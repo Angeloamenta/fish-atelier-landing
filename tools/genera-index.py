@@ -79,32 +79,29 @@ def voce(nome, indice):
 
 
 def scheda(i, nome, incisione, tinta, gruppo, formati):
-    formati_txt = ", ".join(formati) if formati else "Formato da definire"
-    formati_html = ", ".join(formati) if formati else '<span class="da-definire">da definire</span>'
+    """Card della gamma: tutte uguali (busta, nome, stato, scheda). Nella scheda compaiono solo le voci con un dato vero."""
     minuti = PADELLA.get(nome)
-    padella_html = f"{minuti} <em>min</em>" if minuti else '<span class="da-definire">da definire</span>'
-    padella_txt = f"{minuti} minuti" if minuti else "Da definire"
     stato = "Novità" if gruppo == "novita" else "Già in gamma"
     slug = nome.lower().replace(" ", "-").replace("à", "a")
+    testi = SCHEDE.get(nome)
+    voci = []
+    if testi:
+        voci += [("Materia prima", testi[0]), ("Ricetta", testi[1]), ("Nel piatto", testi[2])]
+    if formati:
+        voci.append(("Formati", ", ".join(formati)))
+    if minuti:
+        voci.append(("In padella", f"{minuti} minuti"))
+    voci.append(("Conservazione", "−18 °C"))
+    righe = "\n".join(f"                <div><dt>{t}</dt><dd>{H.escape(d)}</dd></div>" for t, d in voci)
     return f'''        <li class="referenza" data-gruppo="{gruppo}">
           <article class="referenza-card" aria-labelledby="ref-{slug}">
             {pack(nome, incisione, tinta, " busta--card")}
-            <p class="referenza-stato referenza-stato--{gruppo}">{stato}</p>
             <h3 class="referenza-nome" id="ref-{slug}">{nome}</h3>
-            <dl class="referenza-dati">
-              <div><dt>Conservazione</dt><dd>−18 <em>°C</em></dd></div>
-              <div><dt>In padella</dt><dd>{padella_html}</dd></div>
-              <div class="referenza-dati-formato"><dt>Formato</dt><dd>{formati_html}</dd></div>
-            </dl>
+            <p class="referenza-stato referenza-stato--{gruppo}">{stato}</p>
             <details class="referenza-scheda" data-scheda>
               <summary>Scheda prodotto</summary>
               <dl class="scheda-voci">
-                <div><dt>Materia prima</dt><dd>{voce(nome, 0)}</dd></div>
-                <div><dt>Ricetta</dt><dd>{voce(nome, 1)}</dd></div>
-                <div><dt>Nel piatto</dt><dd>{voce(nome, 2)}</dd></div>
-                <div><dt>Formati</dt><dd>{formati_txt}</dd></div>
-                <div><dt>In padella</dt><dd>{padella_txt}</dd></div>
-                <div><dt>Conservazione</dt><dd>−18 °C</dd></div>
+{righe}
               </dl>
             </details>
           </article>
@@ -180,6 +177,23 @@ RICETTE = [
 ]
 
 
+# per ogni ricetta: il nome diviso come nei post (tondo + seconda voce in corsivo) e una riga di racconto
+RICETTE_TITOLI = {
+    "Tagliolini al Gambero Rosso di Sicilia": ("Tagliolini", "al Gambero Rosso di Sicilia",
+        "Tagliolini sottili, una salsa cremosa e le note agrumate del limone."),
+    "Paccheri, gamberi e datterino": ("Paccheri", "gamberi e datterino",
+        "La dolcezza del pomodorino datterino e gamberi già sgusciati, pronti in padella."),
+    "Gambero rosso agli agrumi di Sicilia": ("Gambero rosso", "agli agrumi di Sicilia",
+        "Limone, arancia rossa e scorza grattugiata: un antipasto curato in cinque minuti."),
+    "Gamberi, burrata e limone": ("Gamberi", "burrata e limone",
+        "Pochi ingredienti, un piatto fresco ed elegante: la burrata accoglie il gambero appena scottato."),
+    "Polpo su crema di patate": ("Polpo", "su crema di patate",
+        "Dorato in superficie, morbido al taglio, su una crema di patate liscia."),
+    "Salmone su crema vellutata e germogli": ("Salmone", "su crema vellutata e germogli",
+        "Struttura compatta e colore vivo, su una crema vellutata con germogli freschi."),
+}
+
+
 def ricetta(immagine, rubrica, titolo, tempo, persone, referenza, ingredienti, passi):
     if immagine.startswith("img:"):
         # le foto dei post del PED, ritagliate tonde (tools: vedi README)
@@ -193,14 +207,15 @@ def ricetta(immagine, rubrica, titolo, tempo, persone, referenza, ingredienti, p
         figura = tratto(immagine, "ricetta-tratto")
         cls = ""
     voci = "\n".join(f"              <li>{H.escape(p)}</li>" for p in passi)
+    nome, seconda, racconto = RICETTE_TITOLI[titolo]
+    minuti = tempo.replace(" min", " minuti")
     return f'''        <li class="ricetta">
           <div class="ricetta-oblo{cls}" aria-hidden="true">{figura}</div>
-          <p class="ricetta-rubrica"><em>{rubrica}</em></p>
-          <h3 class="ricetta-nome">{titolo}</h3>
-          <p class="ricetta-meta"><span>{tempo}</span><span>{persone}</span></p>
-          <p class="ricetta-ref">Con <em>{referenza}</em></p>
+          <h3 class="ricetta-nome"><span class="ricetta-nome-tondo">{nome}</span> <em class="ricetta-nome-corsivo">{seconda}</em></h3>
+          <p class="ricetta-racconto">{racconto}</p>
+          <p class="ricetta-meta">{minuti}, per {persone}. Con {referenza}.</p>
           <details class="ricetta-dettagli">
-            <summary>Ingredienti e passaggi</summary>
+            <summary>La ricetta</summary>
             <p class="ricetta-ingredienti">{H.escape(ingredienti)}</p>
             <ol class="ricetta-passi">
 {voci}
@@ -254,7 +269,7 @@ page = f'''<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fish Atelier · Piatti di mare da ristorante, in pochi minuti</title>
-  <meta name="description" content="Fish Atelier, la linea premium di piatti di mare surgelati. Materia prima, ricetta e risultato nel piatto. Marca Bologna 2027.">
+  <meta name="description" content="Fish Atelier, la linea premium di piatti di mare surgelati: materia prima scelta, ricette da ristorante e un piatto pronto in pochi minuti.">
   <meta name="theme-color" content="#EFEEDE">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2300314F'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23C8B482' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -273,7 +288,6 @@ page = f'''<!doctype html>
   <nav class="main-nav main-nav--sx" aria-label="Sezioni">
     <ul>
       <li><a href="#gamma">Prodotti</a></li>
-      <li><a href="#video">Video</a></li>
       <li><a href="#ricette">Ricette</a></li>
     </ul>
   </nav>
@@ -289,7 +303,7 @@ page = f'''<!doctype html>
         <li><a href="#sostenibilita">Sostenibilità</a></li>
       </ul>
     </nav>
-    <a class="btn btn--pieno" href="#buyer" aria-label="Prenota un assaggio"><span>Prenota<span class="cta-coda"> un assaggio</span></span></a>
+    <a class="btn btn--pieno" href="#buyer" aria-label="Richiedi un campione"><span>Richiedi<span class="cta-coda"> un campione</span></span></a>
   </div>
 </header>
 
@@ -302,7 +316,7 @@ page = f'''<!doctype html>
   <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
     <div class="hero-palco" data-hero-palco>
       <p class="hero-fondo" aria-hidden="true" data-hero-fondo><span>Quality</span><em>seafood</em></p>
-      <h1 class="hero-titolo" id="hero-title" data-hero-titolo>Piatti di mare <em>da ristorante, in pochi minuti</em></h1>
+      <h1 class="hero-titolo" id="hero-title" data-hero-titolo>Piatti di mare <span class="riga">da ristorante, in pochi minuti</span></h1>
 
       <!-- la giostra: un clic su una busta apre la sua scheda -->
       <div class="giostra" data-giostra>
@@ -351,7 +365,6 @@ page = f'''<!doctype html>
       <div class="hero-piede" data-hero-piede>
         <p class="hero-lead">La linea premium di Comavicola: materia prima valorizzata, preparazioni curate e un piatto da ristorante in pochi passaggi.</p>
         <p class="hero-scorri" aria-hidden="true">Scorri per scegliere</p>
-        <p class="hero-fiera"><span>Marca Bologna 2027</span><span><em>Padiglione 37, Stand B66-C65</em></span></p>
       </div>
     </div>
   </section>
@@ -379,7 +392,6 @@ page = f'''<!doctype html>
       <button class="freccia" type="button" data-prev aria-label="Referenze precedenti"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="freccia" type="button" data-next aria-label="Referenze successive"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="wrap"><p class="gamma-nota">I pack sono provvisori: dalle finestre si vede il colore del prodotto e il disegno dell'ingrediente, al posto della foto.</p></div>
   </section>
 
   <!-- scheda aperta da una referenza (con JS); senza JS la scheda si apre dentro la card -->
@@ -390,50 +402,33 @@ page = f'''<!doctype html>
         <p class="referenza-stato" data-scheda-stato></p>
         <h3 class="scheda-titolo" id="scheda-titolo" data-scheda-titolo></h3>
         <div data-scheda-voci></div>
-        <a class="btn btn--pieno" href="#buyer" data-scheda-cta>Chiedi un campione</a>
+        <a class="btn btn--pieno" href="#buyer" data-scheda-cta>Richiedi un campione</a>
       </div>
     </div>
     <button class="scheda-chiudi" type="button" data-chiudi aria-label="Chiudi la scheda"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </dialog>
 
-  <!-- ============ VIDEO ============ -->
-  <section class="video" id="video" aria-labelledby="video-title">
-    <div class="wrap sezione-testa">
-      <h2 class="h2" id="video-title">Le ricette, <em>in video</em></h2>
-      <p>Le preparazioni dell'Atelier dalla busta al piatto finito: lo stesso video che proietteremo allo stand.</p>
-    </div>
-    <div class="video-cornice" data-video>
-      <!-- SOSTITUIRE con <video controls playsinline poster="..."> -->
-      <div class="video-segnaposto" role="img" aria-label="Segnaposto del video Dal pack al piatto">
-        {decoro("polpo-chiaro", "video-polpo")}
-        <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-        <span class="segnaposto">Video: polpo e patate, dal pack al piatto · 60 s</span>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ LE RICETTE DELL'ATELIER (dal PED, di esempio) ============ -->
   <section class="ricette" id="ricette" aria-labelledby="ricette-title">
     <div class="wrap sezione-testa">
-      <h2 class="h2" id="ricette-title">Le ricette <em>dell'Atelier</em></h2>
-      <p>Un grande piatto parte sempre da una materia prima di qualità. Sei ricette con le nostre referenze, quasi tutte sotto i dieci minuti, dai piatti del nostro piano editoriale.</p>
+      <h2 class="marchio" id="ricette-title"><span class="marchio-grande">Le ricette</span><em class="marchio-piccolo">dell'Atelier</em></h2>
+      <p>Un grande piatto parte sempre da una materia prima di qualità. Sei preparazioni con le nostre referenze, quasi tutte sotto i dieci minuti: la cucina di un ristorante di pesce, a casa.</p>
     </div>
     <ul class="wrap ricette-griglia">
 {"\n".join(ricetta(*r) for r in RICETTE)}
     </ul>
-    <p class="wrap ricette-nota">Ricette e foto dal piano editoriale di dicembre, in attesa di approvazione: dosi, passaggi e tempi da confermare.</p>
   </section>
 
   <!-- ============ TRACCIABILITÀ ============ -->
   <section class="tracc" id="tracciabilita" aria-labelledby="tracc-title">
     <div class="wrap sezione-testa">
-      <h2 class="h2" id="tracc-title">Tracciabilità, <em>dal mare alla busta</em></h2>
+      <h2 class="h2" id="tracc-title">Tracciabilità, dal mare alla busta</h2>
       <p>Per ogni referenza: da dove arriva la materia prima, dove viene lavorata e come ritrovarla dal lotto stampato sulla busta.</p>
     </div>
     <ol class="wrap tracc-lista">
-      <li class="tracc-voce"><span class="tracc-n">1</span><h3 class="tracc-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza. <span class="da-definire">dati da fornire</span></p></li>
-      <li class="tracc-voce"><span class="tracc-n">2</span><h3 class="tracc-titolo">Lavorazione</h3><p>Dove il prodotto viene pulito, cucinato e surgelato. <span class="da-definire">dati da fornire</span></p></li>
-      <li class="tracc-voce"><span class="tracc-n">3</span><h3 class="tracc-titolo">Lotto in busta</h3><p>Il lotto sul retro collega ogni confezione alla sua materia prima. <span class="da-definire">dati da fornire</span></p></li>
+      <li class="tracc-voce"><span class="tracc-n">1</span><h3 class="tracc-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
+      <li class="tracc-voce"><span class="tracc-n">2</span><h3 class="tracc-titolo">Lavorazione</h3><p>Dove il prodotto viene pulito, cucinato e surgelato.</p></li>
+      <li class="tracc-voce"><span class="tracc-n">3</span><h3 class="tracc-titolo">Lotto in busta</h3><p>Il lotto sul retro collega ogni confezione alla sua materia prima.</p></li>
     </ol>
   </section>
 
@@ -441,7 +436,7 @@ page = f'''<!doctype html>
   <section class="sost tema-scuro" id="sostenibilita" aria-labelledby="sost-title" data-tema="scuro">
     <div class="wrap sost-grid">
       <div>
-        <h2 class="h2" id="sost-title">Rispetto <em>per il mare</em></h2>
+        <h2 class="h2" id="sost-title">Rispetto per il mare</h2>
         <p class="sost-lead">Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza.</p>
         <p class="nota">Impegni e certificazioni da fornire: i loghi qui accanto sono dimostrativi.</p>
       </div>
@@ -482,12 +477,9 @@ page = f'''<!doctype html>
   <section class="buyer tema-scuro" id="buyer" aria-labelledby="buyer-title" data-tema="scuro">
     <div class="wrap buyer-grid">
       <div class="buyer-testo">
-        <h2 class="h2" id="buyer-title">Venite ad assaggiare <em>a Marca</em></h2>
-        <p class="buyer-lead">Allo stand cuciniamo le novità dal vivo. Prenotate un assaggio, uno showcooking o un incontro con il commerciale.</p>
+        <h2 class="h2" id="buyer-title">Assaggiate l'Atelier</h2>
+        <p class="buyer-lead">Per insegne della distribuzione, catene e ristorazione: chiedeteci una campionatura delle novità, il listino o un incontro con il commerciale.</p>
         <dl class="fiera">
-          <div><dt>Quando</dt><dd>13 e 14 gennaio 2027</dd></div>
-          <div><dt>Dove</dt><dd>MARCA by BolognaFiere &amp; ADM, Padiglione 37, Stand B66-C65</dd></div>
-          <div><dt>Showcooking</dt><dd>Polpo e patate, ore 00:00 e 00:00 <span class="nota">da confermare</span></dd></div>
           <div><dt>Referente</dt><dd>Nome Cognome<br><a href="mailto:commerciale@example.com">commerciale@example.com</a><br><a href="tel:+390000000000">+39 000 000 0000</a></dd></div>
         </dl>
         <a class="profilo" href="#" download>
@@ -519,7 +511,7 @@ page = f'''<!doctype html>
         </div>
         <div class="campo">
           <label for="f-msg">Messaggio <span class="opz">facoltativo</span></label>
-          <textarea id="f-msg" name="messaggio" rows="3" placeholder="Assaggio, showcooking o incontro: diteci cosa vi interessa"></textarea>
+          <textarea id="f-msg" name="messaggio" rows="3" placeholder="Campionatura, listino o incontro: diteci cosa vi interessa"></textarea>
         </div>
         <div class="modulo-piede">
           <div class="campo">
@@ -541,7 +533,7 @@ page = f'''<!doctype html>
   <div class="fascia" aria-hidden="true" data-fascia></div>
   <div class="wrap footer-grid">
     <img class="footer-badge" src="assets/img/logo-fa-chiaro.webp" alt="Fish Atelier, Quality Seafood Experience, 1956" width="361" height="488" loading="lazy">
-    <p class="footer-claim">Solo i prodotti del mare <em>di alta qualità</em>, sulla tua tavola.</p>
+    <p class="footer-claim">Solo i prodotti del mare di alta qualità, sulla tua tavola.</p>
     <ul class="footer-link">
       <li><a href="#">Instagram</a></li>
       <li><a href="#">Facebook</a></li>
