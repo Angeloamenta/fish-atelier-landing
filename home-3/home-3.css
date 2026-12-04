@@ -269,22 +269,26 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 /* --- DALLA BUSTA AL PIATTO: i minuti enormi dietro, l'oblò al centro, i dati agli angoli --- */
 .t3-piatto-scena { position: relative; height: 240svh; }
 .t3-piatto-fissa { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-.t3-timer {
-  position: absolute; left: 68%; top: 52%; z-index: 0; translate: -50% -50%; margin: 0;
-  display: grid; justify-items: end; pointer-events: none; user-select: none;
+.t3-parola {
+  position: absolute; left: calc(44% + min(26svh, 16vw) + 3rem); top: 52%; z-index: 0; translate: 0 -50%; margin: 0; display: grid; pointer-events: none; user-select: none;
 }
-.t3-timer-n {
-  font-size: min(84svh, 50vw); line-height: 0.78; font-variant-numeric: tabular-nums lining-nums;
-  color: rgb(143 124 79 / 0.07); -webkit-text-stroke: 1.5px rgb(143 124 79 / 0.75);
+.t3-parola span {
+  grid-area: 1 / 1; justify-self: start;
+  font-size: min(19svh, 10vw); line-height: 0.8; text-transform: uppercase; white-space: nowrap;
+  color: rgb(143 124 79 / 0.06); -webkit-text-stroke: 1.5px rgb(143 124 79 / 0.7);
+  opacity: 0; translate: 0 12%; transition: opacity 600ms var(--ease-out), translate 900ms var(--ease-out);
 }
-.t3-timer-u { margin-top: -0.4em; font-size: var(--fs-26); font-style: italic; color: var(--oro-testo); }
+.t3-parola span.is-attiva { opacity: 1; translate: 0 0; }
+.t3-piatto-descr { display: grid; margin-top: var(--space-4); }
+.t3-piatto-descr p { grid-area: 1 / 1; font-size: var(--fs-21); line-height: 1.45; color: var(--secondario); opacity: 0; transition: opacity 500ms ease; }
+.t3-piatto-descr p.is-attiva { opacity: 1; }
 .t3-piatto {
   position: relative; z-index: 1; translate: -6vw 0; width: min(52svh, 32vw); aspect-ratio: 1; margin: 0; border-radius: 50%; overflow: hidden; background: var(--velluto);
   outline: 1px solid var(--oro); outline-offset: 1.1rem; box-shadow: 0 60px 80px -46px rgb(10 26 39 / 0.75);
 }
 .t3-piatto img, .t3-piatto canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.t3-piatto-vuoto { object-fit: contain; padding: 17%; }
-.t3-piatto-pieno { object-fit: cover; clip-path: circle(calc(var(--riempi, 0) * 75%) at 50% 50%); }
+.t3-piatto img { object-fit: cover; opacity: 0; transition: opacity 600ms ease; }
+.t3-piatto img.is-attiva { opacity: 1; }
 .t3-piatto.is-acqua img { visibility: hidden; }
 .t3-piatto-angolo { position: absolute; z-index: 2; }
 .t3-piatto-angolo--sx { left: var(--gutter); top: calc(var(--header-h) + var(--space-8)); max-width: 17rem; }
@@ -304,12 +308,13 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 .t3-fase [data-minuti] { font-variant-numeric: tabular-nums; }
 @media (max-width: 860px) {
   .t3-piatto-scena { height: 200svh; }
-  .t3-piatto-angolo--sx p, .t3-piatto-angolo--dx { display: none; }
+  .t3-piatto-angolo--dx { display: none; }
   .t3-piatto-angolo--sx { top: calc(var(--header-h) + var(--space-4)); }
   .t3-piatto { width: min(46svh, 76vw); }
-  .t3-timer { left: 70%; top: 60%; }
-  .t3-timer-n { font-size: 62vw; }
-  .t3-timer-u { font-size: var(--fs-17); }
+  .t3-parola { left: 50%; top: 74%; translate: -50% -50%; }
+  .t3-parola span { justify-self: center; }
+  .t3-parola span { font-size: 19vw; }
+  .t3-piatto-descr p { font-size: var(--fs-17); }
   .t3-piatto { translate: -8vw 0; }
   .t3-fase { font-size: var(--fs-17); }
 }
@@ -421,3 +426,12 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 .t3-ric-dentro > p { font-size: var(--fs-17); }
 .t3-ric-dentro > details { margin-block: var(--space-1) var(--space-3); }
 @media (max-width: 860px) { .t3-ricette { height: auto; max-height: none; } }
+
+/* ricette: la foto sfuma nel velluto su tutti i lati */
+.t3-ricette-foto {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.t3-ricette-foto::after { display: none; }

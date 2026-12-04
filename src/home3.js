@@ -657,34 +657,31 @@ function avviaScaffale() {
   return aggiorna;
 }
 
-/* --- DALLA BUSTA AL PIATTO: dal freezer alla padella alla tavola, il tempo conta ---- */
+/* --- MATERIA PRIMA, RICETTA, PIATTO: la sezione resta ferma, l'acqua porta da un momento all'altro --- */
 function avviaPiatto() {
   const scena = document.querySelector('[data-piatto-scena]');
   if (!scena) return null;
   const piatto = scena.querySelector('[data-piatto]');
-  const timer = scena.querySelector('[data-timer]');
-  const minuti = scena.querySelector('[data-minuti]');
+  const immagini = [...scena.querySelectorAll('[data-piatto-img]')];
+  const gruppi = ['[data-parola]', '[data-descr]', '[data-fase]'].map((sel) => [...scena.querySelectorAll(sel)]);
+  gruppi.push(immagini);
   const linea = scena.querySelector('[data-linea]');
-  const fasi = [...scena.querySelectorAll('[data-fase]')];
   const limita = (v) => Math.min(Math.max(v, 0), 1);
   let acqua = null;
   if (!riduci && haWebGL()) {
-    const [busta, pieno] = piatto.querySelectorAll('img');
-    new AcquaTransizione(piatto, [busta.src, pieno.src], { centro: [0.5, 0.5], zoom: [0.66, 0] }).init()
+    new AcquaTransizione(piatto, immagini.map((img) => img.src), { centro: [0.5, 0.5] }).init()
       .then((istanza) => { acqua = istanza; piatto.classList.add('is-acqua'); aggiorna(); });
   }
   const aggiorna = () => {
     const corsa = Math.max(scena.offsetHeight - innerHeight, 1);
     const p = limita(-scena.getBoundingClientRect().top / corsa);
-    // freezer fino a 0,25; padella da 0,25 a 0,7 (il tempo sale da 0 a 8); tavola dopo
-    const padella = limita((p - 0.25) / 0.45);
-    const riempi = limita((p - 0.5) / 0.35);
-    timer.textContent = String(Math.round(padella * 8));
-    if (minuti) minuti.textContent = timer.textContent;
+    // un tratto fermo su ogni momento; i passaggi tra 0,12–0,42 e 0,55–0,85
+    const t = limita((p - 0.12) / 0.3) + limita((p - 0.55) / 0.3);
+    const da = Math.min(Math.floor(t), 1);
+    if (acqua) acqua.imposta((t - da) * 1.25, da, da + 1);
+    const attivo = t < 0.5 ? 0 : t < 1.5 ? 1 : 2;
+    gruppi.forEach((gruppo) => gruppo.forEach((el, i) => el.classList.toggle('is-attiva', i === attivo)));
     if (linea) linea.parentElement.style.setProperty('--linea', p.toFixed(3));
-    const fase = p < 0.25 ? 0 : p < 0.7 ? 1 : 2;
-    fasi.forEach((voce, i) => voce.classList.toggle('is-attiva', i === fase));
-    if (acqua) acqua.imposta(riempi * 1.25, 0, 1); else piatto.style.setProperty('--riempi', riduci ? 1 : riempi.toFixed(3));
   };
   return aggiorna;
 }
