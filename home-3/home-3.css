@@ -1,0 +1,127 @@
+/* ==========================================================================
+   HOME-3 — la landing di conversione. Si appoggia a ../assets/css/style.css
+   (colori, tipografia, header, bottoni, busta, modulo, footer) e aggiunge
+   solo il layout delle sezioni nuove. Stesse regole del marchio:
+   nome in tondo maiuscolo, seconda voce in corsivo oro, l'oblò come gesto.
+   ========================================================================== */
+
+/* ritmo verticale unico per tutte le sezioni */
+.t3-hero, .t3-problema, .t3-menu, .t3-gamma, .t3-ricette, .t3-qualita, .t3-faq { padding-block: var(--space-24); }
+.t3-testa { margin-bottom: var(--space-16); }
+
+/* due colonne: titolo a sinistra, testo a destra */
+.t3-due { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-8) var(--space-16); align-items: start; }
+.t3-testo { display: grid; gap: var(--space-4); max-width: 34rem; color: var(--secondario); text-wrap: pretty; }
+.t3-testo a, .sezione-testa a { color: var(--testo); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+
+.t3-btn { min-height: 3.25rem; max-width: 100%; padding-inline: var(--space-8); white-space: normal; text-align: center; line-height: 1.25; padding-block: var(--space-3); }
+.t3-link { font-size: var(--fs-21); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.t3-link:hover { color: var(--accento-testo); }
+
+/* --- HERO ---------------------------------------------------------------- */
+.t3-hero { padding-top: calc(var(--header-h, 5.5rem) + var(--space-12)); padding-bottom: var(--space-16); overflow-x: clip; }
+.t3-hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-12); align-items: center; }
+.t3-h1 { display: grid; gap: var(--space-2); font-weight: 400; line-height: 0.95; }
+.t3-h1-tondo { font-size: clamp(2.75rem, 5.4vw, 5.25rem); text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; }
+.t3-h1-corsivo { font-size: clamp(1.75rem, 3vw, 2.9rem); color: var(--oro); }
+.t3-hero-lead { max-width: 34rem; margin-top: var(--space-8); font-size: var(--fs-21); line-height: 1.4; color: var(--secondario); text-wrap: pretty; }
+.t3-hero-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin-top: var(--space-8); }
+.t3-fiducia { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-12); font-size: var(--fs-17); line-height: 1.3; color: var(--secondario); }
+.t3-fiducia-badge { width: 2.5rem; height: auto; }
+
+/* la scena: il piatto nell'oblò e, davanti, la busta che lo contiene */
+.t3-hero-scena { position: relative; justify-self: end; width: min(100%, 34rem); padding: 0 0 var(--space-12) var(--space-16); }
+.t3-oblo {
+  aspect-ratio: 1; overflow: hidden; border-radius: 50%;
+  background: var(--velluto);
+  outline: 1px solid var(--oro); outline-offset: 0.9rem;
+  box-shadow: 0 40px 60px -34px rgb(10 26 39 / 0.7);
+}
+.t3-oblo img { width: 100%; height: 100%; object-fit: cover; }
+.t3-busta {
+  position: absolute; left: 0; bottom: 0; width: 44%; height: auto;
+  rotate: -7deg; border-radius: 3px;
+  box-shadow: var(--ombra-busta-alzata), 0 0 0 1px rgb(239 238 222 / 0.25);
+}
+
+/* --- STAMPA -------------------------------------------------------------- */
+.t3-stampa { padding-block: var(--space-16); border-block: 1px solid var(--filo); background: rgb(246 245 235 / 0.7); }
+.t3-stampa-figura { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--space-8) var(--space-16); align-items: end; }
+.t3-citazione p { font-size: clamp(2rem, 4vw, 3.6rem); font-style: italic; line-height: 1; color: var(--inchiostro); text-wrap: balance; }
+.t3-stampa figcaption { font-size: var(--fs-21); line-height: 1.35; color: var(--secondario); }
+.t3-testata { display: block; margin-bottom: var(--space-2); font-size: var(--fs-17); letter-spacing: 0.08em; text-transform: uppercase; color: var(--testo); }
+
+/* --- MENÙ: la soluzione come la carta di un ristorante -------------------- */
+.t3-menu { padding-top: 0; }
+.t3-menu-carta {
+  display: grid; justify-items: center; gap: var(--space-12);
+  max-width: 52rem; margin-inline: auto; padding: var(--space-16) var(--space-12);
+  border: 1px solid var(--oro); outline: 1px solid var(--oro); outline-offset: -0.6rem;
+  background: var(--carta-chiara); text-align: center;
+}
+.t3-menu-titolo .marchio-grande { justify-self: center; }
+.t3-portate { display: grid; gap: var(--space-12); padding: 0; list-style: none; }
+.t3-portate h3 { display: grid; gap: var(--space-1); font-weight: 400; line-height: 1; }
+.t3-portate h3 span { font-size: var(--fs-34); text-transform: uppercase; letter-spacing: 0.03em; }
+.t3-portate h3 em { font-size: var(--fs-26); color: var(--oro-testo); }
+.t3-portate p { max-width: 32rem; margin: var(--space-3) auto 0; font-size: var(--fs-21); line-height: 1.4; color: var(--secondario); text-wrap: pretty; }
+
+/* --- GAMMA --------------------------------------------------------------- */
+.t3-novita { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16) var(--space-8); padding: 0; list-style: none; }
+.t3-ref .busta { width: 100%; }
+.t3-ref-nome { min-height: 2.1em; margin-top: var(--space-6); font-weight: 400; font-size: var(--fs-26); line-height: 1.05; letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; }
+.t3-ref-stato { margin-top: var(--space-2); font-size: var(--fs-21); font-style: italic; color: var(--brace); }
+
+.t3-listino { margin-top: var(--space-24); }
+.t3-listino-titolo { padding-bottom: var(--space-4); border-bottom: 1px solid var(--testo); font-weight: 400; font-size: var(--fs-34); font-style: italic; color: var(--oro-testo); }
+.t3-listino-lista { padding: 0; list-style: none; columns: 2; column-gap: var(--space-16); }
+.t3-listino-voce { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-6); padding-block: var(--space-4); border-bottom: 1px solid var(--filo); break-inside: avoid; }
+.t3-listino-nome { font-weight: 400; font-size: var(--fs-26); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; }
+.t3-listino-nota { margin-top: var(--space-1); font-size: var(--fs-17); color: var(--secondario); }
+.t3-listino-formati { flex: none; font-size: var(--fs-21); font-style: italic; color: var(--oro-testo); text-align: right; }
+
+/* --- RICETTE: tre sole, su sfondo carta chiara ---------------------------- */
+.t3-ricette { background: rgb(246 245 235 / 0.7); border-block: 1px solid var(--filo); }
+
+/* --- QUALITÀ ------------------------------------------------------------- */
+.t3-qualita { background: var(--velluto); color: var(--testo); }
+.t3-qualita-lead { max-width: 32rem; margin-block: var(--space-8) var(--space-12); font-size: var(--fs-21); line-height: 1.4; color: var(--secondario); }
+.t3-qualita-dati { display: grid; gap: 0; align-self: center; }
+.t3-qualita-dati div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-6); padding-block: var(--space-6); border-top: 1px solid var(--filo); }
+.t3-qualita-dati div:last-child { border-bottom: 1px solid var(--filo); }
+.t3-qualita-dati dt { font-size: var(--fs-17); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accento-testo); }
+.t3-qualita-dati dd { font-size: var(--fs-21); line-height: 1.35; }
+
+/* --- DOMANDE ------------------------------------------------------------- */
+.t3-faq-lista { border-top: 1px solid var(--filo); }
+.t3-faq-voce { border-bottom: 1px solid var(--filo); }
+.t3-faq-voce summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-6); min-height: 4rem; padding-block: var(--space-4); list-style: none; cursor: pointer; }
+.t3-faq-voce summary::-webkit-details-marker { display: none; }
+.t3-faq-voce summary h3 { font-weight: 400; font-size: var(--fs-26); line-height: 1.15; }
+.t3-faq-voce summary::after { content: "+"; flex: none; font-size: var(--fs-34); line-height: 1; color: var(--accento-testo); transition: rotate 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.t3-faq-voce[open] summary::after { rotate: 45deg; }
+.t3-faq-voce p { max-width: 36rem; padding-bottom: var(--space-6); font-size: var(--fs-21); line-height: 1.45; color: var(--secondario); text-wrap: pretty; }
+
+/* --- responsive ---------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .t3-novita { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .t3-hero, .t3-problema, .t3-menu, .t3-gamma, .t3-ricette, .t3-qualita, .t3-faq { padding-block: var(--space-16); }
+  .t3-hero { padding-top: calc(var(--header-h) + var(--space-16)); }
+  .t3-menu-carta .t3-btn { width: 100%; justify-content: center; }
+  .t3-hero-grid, .t3-due, .t3-stampa-figura { grid-template-columns: minmax(0, 1fr); }
+  .t3-hero-scena { justify-self: center; width: min(100%, 26rem); padding-left: var(--space-12); }
+  .t3-menu { padding-top: 0; }
+  .t3-menu-carta { padding: var(--space-12) var(--space-6); }
+  .t3-novita { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12) var(--space-4); }
+  .t3-ref-nome { font-size: var(--fs-21); }
+  .t3-ref-stato { font-size: var(--fs-17); }
+  .t3-listino-lista { columns: 1; }
+  .t3-qualita-dati div { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+}
+@media (max-width: 480px) {
+  .t3-hero-azioni .btn { width: 100%; justify-content: center; text-align: center; }
+  .t3-listino-voce { flex-direction: column; gap: var(--space-1); }
+  .t3-listino-formati { text-align: left; }
+}
