@@ -26,18 +26,55 @@ def dalla_home(inizio, fine):
 
 DIALOG = dalla_home('  <dialog class="scheda"', "  <!-- ============ LE RICETTE")
 VALORI = dalla_home("  <!-- ============ VALORI", "  <!-- ============ BUYER")
-RICETTE_HOME = dalla_home("  <!-- ============ LE RICETTE", "  <!-- ============ TRACCIABILITÀ")
-ANELLO = """<div class="t3-menu-colonna">
-        <svg class="t3-anello" data-anello viewBox="0 0 200 200" aria-hidden="true"><defs><path id="t3-cerchio" d="M100,100 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text><textPath href="#t3-cerchio" textLength="574">Le ricette dell'Atelier — Quality Seafood Experience — dal 1956 —</textPath></text></svg>
-      <div class="menu-oblo" aria-hidden="true" data-menu-oblo>"""
-assert RICETTE_HOME.count('<div class="menu-oblo" aria-hidden="true">') == 1
-RICETTE_HOME = RICETTE_HOME.replace('<div class="menu-oblo" aria-hidden="true">', ANELLO)
-RICETTE_HOME = RICETTE_HOME.replace("      </div>\n      <ol class=\"menu-lista\">", "      </div>\n      </div>\n      <ol class=\"menu-lista\" data-menu-lista>")
-assert RICETTE_HOME.count('data-menu-lista') == 1
-# il suggerimento: si capisce che le righe si possono scegliere
-_testa = re.search(r'(<h2 class="marchio" id="ricette-title">.*?</h2>\s*<p>.*?)</p>', RICETTE_HOME, re.S)
-RICETTE_HOME = RICETTE_HOME.replace(_testa.group(0), _testa.group(1) + '<span class="t3-ricette-hint" aria-hidden="true"><span class="t3-hint-mouse">Passate su una ricetta per vederla nel piatto.</span><span class="t3-hint-tocco">Toccate una ricetta per leggerla.</span></span></p>', 1)
+RICETTE_TITOLI = dati["RICETTE_TITOLI"]
 
+
+def sorgente_ricetta(sorgente):
+    if sorgente.startswith("img:"):
+        return f"assets/img/ricette/{sorgente[4:]}.webp"
+    nome = sorgente.split(":")[1]
+    return {"tagliolini": "assets/img/foto/tagliolini-1400.webp", "paccheri": "assets/img/foto/paccheri-1856.webp"}[nome]
+
+
+def riga_ricetta(i, r):
+    sorgente, rubrica, titolo, tempo, persone, referenza, ingredienti, passi = r
+    nome, seconda, racconto = RICETTE_TITOLI[titolo]
+    voci = "\n".join(f"                  <li>{H.escape(x)}</li>" for x in passi)
+    attiva = " is-attiva" if i == 0 else ""
+    return f"""          <li class="t3-ric{attiva}" data-ric="{i}">
+            <button class="t3-ric-testa" type="button" aria-controls="t3-ric-{i}">
+              <span class="t3-ric-minuti"><span>{tempo.replace(" min", "")}</span>min</span>
+              <span class="t3-ric-nome"><span class="t3-ric-tondo">{nome}</span> <em>{seconda}</em></span>
+            </button>
+            <div class="t3-ric-corpo" id="t3-ric-{i}"><div class="t3-ric-dentro">
+              <img class="t3-ric-foto-mobile" src="{sorgente_ricetta(sorgente)}" alt="" loading="lazy" decoding="async">
+              <p>{racconto} Con {referenza}, per {persone}.</p>
+              <details class="menu-dettagli">
+                <summary>Ingredienti e passaggi</summary>
+                <p class="ricetta-ingredienti">{H.escape(ingredienti)}</p>
+                <ol class="ricetta-passi">
+{voci}
+                </ol>
+              </details>
+            </div></div>
+          </li>"""
+
+
+RICETTE_BLOCCO = f"""  <!-- ============ LE RICETTE: su velluto, la foto a tutta altezza cambia con l'acqua ============ -->
+  <section class="t3-ricette tema-scuro" id="ricette" aria-labelledby="ricette-title" data-ricette data-tema="scuro">
+    <div class="t3-ricette-foto" aria-hidden="true" data-ricette-foto>
+{chr(10).join(f'      <img class="t3-ricette-img{" is-attiva" if i == 0 else ""}" src="{sorgente_ricetta(r[0])}" alt="" loading="lazy" decoding="async" data-ricette-img>' for i, r in enumerate(RICETTE))}
+    </div>
+    <div class="t3-ricette-testo">
+      <h2 class="t3-ricette-titolo" id="ricette-title">Le ricette</h2>
+      <p class="t3-ricette-lead">Sei piatti con le nostre referenze, quasi tutti sotto i dieci minuti: la cucina di un ristorante di pesce, a casa.</p>
+      <ol class="t3-ric-lista" data-ric-lista>
+{chr(10).join(riga_ricetta(i, r) for i, r in enumerate(RICETTE))}
+      </ol>
+    </div>
+  </section>
+
+"""
 
 def scheda_voci(nome, incisione, tinta, gruppo, formati):
     """Le voci della scheda prodotto, prese dalla card della home (solo i dati veri)."""
@@ -49,7 +86,6 @@ def prodotto(nome, incisione, tinta, gruppo, formati=()):
     stato = "Novità" if gruppo == "novita" else "Già in gamma"
     return f"""          <li class="t3-prodotto" data-prodotto style="--tinta:{tinta}">
             <article class="referenza-card t3-prodotto-card">
-              <span class="t3-prodotto-disegno inc inc-{incisione}" aria-hidden="true"></span>
               {pack(nome, incisione, tinta, " busta--card")}
               <h3 class="referenza-nome t3-prodotto-nome">{nome}</h3>
               <p class="referenza-stato referenza-stato--{gruppo}">{stato}</p>
@@ -198,41 +234,41 @@ page = f'''<!DOCTYPE html>
   </section>
 
 {DIALOG}
-  <!-- ============ IL PROBLEMA: il piatto vuoto che l'acqua riempie mentre si scorre ============ -->
+  <!-- ============ DALLA BUSTA AL PIATTO: la busta diventa il piatto mentre si scorre, il tempo in padella conta ============ -->
   <section class="t3-piatto-scena" aria-labelledby="t3-problema-titolo" data-piatto-scena>
     <div class="t3-piatto-fissa">
-      <h2 class="t3-piatto-titolo" id="t3-problema-titolo"><span class="t3-piatto-riga t3-piatto-riga--1">Il banco surgelati ha</span> <span class="t3-piatto-riga t3-piatto-riga--2">una fascia premium</span> <em class="t3-piatto-riga t3-piatto-riga--3">ancora da riempire</em></h2>
+      <div class="t3-piatto-sx">
+        <h2 class="t3-piatto-titolo" id="t3-problema-titolo">Dalla busta <em>al piatto</em></h2>
+        <p class="t3-piatto-lead">Il banco surgelati ha una fascia premium ancora da riempire: chi compra cerca la praticità di tutti i giorni e un piatto che sappia di ristorante. Ecco i gamberi sgusciati, dalla busta ai paccheri.</p>
+      </div>
       <figure class="t3-piatto" data-piatto aria-hidden="true">
-        <img class="t3-piatto-vuoto" src="../assets/img/hero/oblo-vuota-760.webp" srcset="../assets/img/hero/oblo-vuota-760.webp 760w, ../assets/img/hero/oblo-vuota-1200.webp 1200w" sizes="(min-width: 861px) 46svh, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
-        <img class="t3-piatto-pieno" src="../assets/img/hero/oblo-piena-760.webp" srcset="../assets/img/hero/oblo-piena-760.webp 760w, ../assets/img/hero/oblo-piena-1200.webp 1200w" sizes="(min-width: 861px) 46svh, 80vw" width="760" height="760" alt="" loading="lazy" decoding="async">
+        <img class="t3-piatto-vuoto" src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="" loading="lazy" decoding="async">
+        <img class="t3-piatto-pieno" src="../assets/img/hero/oblo-piena-1200.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async">
       </figure>
-      <p class="t3-piatto-testo t3-piatto-testo--sx">Chi compra pesce surgelato cerca la praticità di tutti i giorni e, sempre più spesso, un piatto che sappia di ristorante.</p>
-      <p class="t3-piatto-testo t3-piatto-testo--dx">Gran parte dell'assortimento parla solo di prezzo. Al buyer serve una proposta che si faccia scegliere per quello che c'è nella busta.</p>
+      <div class="t3-piatto-dx">
+        <p class="t3-timer"><span class="t3-timer-n" data-timer>0</span><span class="t3-timer-u">minuti</span></p>
+        <ol class="t3-fasi">
+          <li class="t3-fase is-attiva" data-fase><strong>Dal freezer</strong> senza scongelare</li>
+          <li class="t3-fase" data-fase><strong>In padella</strong> da 5 a 8 minuti</li>
+          <li class="t3-fase" data-fase><strong>In tavola</strong> con il datterino e il basilico</li>
+        </ol>
+      </div>
     </div>
   </section>
 
-{VALORI}{RICETTE_HOME}  <!-- ============ DAL MARE ALLA BUSTA: tre tappe, lo scroll le fa cambiare ============ -->
+{VALORI}{RICETTE_BLOCCO}  <!-- ============ DAL MARE ALLA BUSTA: tre scene; l'acqua sale e porta alla successiva mentre si scorre ============ -->
   <section class="t3-rotta" id="tracciabilita" aria-labelledby="tracc-title" data-rotta>
-    <div class="t3-rotta-fissa">
-      <div class="wrap t3-rotta-griglia">
-        <div class="t3-rotta-testo">
-          <h2 class="marchio" id="tracc-title"><span class="marchio-grande">Dal mare</span><em class="marchio-piccolo">alla busta</em></h2>
-          <ol class="t3-rotta-tappe">
-            <li class="t3-tappa is-attiva" data-tappa><h3 class="t3-tappa-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
-            <li class="t3-tappa" data-tappa><h3 class="t3-tappa-titolo">Lavorazione</h3><p>Il prodotto viene pulito, cucinato e surgelato: dalle finestre della busta si vede com'è.</p></li>
-            <li class="t3-tappa" data-tappa><h3 class="t3-tappa-titolo">Lotto in busta</h3><p>Sul retro, peso, minuti in padella e il lotto che collega ogni confezione alla sua materia prima.</p></li>
-          </ol>
-        </div>
-        <div class="t3-rotta-palco" aria-hidden="true">
-          <div class="t3-mare">
-            <span class="t3-mare-pesce inc inc-gambero-intero"></span>
-            <svg class="t3-mare-onde" viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M0,40 C75,10 150,10 225,40 S375,70 450,40 S600,10 600,40"/><path d="M0,90 C75,60 150,60 225,90 S375,120 450,90 S600,60 600,90"/><path d="M0,140 C75,110 150,110 225,140 S375,170 450,140 S600,110 600,140"/></svg>
-          </div>
-          <div class="t3-rotta-busta">
-            <img class="t3-faccia t3-faccia--fronte" src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="" loading="lazy" decoding="async">
-            <img class="t3-faccia t3-faccia--retro" src="../assets/img/hero/3d/retro.webp" width="768" height="868" alt="" loading="lazy" decoding="async">
-          </div>
-        </div>
+    <div class="t3-rotta-fissa" data-rotta-palco>
+      <div class="t3-rotta-statico" aria-hidden="true">
+        <img src="../assets/img/hero/3d/scelta-fronte.webp" alt="" width="768" height="868" loading="lazy" decoding="async">
+      </div>
+      <div class="wrap t3-rotta-testo">
+        <h2 class="t3-rotta-titolo" id="tracc-title">Dal mare alla busta</h2>
+        <ol class="t3-rotta-tappe">
+          <li class="t3-tappa is-attiva" data-tappa><span class="t3-tappa-n">Origine</span><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
+          <li class="t3-tappa" data-tappa><span class="t3-tappa-n">Lavorazione</span><p>Il prodotto viene pulito, cucinato e surgelato: dalle finestre della busta si vede com'è.</p></li>
+          <li class="t3-tappa" data-tappa><span class="t3-tappa-n">Lotto in busta</span><p>Sul retro peso, minuti in padella e il lotto che collega ogni confezione alla sua materia prima.</p></li>
+        </ol>
       </div>
     </div>
   </section>
