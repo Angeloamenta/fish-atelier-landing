@@ -263,16 +263,7 @@ page = f'''<!DOCTYPE html>
     </div>
   </section>
 
-{VALORI}{RICETTE_BLOCCO}  <!-- ============ RISPETTO PER IL MARE: la striscia dei prodotti disegnati che scorre ============ -->
-  <section class="t3-sost tema-scuro" id="sostenibilita" aria-labelledby="sost-title" data-tema="scuro">
-    <div class="wrap t3-sost-testo">
-      <h2 class="t3-sost-titolo" id="sost-title">Rispetto <em>per il mare</em></h2>
-      <p>Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza.</p>
-    </div>
-    <div class="t3-striscia" aria-hidden="true"><div class="t3-striscia-tratto"></div></div>
-  </section>
-
-  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
+{VALORI}{RICETTE_BLOCCO}  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
   <section class="t3-faq" id="domande" aria-labelledby="t3-faq-titolo">
     <div class="wrap t3-due">
       <h2 class="h2" id="t3-faq-titolo">Domande sui piatti di mare surgelati Fish Atelier</h2>
@@ -280,6 +271,15 @@ page = f'''<!DOCTYPE html>
 {faq_html}
       </div>
     </div>
+  </section>
+
+  <!-- ============ RISPETTO PER IL MARE: la striscia dei prodotti disegnati che scorre ============ -->
+  <section class="t3-sost tema-scuro" id="sostenibilita" aria-labelledby="sost-title" data-tema="scuro">
+    <div class="wrap t3-sost-testo">
+      <h2 class="t3-sost-titolo" id="sost-title">Rispetto <em>per il mare</em></h2>
+      <p>Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza.</p>
+    </div>
+    <div class="t3-striscia" aria-hidden="true"><div class="t3-striscia-tratto"></div></div>
   </section>
 
   <!-- ============ L'AZIONE: la richiesta ============ -->
