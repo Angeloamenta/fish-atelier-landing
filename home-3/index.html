@@ -63,7 +63,7 @@
     <p class="t3-hint" data-fluido-hint aria-hidden="true"><span class="t3-hint-mouse">Passate il cursore sulla busta: ecco il piatto</span><span class="t3-hint-tocco">Toccate la busta: ecco il piatto</span></p>
     <div class="wrap t3-hero-piede">
       <div class="t3-hero-testo">
-        <h1 class="t3-h1" id="t3-h1"><span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">da ristorante, in pochi minuti</em></h1>
+        <h1 class="t3-h1" id="t3-h1"><span class="t3-h1-marchio">Fish Atelier</span> <span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">da ristorante, in pochi minuti</em></h1>
         <p class="t3-hero-lead">Materia prima selezionata e ricette pensate da chi lavora in cucina: dalla busta alla padella, un piatto da ristorante con pochi passaggi.</p>
       </div>
       <div class="t3-hero-azioni">
@@ -481,6 +481,8 @@
       <p>Un grande piatto parte sempre da una materia prima di qualità. Sei preparazioni con le nostre referenze, quasi tutte sotto i dieci minuti: la cucina di un ristorante di pesce, a casa.</p>
     </div>
     <div class="wrap menu">
+      <div class="t3-menu-colonna">
+        <svg class="t3-anello" data-anello viewBox="0 0 200 200" aria-hidden="true"><defs><path id="t3-cerchio" d="M100,100 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text><textPath href="#t3-cerchio" textLength="574">Le ricette dell'Atelier — Quality Seafood Experience — dal 1956 —</textPath></text></svg>
       <div class="menu-oblo" aria-hidden="true">
 <img data-menu-foto="0" class="menu-foto is-attiva" src="../assets/img/foto/tagliolini-1400.webp" srcset="../assets/img/foto/tagliolini-800.webp 800w, ../assets/img/foto/tagliolini-1400.webp 1400w" sizes="(min-width: 861px) 34vw, 30vw" width="1400" height="1738" alt="" style="object-position:50% 50%" loading="lazy" decoding="async">
 <img data-menu-foto="1" class="menu-foto" src="../assets/img/foto/paccheri-1856.webp" srcset="../assets/img/foto/paccheri-1100.webp 1100w, ../assets/img/foto/paccheri-1856.webp 1856w" sizes="(min-width: 861px) 34vw, 30vw" width="1856" height="2304" alt="" style="object-position:50% 50%" loading="lazy" decoding="async">
@@ -488,6 +490,7 @@
 <img class="menu-foto" src="../assets/img/ricette/burrata.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="3">
 <img class="menu-foto" src="../assets/img/ricette/polpo.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="4">
 <img class="menu-foto" src="../assets/img/ricette/salmone.webp" alt="" width="640" height="640" loading="lazy" decoding="async" data-menu-foto="5">
+      </div>
       </div>
       <ol class="menu-lista">
           <li class="menu-riga" data-menu-riga="0">
@@ -596,17 +599,20 @@
     </div>
   </section>
 
-  <!-- ============ TRACCIABILITÀ ============ -->
-  <section class="tracc" id="tracciabilita" aria-labelledby="tracc-title">
+  <!-- ============ TRACCIABILITÀ: la rotta dal mare alla busta ============ -->
+  <section class="tracc t3-rotta" id="tracciabilita" aria-labelledby="tracc-title" data-rotta>
     <div class="wrap sezione-testa">
-      <h2 class="h2" id="tracc-title">Tracciabilità, dal mare alla busta</h2>
+      <h2 class="marchio" id="tracc-title"><span class="marchio-grande">Dal mare</span><em class="marchio-piccolo">alla busta</em></h2>
       <p>Per ogni referenza: da dove arriva la materia prima, dove viene lavorata e come ritrovarla dal lotto stampato sulla busta.</p>
     </div>
-    <ol class="wrap tracc-lista">
-      <li class="tracc-voce"><span class="tracc-n">1</span><h3 class="tracc-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
-      <li class="tracc-voce"><span class="tracc-n">2</span><h3 class="tracc-titolo">Lavorazione</h3><p>Dove il prodotto viene pulito, cucinato e surgelato.</p></li>
-      <li class="tracc-voce"><span class="tracc-n">3</span><h3 class="tracc-titolo">Lotto in busta</h3><p>Il lotto sul retro collega ogni confezione alla sua materia prima.</p></li>
-    </ol>
+    <div class="wrap t3-rotta-corpo">
+      <svg class="t3-rotta-onda" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path data-rotta-linea pathLength="1" d="M0,90 C100,20 200,20 300,80 S500,150 600,80 S800,10 900,80 S1100,150 1200,70"/></svg>
+      <ol class="t3-rotta-tappe">
+        <li class="t3-tappa"><span class="t3-tappa-oblo"><span class="inc inc-pesce"></span></span><h3 class="t3-tappa-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
+        <li class="t3-tappa"><span class="t3-tappa-oblo"><span class="inc inc-gambero"></span></span><h3 class="t3-tappa-titolo">Lavorazione</h3><p>Dove il prodotto viene pulito, cucinato e surgelato.</p></li>
+        <li class="t3-tappa"><span class="t3-tappa-oblo t3-tappa-oblo--busta"><img src="../assets/img/hero/3d/retro.webp" alt="" width="768" height="868" loading="lazy" decoding="async"></span><h3 class="t3-tappa-titolo">Lotto in busta</h3><p>Il lotto sul retro collega ogni confezione alla sua materia prima.</p></li>
+      </ol>
+    </div>
   </section>
 
   <!-- ============ SOSTENIBILITÀ ============ -->

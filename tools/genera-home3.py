@@ -28,9 +28,35 @@ GAMMA = dalla_home("  <!-- ============ LA GAMMA ============ -->", "  <!-- ====
 GAMMA = GAMMA.replace(
     "<p>Diciassette referenze, otto nuove. Per ognuna: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>",
     "<p>Diciassette piatti di mare surgelati premium, otto nuovi. Per ognuno: da dove viene la materia prima, come è fatta la ricetta, cosa arriva nel piatto.</p>")
-TRACC_SOST = dalla_home("  <!-- ============ TRACCIABILITÀ ============ -->", "  <!-- ============ VALORI")
+SOST = dalla_home("  <!-- ============ SOSTENIBILITÀ ============ -->", "  <!-- ============ VALORI")
 VALORI = dalla_home("  <!-- ============ VALORI", "  <!-- ============ BUYER")
 RICETTE_HOME = dalla_home("  <!-- ============ LE RICETTE", "  <!-- ============ TRACCIABILITÀ")
+ANELLO = """<div class="t3-menu-colonna">
+        <svg class="t3-anello" data-anello viewBox="0 0 200 200" aria-hidden="true"><defs><path id="t3-cerchio" d="M100,100 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text><textPath href="#t3-cerchio" textLength="574">Le ricette dell'Atelier — Quality Seafood Experience — dal 1956 —</textPath></text></svg>
+      <div class="menu-oblo" aria-hidden="true">"""
+assert RICETTE_HOME.count('<div class="menu-oblo" aria-hidden="true">') == 1
+RICETTE_HOME = RICETTE_HOME.replace('<div class="menu-oblo" aria-hidden="true">', ANELLO)
+RICETTE_HOME = RICETTE_HOME.replace("      </div>\n      <ol class=\"menu-lista\">", "      </div>\n      </div>\n      <ol class=\"menu-lista\">")
+assert RICETTE_HOME.count('</div>\n      </div>\n      <ol class="menu-lista">') == 1
+
+# tracciabilità: la rotta dal mare alla busta, una linea d'onda che si disegna scorrendo
+TRACC = """  <!-- ============ TRACCIABILITÀ: la rotta dal mare alla busta ============ -->
+  <section class="tracc t3-rotta" id="tracciabilita" aria-labelledby="tracc-title" data-rotta>
+    <div class="wrap sezione-testa">
+      <h2 class="marchio" id="tracc-title"><span class="marchio-grande">Dal mare</span><em class="marchio-piccolo">alla busta</em></h2>
+      <p>Per ogni referenza: da dove arriva la materia prima, dove viene lavorata e come ritrovarla dal lotto stampato sulla busta.</p>
+    </div>
+    <div class="wrap t3-rotta-corpo">
+      <svg class="t3-rotta-onda" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path data-rotta-linea pathLength="1" d="M0,90 C100,20 200,20 300,80 S500,150 600,80 S800,10 900,80 S1100,150 1200,70"/></svg>
+      <ol class="t3-rotta-tappe">
+        <li class="t3-tappa"><span class="t3-tappa-oblo"><span class="inc inc-pesce"></span></span><h3 class="t3-tappa-titolo">Origine</h3><p>Zona di pesca o di allevamento, indicata in busta per ogni referenza.</p></li>
+        <li class="t3-tappa"><span class="t3-tappa-oblo"><span class="inc inc-gambero"></span></span><h3 class="t3-tappa-titolo">Lavorazione</h3><p>Dove il prodotto viene pulito, cucinato e surgelato.</p></li>
+        <li class="t3-tappa"><span class="t3-tappa-oblo t3-tappa-oblo--busta"><img src="../assets/img/hero/3d/retro.webp" alt="" width="768" height="868" loading="lazy" decoding="async"></span><h3 class="t3-tappa-titolo">Lotto in busta</h3><p>Il lotto sul retro collega ogni confezione alla sua materia prima.</p></li>
+      </ol>
+    </div>
+  </section>
+
+"""
 
 URL = "https://polite-narwhal-61a165.netlify.app/home-3/"
 TITOLO = "Piatti di mare surgelati premium | Fish Atelier"
@@ -144,7 +170,7 @@ page = f'''<!DOCTYPE html>
     <p class="t3-hint" data-fluido-hint aria-hidden="true"><span class="t3-hint-mouse">Passate il cursore sulla busta: ecco il piatto</span><span class="t3-hint-tocco">Toccate la busta: ecco il piatto</span></p>
     <div class="wrap t3-hero-piede">
       <div class="t3-hero-testo">
-        <h1 class="t3-h1" id="t3-h1"><span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">da ristorante, in pochi minuti</em></h1>
+        <h1 class="t3-h1" id="t3-h1"><span class="t3-h1-marchio">Fish Atelier</span> <span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">da ristorante, in pochi minuti</em></h1>
         <p class="t3-hero-lead">Materia prima selezionata e ricette pensate da chi lavora in cucina: dalla busta alla padella, un piatto da ristorante con pochi passaggi.</p>
       </div>
       <div class="t3-hero-azioni">
@@ -180,7 +206,7 @@ page = f'''<!DOCTYPE html>
     </div>
   </section>
 
-{VALORI}{RICETTE_HOME}{TRACC_SOST}  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
+{VALORI}{RICETTE_HOME}{TRACC}{SOST}  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
   <section class="t3-faq" id="domande" aria-labelledby="t3-faq-titolo">
     <div class="wrap t3-due">
       <h2 class="h2" id="t3-faq-titolo">Domande sui piatti di mare surgelati Fish Atelier</h2>

@@ -337,7 +337,8 @@ export class FluidReveal {
 
     // il piatto si centra dove sta la busta, grande una volta e mezza la busta
     const busta = this.busta.getBoundingClientRect();
-    const lato = Math.max(busta.height * 1.9, box.height * 1.05) * dpr;
+    const altezzaPiena = this.busta.offsetHeight;   // senza la scala: il piatto ha sempre la stessa misura
+    const lato = Math.max(altezzaPiena * 1.9, box.height * 1.05) * dpr;
     const cx = (busta.left + busta.width / 2 - box.left) * dpr;
     const cy = (box.bottom - (busta.top + busta.height / 2)) * dpr;
     m.uLato.value = lato;
@@ -491,6 +492,63 @@ function avviaPiatto() {
   aggiorna();
 }
 
+/* --- i gesti legati allo scroll: un solo ascoltatore, un aggiornamento per frame ---
+   hero: la busta cresce; ricette: l'anello gira; valori: le parole si riempiono;
+   tracciabilità: la rotta si disegna e le tappe si accendono; sostenibilità: il mare scorre */
+function avviaScorrimento() {
+  if (riduci) return;
+  const hero = document.querySelector(SELECTORS.hero);
+  const anello = document.querySelector('[data-anello]');
+  const parole = [...document.querySelectorAll('.valore-parola')];
+  const rotta = document.querySelector('[data-rotta]');
+  const tappe = rotta ? [...rotta.querySelectorAll('.t3-tappa-oblo')] : [];
+  const sost = document.querySelector('.sost');
+  const limita = (v) => Math.min(Math.max(v, 0), 1);
+  // 0 quando l'elemento entra dal basso, 1 quando arriva all'altezza indicata dello schermo
+  const entrata = (el, arrivo = 0.4) => {
+    const box = el.getBoundingClientRect();
+    return limita((innerHeight - box.top) / (innerHeight * (1 - arrivo)));
+  };
+  let inCoda = false;
+  const aggiorna = () => {
+    inCoda = false;
+    if (hero) hero.style.setProperty('--cresci', limita(scrollY / (hero.offsetHeight * 0.45)).toFixed(3));
+    if (anello) anello.style.setProperty('--giro', (scrollY / 4000).toFixed(4));
+    parole.forEach((parola) => parola.style.setProperty('--pieno', entrata(parola, 0.45).toFixed(3)));
+    if (rotta) {
+      const p = entrata(rotta.querySelector('.t3-rotta-corpo'), 0.35);
+      rotta.style.setProperty('--rotta', p.toFixed(3));
+      tappe.forEach((tappa, i) => tappa.style.setProperty('--tappa', limita(p * 3 - i).toFixed(3)));
+    }
+    if (sost) sost.style.setProperty('--deriva', entrata(sost, 0).toFixed(3));
+  };
+  addEventListener('scroll', () => { if (!inCoda) { inCoda = true; requestAnimationFrame(aggiorna); } }, { passive: true });
+  addEventListener('resize', aggiorna);
+  aggiorna();
+}
+
+/* --- prodotti: la busta si inclina verso il cursore, il disegno dietro va dall'altra parte --- */
+function avviaInclinazione() {
+  if (riduci || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.querySelectorAll('.gamma .referenza-card').forEach((card) => {
+    const scena = card.querySelector('.referenza-scena');
+    scena.addEventListener('pointermove', (evento) => {
+      const box = scena.getBoundingClientRect();
+      const x = (evento.clientX - box.left) / box.width - 0.5;
+      const y = (evento.clientY - box.top) / box.height - 0.5;
+      card.classList.add('is-inclinata');
+      scena.style.setProperty('--ry', `${(x * 18).toFixed(2)}deg`);
+      scena.style.setProperty('--rx', `${(-y * 14).toFixed(2)}deg`);
+      scena.style.setProperty('--ix', `${(-x * 14).toFixed(1)}px`);
+      scena.style.setProperty('--iy', `${(-y * 10).toFixed(1)}px`);
+    });
+    scena.addEventListener('pointerleave', () => {
+      ['--ry', '--rx', '--ix', '--iy'].forEach((nome) => scena.style.removeProperty(nome));
+      card.classList.remove('is-inclinata');
+    });
+  });
+}
+
 /* --- avvio: prima il loader, poi la hero; il fluido mai con reduced-motion --- */
 function avviaFluido() {
   const hero = document.querySelector(SELECTORS.hero);
@@ -501,6 +559,8 @@ function avviaFluido() {
 }
 avviaProdotti();
 avviaPiatto();
+avviaScorrimento();
+avviaInclinazione();
 avviaLoader().then(() => aspetta(riduci ? 0 : 1100)).then(avviaFluido);
 
 /* --- le ricette: la riga sotto il cursore porta il suo piatto nell'oblò ---- */
