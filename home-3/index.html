@@ -44,7 +44,7 @@
   <div class="header-dx">
     <nav class="main-nav main-nav--dx" aria-label="Altre sezioni">
       <ul>
-        <li><a href="#valori">Valori</a></li>
+        <li><a href="#atelier">L'Atelier</a></li>
         <li><a href="#domande">Domande</a></li>
       </ul>
     </nav>
@@ -74,7 +74,7 @@
   <section class="t3-scaffale tema-scuro" id="gamma" aria-labelledby="t3-scaffale-titolo" data-scaffale data-tema="scuro">
     <div class="t3-scaffale-fissa">
       <div class="wrap t3-scaffale-testa">
-        <h2 class="marchio" id="t3-scaffale-titolo"><span class="marchio-grande">I prodotti</span><em class="marchio-piccolo">dell'Atelier</em></h2>
+        <h2 class="t3-titolo" id="t3-scaffale-titolo"><span>I prodotti</span> <em>dell'Atelier</em></h2>
         <p>Diciassette piatti di mare surgelati premium, otto nuovi. Scorrete e passano tutti sul banco; ogni busta ha la sua scheda.</p>
       </div>
       <ul class="t3-scaffale-fila" data-scaffale-fila aria-label="Le referenze">
@@ -353,31 +353,38 @@
   </dialog>
 
 
-  <!-- ============ MATERIA PRIMA, RICETTA, PIATTO: i tre momenti dei gamberi sgusciati, l'acqua passa dall'uno all'altro ============ -->
-  <section class="t3-piatto-scena" aria-labelledby="t3-problema-titolo" data-piatto-scena>
-    <div class="t3-piatto-fissa">
-      <p class="t3-parola" aria-hidden="true"><span class="is-attiva" data-parola>Materia</span><span data-parola>Ricetta</span><span data-parola>Piatto</span></p>
-      <figure class="t3-piatto" data-piatto aria-hidden="true">
-        <img class="is-attiva" src="../assets/img/hero/finestra-gamberi.webp" width="720" height="433" alt="" loading="lazy" decoding="async" data-piatto-img>
-        <img src="../assets/img/foto/paccheri-1100.webp" width="1100" height="1365" alt="" loading="lazy" decoding="async" data-piatto-img>
-        <img src="../assets/img/hero/oblo-piena-1200.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async" data-piatto-img>
-      </figure>
-      <div class="t3-piatto-angolo t3-piatto-angolo--sx">
-        <h2 class="t3-piatto-titolo" id="t3-problema-titolo">Materia prima, ricetta, <em>piatto</em></h2>
-        <div class="t3-piatto-descr">
-          <p class="is-attiva" data-descr>Gamberi già sgusciati, fonte naturale di proteine e omega 3.</p>
-          <p data-descr>Con i paccheri e la dolcezza del pomodorino datterino.</p>
-          <p data-descr>Il mare in tavola con pochi passaggi e un risultato da ristorante.</p>
+  <!-- ============ L'ATELIER: cos'è la linea, in tre tempi; la foto cambia con l'acqua mentre si scorre e risponde al cursore ============ -->
+  <section class="t3-atelier" id="atelier" aria-labelledby="t3-atelier-titolo" data-piatto-scena>
+    <div class="t3-atelier-fissa">
+      <div class="wrap t3-atelier-griglia">
+        <div class="t3-atelier-testo">
+          <h2 class="t3-titolo" id="t3-atelier-titolo"><span>L'Atelier</span> <em>piatti di mare surgelati premium</em></h2>
+          <p class="t3-lead">Fish Atelier è una linea di piatti di mare surgelati premium: diciassette referenze, otto nuove, tra gamberi, polpo, secondi, sughi e zuppe. Nasce per chi vuole portare in tavola il mare con un risultato da ristorante.</p>
+          <ol class="t3-pilastri">
+            <li class="t3-pilastro is-attiva" data-fase>
+              <h3 class="t3-pilastro-nome">Materia prima</h3>
+              <div class="t3-pilastro-corpo"><p>Selezione rigorosa dei prodotti del mare: la qualità si vede già prima della cottura, nel colore e nella struttura.</p></div>
+            </li>
+            <li class="t3-pilastro" data-fase>
+              <h3 class="t3-pilastro-nome">Ricetta</h3>
+              <div class="t3-pilastro-corpo"><p>Ogni referenza ha la sua ricetta: pochi ingredienti e abbinamenti da ristorante di pesce.</p></div>
+            </li>
+            <li class="t3-pilastro" data-fase>
+              <h3 class="t3-pilastro-nome">Nel piatto</h3>
+              <div class="t3-pilastro-corpo"><p>Dal freezer alla padella, senza scongelare: un piatto curato, in tavola con pochi e semplici passaggi.</p></div>
+            </li>
+          </ol>
+          <dl class="t3-numeri">
+            <div><dt>Referenze</dt><dd>17</dd></div>
+            <div><dt>Novità</dt><dd>8</dd></div>
+            <div><dt>Dal</dt><dd>1956</dd></div>
+          </dl>
         </div>
-      </div>
-      <p class="t3-piatto-angolo t3-piatto-angolo--dx">Gamberi sgusciati<br><em>nei paccheri con il datterino</em></p>
-      <div class="t3-linea" aria-hidden="true">
-        <span class="t3-linea-traccia"><span data-linea></span></span>
-        <ol class="t3-fasi">
-          <li class="t3-fase is-attiva" data-fase>La materia prima</li>
-          <li class="t3-fase" data-fase>La ricetta</li>
-          <li class="t3-fase" data-fase>Nel piatto</li>
-        </ol>
+        <figure class="t3-atelier-foto" data-piatto aria-hidden="true">
+          <img class="is-attiva" src="../assets/img/hero/finestra-gamberi.webp" width="720" height="433" alt="" loading="lazy" decoding="async" data-piatto-img>
+          <img src="../assets/img/foto/paccheri-1100.webp" width="1100" height="1365" alt="" loading="lazy" decoding="async" data-piatto-img>
+          <img src="../assets/img/hero/oblo-piena-1200.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async" data-piatto-img>
+        </figure>
       </div>
     </div>
   </section>
@@ -385,7 +392,7 @@
   <!-- ============ VALORI: le parole chiave dei post approvati ============ -->
   <section class="valore" id="valori" aria-labelledby="valore-title">
     <div class="wrap">
-      <h2 class="marchio valore-titolo" id="valore-title"><span class="marchio-grande">I valori</span><em class="marchio-piccolo">dell'Atelier</em></h2>
+      <h2 class="t3-titolo" id="valore-title"><span>I valori</span> <em>dell'Atelier</em></h2>
       <ol class="valore-lista">
         <li class="valore-voce">
           <h3 class="valore-parola">Qualità</h3>
@@ -414,7 +421,7 @@
       <img class="t3-ricette-img" src="../assets/img/ricette/salmone.webp" alt="" loading="lazy" decoding="async" data-ricette-img>
     </div>
     <div class="t3-ricette-testo">
-      <h2 class="t3-ricette-titolo" id="ricette-title">Le ricette</h2>
+      <h2 class="t3-titolo" id="ricette-title"><span>Le ricette</span></h2>
       <p class="t3-ricette-lead">Sei piatti con le nostre referenze, quasi tutti sotto i dieci minuti: la cucina di un ristorante di pesce, a casa.</p>
       <ol class="t3-ric-lista" data-ric-lista>
           <li class="t3-ric is-attiva" data-ric="0">
@@ -538,7 +545,7 @@
   <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
   <section class="t3-faq" id="domande" aria-labelledby="t3-faq-titolo">
     <div class="wrap t3-due">
-      <h2 class="h2" id="t3-faq-titolo">Domande sui piatti di mare surgelati Fish Atelier</h2>
+      <h2 class="t3-titolo" id="t3-faq-titolo"><span>Domande</span> <em>sui piatti di mare surgelati</em></h2>
       <div class="t3-faq-lista">
         <details class="t3-faq-voce">
           <summary><h3>A chi si rivolge Fish Atelier?</h3></summary>
@@ -571,7 +578,7 @@
   <!-- ============ RISPETTO PER IL MARE: la striscia dei prodotti disegnati che scorre ============ -->
   <section class="t3-sost tema-scuro" id="sostenibilita" aria-labelledby="sost-title" data-tema="scuro">
     <div class="wrap t3-sost-testo">
-      <h2 class="t3-sost-titolo" id="sost-title">Rispetto <em>per il mare</em></h2>
+      <h2 class="t3-titolo t3-sost-titolo" id="sost-title"><span>Rispetto</span> <em>per il mare</em></h2>
       <p>Selezione rigorosa delle materie prime, rispetto per il mare e cura di chi lavora ogni prodotto con competenza.</p>
     </div>
     <div class="t3-striscia" aria-hidden="true"><div class="t3-striscia-tratto"></div></div>
@@ -581,7 +588,7 @@
   <section class="buyer tema-scuro" id="richiesta" aria-labelledby="buyer-title" data-tema="scuro">
     <div class="wrap buyer-grid">
       <div class="buyer-testo">
-        <h2 class="h2" id="buyer-title">Assaggiate le novità prima dello scaffale</h2>
+        <h2 class="t3-titolo" id="buyer-title"><span>Contattaci</span> <em>per assaggiare le novità</em></h2>
         <p class="buyer-lead">Diteci chi siete e cosa vi serve: una campionatura delle otto novità, il listino con i formati o un incontro con il commerciale. Vi risponde direttamente il referente.</p>
         <dl class="fiera">
           <div><dt>Referente</dt><dd>Nome Cognome<br><a href="mailto:commerciale@example.com">commerciale@example.com</a><br><a href="tel:+390000000000">+39 000 000 0000</a></dd></div>

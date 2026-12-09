@@ -496,6 +496,8 @@ const ACQUA_FRAGMENT = /* glsl */ `
   uniform float uBox;        // larghezza / altezza del contenitore
   uniform vec2 uAspetti;     // larghezza / altezza delle due immagini
   uniform vec2 uZoom;        // 0 = copre tutto; > 0 = alta questa frazione, al centro
+  uniform vec2 uMouse;       // dove sta il cursore, 0..1
+  uniform float uTocco;      // 0 = cursore fuori, 1 = cursore sopra
   varying vec2 vUv;
   ${SIMPLEX}
 
@@ -521,6 +523,12 @@ const ACQUA_FRAGMENT = /* glsl */ `
     float lente = exp(-abs(fronte) * 38.0);
 
     vec2 piega = direzione * lente * 0.045;
+    // la goccia sotto il cursore: ingrandisce come una lente e fa due cerchi che si allargano
+    vec2 dm = (vUv - uMouse) * vec2(uBox, 1.0);
+    float rm = length(dm);
+    float goccia = exp(-rm * rm / 0.014) * uTocco;
+    float cerchi = sin(rm * 70.0 - uTempo * 5.0) * exp(-rm * 9.0) * uTocco;
+    piega += -dm * goccia * 0.45 + (dm / max(rm, 1e-4)) * cerchi * 0.004;
     vec3 prima = leggi(uDa, vUv + piega * 0.5, uAspetti.x, uZoom.x);
     vec3 dopo = leggi(uA, vUv - piega, uAspetti.y, uZoom.y);
     vec3 colore = mix(prima, dopo, dentro);
@@ -530,6 +538,9 @@ const ACQUA_FRAGMENT = /* glsl */ `
     colore = mix(colore, vec3(1.0), riflesso * 0.5);
     float alone = smoothstep(-0.16, 0.0, fronte) * (1.0 - dentro);
     colore = mix(colore, uOro, alone * alone * 0.28);
+    float bordoGoccia = exp(-pow((rm - 0.11) / 0.035, 2.0)) * uTocco;
+    colore = mix(colore, vec3(1.0), bordoGoccia * 0.12 * max(dot(dm / max(rm, 1e-4), vec2(-0.6, 0.75)), 0.0));
+    colore = mix(colore, uOro, bordoGoccia * 0.1);
     gl_FragColor = vec4(colore, 1.0);
   }
 `;
@@ -554,6 +565,7 @@ class AcquaTransizione {
         uDa: { value: null }, uA: { value: null }, uProgresso: { value: 0 },
         uCentro: { value: new Vector2(...this.centro) }, uTempo: { value: 0 }, uOro: { value: COLORI.oro },
         uFondo: { value: COLORI.velluto }, uBox: { value: 1 }, uAspetti: { value: new Vector2(1, 1) }, uZoom: { value: new Vector2(0, 0) },
+        uMouse: { value: new Vector2(0.5, 0.5) }, uTocco: { value: 0 },
       },
     });
     this.scena = new Scene();
@@ -606,8 +618,32 @@ class AcquaTransizione {
     this.corsa = requestAnimationFrame(passo);
   }
 
+  // il cursore sopra la foto muove l'acqua: si disegna solo finché la goccia è viva
+  abilitaMouse() {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return this;
+    const u = this.materiale.uniforms;
+    const bersaglio = new Vector2(0.5, 0.5);
+    let tocco = 0;
+    const giro = () => {
+      u.uMouse.value.lerp(bersaglio, 0.14);
+      u.uTocco.value += (tocco - u.uTocco.value) * 0.08;
+      this.disegna();
+      this.giroMouse = u.uTocco.value > 0.002 || tocco ? requestAnimationFrame(giro) : 0;
+    };
+    const avvia = () => { if (!this.giroMouse) this.giroMouse = requestAnimationFrame(giro); };
+    this.contenitore.addEventListener('pointermove', (evento) => {
+      const box = this.contenitore.getBoundingClientRect();
+      bersaglio.set((evento.clientX - box.left) / box.width, 1 - (evento.clientY - box.top) / box.height);
+      if (!tocco) u.uMouse.value.copy(bersaglio);
+      tocco = 1; avvia();
+    });
+    this.contenitore.addEventListener('pointerleave', () => { tocco = 0; avvia(); });
+    return this;
+  }
+
   dispose() {
     cancelAnimationFrame(this.corsa);
+    cancelAnimationFrame(this.giroMouse);
     removeEventListener('resize', this.ridimensiona);
     this.texture.forEach((texture) => texture.dispose());
     this.materiale.dispose();
@@ -657,31 +693,32 @@ function avviaScaffale() {
   return aggiorna;
 }
 
-/* --- MATERIA PRIMA, RICETTA, PIATTO: la sezione resta ferma, l'acqua porta da un momento all'altro --- */
+/* --- L'ATELIER: la sezione resta ferma; materia prima, ricetta, piatto passano con l'acqua --- */
 function avviaPiatto() {
   const scena = document.querySelector('[data-piatto-scena]');
   if (!scena) return null;
-  const piatto = scena.querySelector('[data-piatto]');
+  const foto = scena.querySelector('[data-piatto]');
   const immagini = [...scena.querySelectorAll('[data-piatto-img]')];
-  const gruppi = ['[data-parola]', '[data-descr]', '[data-fase]'].map((sel) => [...scena.querySelectorAll(sel)]);
-  gruppi.push(immagini);
-  const linea = scena.querySelector('[data-linea]');
+  const pilastri = [...scena.querySelectorAll('[data-fase]')];
   const limita = (v) => Math.min(Math.max(v, 0), 1);
   let acqua = null;
   if (!riduci && haWebGL()) {
-    new AcquaTransizione(piatto, immagini.map((img) => img.src), { centro: [0.5, 0.5] }).init()
-      .then((istanza) => { acqua = istanza; piatto.classList.add('is-acqua'); aggiorna(); });
+    new AcquaTransizione(foto, immagini.map((img) => img.src)).init()
+      .then((istanza) => { acqua = istanza.abilitaMouse(); foto.classList.add('is-acqua'); aggiorna(); });
   }
   const aggiorna = () => {
-    const corsa = Math.max(scena.offsetHeight - innerHeight, 1);
-    const p = limita(-scena.getBoundingClientRect().top / corsa);
-    // un tratto fermo su ogni momento; i passaggi tra 0,12–0,42 e 0,55–0,85
+    const box = scena.getBoundingClientRect();
+    const fermo = innerWidth > 860;
+    // su desktop la sezione è ferma e conta lo scroll al suo interno; su telefono conta il passaggio nello schermo
+    const p = fermo
+      ? limita(-box.top / Math.max(scena.offsetHeight - innerHeight, 1))
+      : limita((innerHeight * 0.8 - box.top) / (box.height + innerHeight * 0.2));
     const t = limita((p - 0.12) / 0.3) + limita((p - 0.55) / 0.3);
     const da = Math.min(Math.floor(t), 1);
     if (acqua) acqua.imposta((t - da) * 1.25, da, da + 1);
     const attivo = t < 0.5 ? 0 : t < 1.5 ? 1 : 2;
-    gruppi.forEach((gruppo) => gruppo.forEach((el, i) => el.classList.toggle('is-attiva', i === attivo)));
-    if (linea) linea.parentElement.style.setProperty('--linea', p.toFixed(3));
+    immagini.forEach((img, i) => img.classList.toggle('is-attiva', i === attivo));
+    pilastri.forEach((voce, i) => voce.classList.toggle('is-attiva', i === attivo));
   };
   return aggiorna;
 }
@@ -743,7 +780,7 @@ function avviaRicette() {
   if (!riduci && haWebGL() && matchMedia('(min-width: 861px)').matches) {
     // l'acqua entra dal lato del menù
     new AcquaTransizione(contenitore, foto.map((img) => img.src), { centro: [-0.05, 0.5] }).init().then((istanza) => {
-      acqua = istanza;
+      acqua = istanza.abilitaMouse();
       acqua.imposta(0, attiva, attiva);
       contenitore.classList.add('is-acqua');
     });
