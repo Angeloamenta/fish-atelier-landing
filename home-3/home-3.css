@@ -540,3 +540,53 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 /* durante il loader la pagina non scorre */
 html.is-caricando, html.is-caricando body { overflow: hidden; overscroll-behavior: none; }
 html.js .t3-loader { touch-action: none; }
+
+/* ==========================================================================
+   REVISIONE 9/12 — HERO: il nome in alto, la busta che lo morde dal basso,
+   il testo a sinistra, l'oblò della materia prima a destra
+   ========================================================================== */
+.t3-scritta { top: 32%; }
+.t3-busta-box { top: 61%; height: min(44svh, 26vw); }
+.t3-busta { rotate: 6deg; }
+.t3-hint { top: auto; bottom: var(--space-6); font-style: normal; text-align: center; }
+
+.t3-hero-piede { top: 0; bottom: 0; display: block; pointer-events: none; }
+.t3-hero-piede > * { pointer-events: auto; }
+.t3-hero-testo {
+  position: absolute; left: 0; top: 64%; transform: translateY(-50%);
+  width: min(25rem, calc(50% - min(22svh, 13vw) - 3rem));
+}
+.t3-hero .t3-h1 { gap: var(--space-2); }
+.t3-hero .t3-h1-marchio { font-size: clamp(1.3rem, 1.6vw, 1.75rem); letter-spacing: 0.12em; }
+.t3-hero .t3-h1-tondo { font-size: clamp(1.7rem, 2.3vw, 2.5rem); line-height: 1; }
+.t3-hero .t3-h1-corsivo { font-size: clamp(1.35rem, 1.75vw, 1.9rem); }
+.t3-hero-lead { margin-top: var(--space-4); }
+.t3-hero-link { display: inline-block; margin-top: var(--space-4); font-size: var(--fs-17); }
+
+/* l'oblò: la materia prima vista dalla finestra della busta, con il motto del marchio sull'anello */
+.t3-hero-oblo {
+  position: absolute; right: 0; top: 71%; transform: translateY(-50%);
+  width: min(31svh, 18vw); aspect-ratio: 1; display: block; border-radius: 50%;
+}
+.t3-hero-oblo img {
+  position: absolute; inset: 14%; width: 72%; height: 72%; object-fit: cover; border-radius: 50%;
+  box-shadow: 0 0 0 6px var(--carta), 0 2px 4px 6px rgb(10 26 39 / 0.06), 0 34px 50px -22px rgb(10 26 39 / 0.45);
+  transition: scale 500ms var(--ease-out);
+}
+.t3-hero-anello { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.t3-hero-anello-filo { fill: none; stroke: var(--oro); stroke-width: 0.6; opacity: 0.45; }
+.t3-hero-anello text { font-size: 8.4px; letter-spacing: 0.34em; text-transform: uppercase; fill: var(--oro-testo); }
+@media (hover: hover) and (pointer: fine) {
+  .t3-hero-oblo:hover img { scale: 1.04; }
+}
+.t3-hero-oblo:focus-visible { outline: 2px solid var(--oro-testo); outline-offset: 6px; }
+
+@media (max-width: 860px) {
+  .t3-scritta { top: 25%; gap: 0; font-size: 25vw; line-height: 0.84; }
+  .t3-busta-box { top: 47%; height: min(30svh, 54vw); }
+  .t3-hero-testo { top: auto; bottom: var(--space-6); transform: none; width: 100%; }
+  .t3-hero-lead { display: block; margin-top: var(--space-3); }
+  .t3-hero-link { margin-top: var(--space-3); }
+  .t3-hero-oblo { top: 55%; width: min(18svh, 30vw); }
+  .t3-hero-anello text { display: none; }
+}

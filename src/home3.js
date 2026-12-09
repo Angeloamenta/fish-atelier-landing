@@ -14,13 +14,15 @@
 import {
   WebGLRenderer, Scene, OrthographicCamera, Mesh, PlaneGeometry, ShaderMaterial,
   WebGLRenderTarget, HalfFloatType, LinearFilter, TextureLoader, CanvasTexture,
-  Vector2, Vector3, NoBlending, Timer,
+  Vector2, Vector3, Vector4, NoBlending, Timer,
 } from 'three';
 
 const SELECTORS = {
   hero: '[data-fluido]',
   busta: '[data-fluido-busta]',
   scritta: '[data-fluido-scritta]',
+  riparoTesto: '.t3-hero-testo',
+  riparoOblo: '.t3-hero-oblo',
   suggerimento: '[data-fluido-hint]',
 };
 const PIATTO_SRC = '../assets/img/hero/oblo-piena-1200.webp';
@@ -132,6 +134,9 @@ const MOSTRA_FRAGMENT = /* glsl */ `
   uniform float uLato;         // px: lato della foto (quadrata)
   uniform float uTempo;
   uniform float uPiede;        // 0..1 dal basso: la fascia dei testi resta sempre leggibile
+  uniform vec4 uRiparoA;       // uv (x0, y0, x1, y1): il blocco del titolo a sinistra, l'acqua non lo copre
+  uniform vec4 uRiparoB;       // uv: l'oblò a destra
+  uniform vec2 uMorbido;       // uv: quanto sfuma il bordo dei ripari
   uniform vec2 uTexel;         // passo della simulazione per il gradiente
   uniform vec3 uVelluto;
   uniform vec3 uCarta;
@@ -140,8 +145,15 @@ const MOSTRA_FRAGMENT = /* glsl */ `
   varying vec2 vUv;
   ${SIMPLEX}
 
+  // 1 dentro il rettangolo r, 0 fuori, con il bordo sfumato
+  float riparo(vec2 uv, vec4 r) {
+    vec2 dentro = smoothstep(r.xy - uMorbido, r.xy, uv) * (1.0 - smoothstep(r.zw, r.zw + uMorbido, uv));
+    return dentro.x * dentro.y;
+  }
+
   float altezza(vec2 uv, float rumore) {
-    return (texture(uSim, uv).r + rumore) * smoothstep(uPiede, uPiede + 0.12, uv.y);
+    float libero = (1.0 - riparo(uv, uRiparoA)) * (1.0 - riparo(uv, uRiparoB));
+    return (texture(uSim, uv).r + rumore) * smoothstep(uPiede, uPiede + 0.12, uv.y) * libero;
   }
 
   void main() {
@@ -240,7 +252,9 @@ export class FluidReveal {
       uniforms: {
         uSim: { value: null }, uPiatto: { value: null }, uScritta: { value: this.scrittaTex },
         uRisoluzione: { value: new Vector2() }, uCentro: { value: new Vector2() }, uLato: { value: 1 },
-        uTempo: { value: 0 }, uPiede: { value: 0.16 }, uTexel: { value: new Vector2(1 / SIM_LATO, 1 / SIM_LATO) },
+        uTempo: { value: 0 }, uPiede: { value: 0.16 },
+        uRiparoA: { value: new Vector4(-1, -1, -1, -1) }, uRiparoB: { value: new Vector4(-1, -1, -1, -1) }, uMorbido: { value: new Vector2(0.04, 0.06) },
+        uTexel: { value: new Vector2(1 / SIM_LATO, 1 / SIM_LATO) },
         uVelluto: { value: COLORI.velluto }, uCarta: { value: COLORI.carta }, uInchiostro: { value: COLORI.inchiostro }, uOro: { value: COLORI.oro },
       },
     });
@@ -344,7 +358,22 @@ export class FluidReveal {
     m.uLato.value = lato;
     m.uCentro.value.set(cx - (PIATTO_FUOCO.x - 0.5) * lato, cy - (PIATTO_FUOCO.y - 0.5) * lato);
     m.uPiede.value = Math.min(0.4, (box.bottom - busta.bottom) / box.height * 0.55);
+    this.impostaRiparo(m.uRiparoA.value, this.hero.querySelector(SELECTORS.riparoTesto), box, 20);
+    this.impostaRiparo(m.uRiparoB.value, this.hero.querySelector(SELECTORS.riparoOblo), box, 10);
+    m.uMorbido.value.set(56 / box.width, 56 / box.height);
     this.disegnaScritta();
+  }
+
+  // il rettangolo di un elemento in uv della hero (y dal basso), allargato di margine px
+  impostaRiparo(vettore, elemento, box, margine) {
+    if (!elemento) { vettore.set(-1, -1, -1, -1); return; }
+    const r = elemento.getBoundingClientRect();
+    vettore.set(
+      (r.left - margine - box.left) / box.width,
+      (box.bottom - r.bottom - margine) / box.height,
+      (r.right + margine - box.left) / box.width,
+      (box.bottom - r.top + margine) / box.height,
+    );
   }
 
   // ridisegna "FISH ATELIER" nella stessa posizione del testo HTML, per mostrarlo chiaro dentro l'acqua
