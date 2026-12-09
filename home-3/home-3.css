@@ -437,3 +437,27 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
   .t3-pilastro::after { display: none; }
   .t3-numeri { gap: var(--space-8); }
 }
+
+/* --- L'Atelier: la foto nitida, incorniciata come l'oblò (filo d'oro staccato), niente sfumatura --- */
+.t3-atelier-foto {
+  -webkit-mask-image: none; mask-image: none;
+  height: min(70svh, 44rem); border-radius: 4px; overflow: hidden; background: var(--velluto);
+  outline: 1px solid var(--oro); outline-offset: 0.9rem;
+  box-shadow: 0 50px 70px -44px rgb(10 26 39 / 0.7);
+}
+.t3-atelier-griglia { gap: var(--space-24); }
+
+/* --- I prodotti: un carosello libero, lo scroll della pagina non si ferma --- */
+.t3-scaffale { height: auto !important; }
+.t3-scaffale-fissa { position: relative; height: 100svh; min-height: 42rem; max-height: 62rem; }
+.t3-scaffale-fila {
+  width: auto; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none;
+  overscroll-behavior-x: contain; cursor: grab; transform: none !important; padding-block: var(--space-8);
+}
+.t3-scaffale-fila::-webkit-scrollbar { display: none; }
+.t3-scaffale-fila.is-trascinata { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.t3-scaffale-fila.is-trascinata .busta, .t3-scaffale-fila .busta img { pointer-events: none; }
+.t3-prodotto { scroll-snap-align: center; }
+/* la prospettiva nel transform della card, non sul contenitore: niente fantasmi nel carosello */
+.t3-prodotto { perspective: none; }
+.t3-prodotto-card { transform: perspective(1100px) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); backface-visibility: hidden; }

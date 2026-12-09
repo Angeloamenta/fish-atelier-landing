@@ -653,7 +653,8 @@ class AcquaTransizione {
 }
 const haWebGL = () => !!document.createElement('canvas').getContext('webgl2');
 
-/* --- I PRODOTTI: la sezione resta ferma, lo scroll fa sfilare le buste ----- */
+/* --- I PRODOTTI: un carosello libero. Si trascina col mouse o si scorre di lato;
+   lo scroll verticale della pagina non viene mai trattenuto ---------------------------- */
 function avviaScaffale() {
   const scaffale = document.querySelector('[data-scaffale]');
   if (!scaffale) return null;
@@ -661,36 +662,51 @@ function avviaScaffale() {
   const banco = scaffale.querySelector('[data-banco]');
   const barra = scaffale.querySelector('[data-scaffale-barra]');
   const carte = [...fila.querySelectorAll('.t3-prodotto-card')];
-  const schermoLargo = matchMedia('(min-width: 861px)');
-  let corsa = 0;
 
-  // l'altezza della sezione è la lunghezza della fila: un pixel di scroll, un pixel di scaffale
-  const misura = () => {
-    if (!schermoLargo.matches) { scaffale.style.height = ''; fila.style.transform = ''; return; }
-    corsa = Math.max(fila.scrollWidth - innerWidth, 0);
-    scaffale.style.height = `${innerHeight + corsa}px`;
-  };
+  // ogni busta si gira e si rimpicciolisce con la distanza dal centro del carosello
   const aggiorna = () => {
-    if (!schermoLargo.matches) return;
-    const p = Math.min(Math.max(-scaffale.getBoundingClientRect().top / Math.max(corsa, 1), 0), 1);
-    fila.style.transform = `translate3d(${-p * corsa}px, 0, 0)`;
-    if (banco) banco.style.transform = `translate3d(${-p * corsa * 0.35}px, 0, 0)`;
+    const corsa = Math.max(fila.scrollWidth - fila.clientWidth, 1);
+    const p = fila.scrollLeft / corsa;
     if (barra) barra.style.setProperty('--avanza', p.toFixed(4));
+    if (banco) banco.style.transform = `translate3d(${(-fila.scrollLeft * 0.35).toFixed(1)}px, 0, 0)`;
     if (riduci) return;
-    // ogni busta si gira e si rimpicciolisce con la distanza dal centro dello schermo
-    const centro = innerWidth / 2;
+    const centro = fila.getBoundingClientRect().left + fila.clientWidth / 2;
     carte.forEach((carta) => {
       const box = carta.getBoundingClientRect();
-      const k = Math.max(-1, Math.min(1, (box.left + box.width / 2 - centro) / (innerWidth * 0.6)));
-      carta.style.setProperty('--ry', `${(-k * 28).toFixed(2)}deg`);
-      carta.style.setProperty('--sc', (1 - Math.abs(k) * 0.2).toFixed(3));
-      carta.style.setProperty('--op', (1 - Math.abs(k) * 0.55).toFixed(3));
-      carta.style.setProperty('--dx', `${(-k * 30).toFixed(1)}px`);
+      const k = Math.max(-1, Math.min(1, (box.left + box.width / 2 - centro) / (fila.clientWidth * 0.6)));
+      carta.style.setProperty('--ry', `${(-k * 26).toFixed(2)}deg`);
+      carta.style.setProperty('--sc', (1 - Math.abs(k) * 0.18).toFixed(3));
+      carta.style.setProperty('--op', (1 - Math.abs(k) * 0.5).toFixed(3));
     });
   };
-  misura();
-  addEventListener('resize', () => { misura(); aggiorna(); });
-  return aggiorna;
+  let inCoda = false;
+  fila.addEventListener('scroll', () => { if (!inCoda) { inCoda = true; requestAnimationFrame(() => { inCoda = false; aggiorna(); }); } }, { passive: true });
+  addEventListener('resize', aggiorna);
+
+  // trascinare col mouse (il dito e il trackpad scorrono già da soli)
+  let partenza = null;
+  let mosso = false;
+  fila.addEventListener('pointerdown', (evento) => {
+    if (evento.pointerType !== 'mouse' || evento.button !== 0) return;
+    partenza = { x: evento.clientX, sinistra: fila.scrollLeft };
+    mosso = false;
+  });
+  addEventListener('pointermove', (evento) => {
+    if (!partenza) return;
+    const dx = evento.clientX - partenza.x;
+    if (!mosso && Math.abs(dx) > 6) { mosso = true; fila.classList.add('is-trascinata'); }
+    if (mosso) fila.scrollLeft = partenza.sinistra - dx;
+  });
+  addEventListener('pointerup', () => {
+    if (!partenza) return;
+    partenza = null;
+    fila.classList.remove('is-trascinata');   // la calamita riporta la busta più vicina al centro
+  });
+  // dopo un trascinamento il clic non deve aprire la scheda
+  fila.addEventListener('click', (evento) => { if (mosso) { evento.preventDefault(); evento.stopPropagation(); mosso = false; } }, true);
+
+  aggiorna();
+  return null;
 }
 
 /* --- L'ATELIER: la sezione resta ferma; materia prima, ricetta, piatto passano con l'acqua --- */

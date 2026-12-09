@@ -226,7 +226,7 @@ page = f'''<!DOCTYPE html>
     <div class="t3-scaffale-fissa">
       <div class="wrap t3-scaffale-testa">
         <h2 class="t3-titolo" id="t3-scaffale-titolo"><span>I prodotti</span> <em>dell'Atelier</em></h2>
-        <p>Diciassette piatti di mare surgelati premium, otto nuovi. Scorrete e passano tutti sul banco; ogni busta ha la sua scheda.</p>
+        <p>Diciassette piatti di mare surgelati premium, otto nuovi. Trascinate o scorrete di lato il banco: ogni busta ha la sua scheda.</p>
       </div>
       <ul class="t3-scaffale-fila" data-scaffale-fila aria-label="Le referenze">
 {PRODOTTI}
@@ -258,11 +258,6 @@ page = f'''<!DOCTYPE html>
               <div class="t3-pilastro-corpo"><p>Dal freezer alla padella, senza scongelare: un piatto curato, in tavola con pochi e semplici passaggi.</p></div>
             </li>
           </ol>
-          <dl class="t3-numeri">
-            <div><dt>Referenze</dt><dd>17</dd></div>
-            <div><dt>Novità</dt><dd>8</dd></div>
-            <div><dt>Dal</dt><dd>1956</dd></div>
-          </dl>
         </div>
         <figure class="t3-atelier-foto" data-piatto aria-hidden="true">
           <img class="is-attiva" src="../assets/img/hero/finestra-gamberi.webp" width="720" height="433" alt="" loading="lazy" decoding="async" data-piatto-img>
