@@ -6,7 +6,7 @@
    ========================================================================== */
 
 /* ritmo verticale unico per tutte le sezioni */
-.t3-problema, .t3-menu, .t3-gamma, .t3-ricette, .t3-qualita, .t3-faq { padding-block: var(--space-24); }
+.t3-problema, .t3-menu, .t3-gamma, .t3-qualita, .t3-faq { padding-block: var(--space-24); }
 .t3-testa { margin-bottom: var(--space-16); }
 
 /* due colonne: titolo a sinistra, testo a destra */
@@ -91,7 +91,7 @@
   .t3-novita { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .t3-problema, .t3-menu, .t3-gamma, .t3-ricette, .t3-qualita, .t3-faq { padding-block: var(--space-16); }
+  .t3-problema, .t3-menu, .t3-gamma, .t3-qualita, .t3-faq { padding-block: var(--space-16); }
   .t3-menu-carta .t3-btn { width: 100%; justify-content: center; }
   .t3-due, .t3-stampa-figura { grid-template-columns: minmax(0, 1fr); }
   .t3-menu { padding-top: 0; }
@@ -461,3 +461,60 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 /* la prospettiva nel transform della card, non sul contenitore: niente fantasmi nel carosello */
 .t3-prodotto { perspective: none; }
 .t3-prodotto-card { transform: perspective(1100px) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); backface-visibility: hidden; }
+
+/* --- RICETTE: l'apertura di "ingredienti e passaggi" allunga la sezione, la foto resta ferma accanto --- */
+.t3-ricette { height: auto; max-height: none; min-height: 100svh; padding: 0; align-items: start; }
+.t3-ricette-foto { position: sticky; top: 0; height: 100svh; min-height: 0; }
+.t3-ricette-testo { min-height: 100svh; }
+
+/* --- DOMANDE: a sinistra il titolo resta fermo; a destra la domanda aperta si riempie d'acqua blu --- */
+.t3-faq-griglia { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
+.t3-faq-testa { position: sticky; top: calc(var(--header-h) + var(--space-12)); display: grid; justify-items: start; gap: var(--space-6); }
+.t3-faq-testa .t3-lead { margin-top: 0; max-width: 26rem; }
+.t3-faq-lista { border-top: 1px solid var(--filo); }
+.t3-faq-voce { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--filo); }
+.t3-faq-voce::before {
+  content: ""; position: absolute; left: -2%; right: -2%; top: -1.6rem; bottom: 0; z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C40 2 80 2 120 12 S200 22 240 12 V24 H0Z' fill='%230A1A27'/%3E%3Cpath d='M0 12 C40 2 80 2 120 12 S200 22 240 12' fill='none' stroke='%23C8B482' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 16rem 1.6rem repeat-x,
+    linear-gradient(var(--velluto), var(--velluto)) 0 1.55rem / 100% 100% no-repeat;
+  transform: translateY(100%);
+  transition: transform 900ms var(--ease-out);
+  animation: t3-onda-valore 6s linear infinite;
+}
+.t3-faq-voce[open]::before { transform: translateY(0); }
+.t3-faq-voce summary {
+  display: grid; grid-template-columns: 3rem minmax(0, 1fr) 2rem; gap: var(--space-4); align-items: baseline;
+  padding: var(--space-6) var(--space-6) var(--space-6) var(--space-4); list-style: none; cursor: pointer; min-height: 0;
+}
+.t3-faq-voce summary::-webkit-details-marker { display: none; }
+.t3-faq-voce summary::after { content: none; }
+.t3-faq-n { font-size: var(--fs-17); font-style: italic; color: var(--oro-testo); font-variant-numeric: lining-nums; transition: color 500ms var(--ease-out); }
+.t3-faq-voce summary h3 { font-weight: 400; font-size: clamp(1.4rem, 2vw, 2rem); line-height: 1.1; color: var(--inchiostro); transition: color 500ms var(--ease-out), translate 500ms var(--ease-out); }
+.t3-faq-segno { position: relative; align-self: center; width: 1.1rem; height: 1.1rem; }
+.t3-faq-segno::before, .t3-faq-segno::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--oro-testo); transition: rotate 500ms var(--ease-out), background-color 500ms; }
+.t3-faq-segno::after { rotate: 90deg; }
+.t3-faq-voce[open] .t3-faq-segno::after { rotate: 0deg; }
+.t3-faq-voce[open] .t3-faq-segno::before, .t3-faq-voce[open] .t3-faq-segno::after { background: var(--oro-chiaro); }
+.t3-faq-voce[open] .t3-faq-n { color: var(--oro-chiaro); }
+.t3-faq-voce[open] summary h3 { color: var(--carta); }
+.t3-faq-risposta { padding: 0 var(--space-12) var(--space-8) calc(3rem + var(--space-8)); }
+.t3-faq-risposta p { max-width: 38rem; padding: 0; font-size: var(--fs-21); line-height: 1.5; color: var(--nebbia); }
+@media (hover: hover) and (pointer: fine) {
+  .t3-faq-voce:not([open]):hover::before { transform: translateY(calc(100% - 0.9rem)); }
+  .t3-faq-voce:not([open]):hover summary h3 { translate: 0.4rem 0; }
+}
+/* l'apertura scorre in altezza dove il browser lo sa fare */
+@supports (interpolate-size: allow-keywords) {
+  .t3-faq-lista { interpolate-size: allow-keywords; }
+  .t3-faq-voce::details-content { block-size: 0; overflow: clip; transition: block-size 600ms var(--ease-out), content-visibility 600ms allow-discrete; }
+  .t3-faq-voce[open]::details-content { block-size: auto; }
+}
+@media (max-width: 860px) {
+  .t3-faq-griglia { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .t3-faq-testa { position: static; }
+  .t3-faq-voce summary { grid-template-columns: 2.2rem minmax(0, 1fr) 1.2rem; padding-inline: var(--space-2); }
+  .t3-faq-risposta { padding: 0 var(--space-4) var(--space-6) calc(2.2rem + var(--space-6)); }
+}
+@media (prefers-reduced-motion: reduce) { .t3-faq-voce::before { animation: none; transition: none; } }
+@media (max-width: 860px) { .t3-ricette-testo { min-height: 0; } .t3-ricette { min-height: 0; } }

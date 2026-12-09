@@ -131,10 +131,10 @@ FAQ = [
      "Compilate il modulo qui sotto con il nome dell'azienda e cosa vi interessa: campionatura delle novità, "
      "listino o incontro con il commerciale. Vi risponde direttamente il referente commerciale."),
 ]
-faq_html = "\n".join(f'''        <details class="t3-faq-voce">
-          <summary><h3>{q}</h3></summary>
-          <p>{a}</p>
-        </details>''' for q, a in FAQ)
+faq_html = "\n".join(f'''        <details class="t3-faq-voce" name="domande"{" open" if k == 0 else ""}>
+          <summary><span class="t3-faq-n">{k + 1:02d}</span><h3>{q}</h3><span class="t3-faq-segno" aria-hidden="true"></span></summary>
+          <div class="t3-faq-risposta"><p>{a}</p></div>
+        </details>''' for k, (q, a) in enumerate(FAQ))
 
 schema = [
     {"@context": "https://schema.org", "@type": "Brand", "name": "Fish Atelier",
@@ -270,9 +270,13 @@ page = f'''<!DOCTYPE html>
 
 {VALORI}{RICETTE_BLOCCO}  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
   <section class="t3-faq" id="domande" aria-labelledby="t3-faq-titolo">
-    <div class="wrap t3-due">
-      <h2 class="t3-titolo" id="t3-faq-titolo"><span>Domande</span> <em>sui piatti di mare surgelati</em></h2>
-      <div class="t3-faq-lista">
+    <div class="wrap t3-faq-griglia">
+      <div class="t3-faq-testa">
+        <h2 class="t3-titolo" id="t3-faq-titolo"><span>Domande</span> <em>frequenti</em></h2>
+        <p class="t3-lead">Le risposte che cercano più spesso insegne e ristorazione sui nostri piatti di mare surgelati. Per tutto il resto, scriveteci.</p>
+        <a class="btn btn--pieno t3-btn" href="#richiesta">Contattaci</a>
+      </div>
+      <div class="t3-faq-lista" data-faq>
 {faq_html}
       </div>
     </div>
