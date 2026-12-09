@@ -716,6 +716,8 @@ function avviaPiatto() {
   const foto = scena.querySelector('[data-piatto]');
   const immagini = [...scena.querySelectorAll('[data-piatto-img]')];
   const pilastri = [...scena.querySelectorAll('[data-fase]')];
+  const anello = scena.querySelector('[data-anello-atelier]');
+  const voci = [...scena.querySelectorAll('[data-anello-voce]')];
   const limita = (v) => Math.min(Math.max(v, 0), 1);
   let acqua = null;
   if (!riduci && haWebGL()) {
@@ -735,6 +737,9 @@ function avviaPiatto() {
     const attivo = t < 0.5 ? 0 : t < 1.5 ? 1 : 2;
     immagini.forEach((img, i) => img.classList.toggle('is-attiva', i === attivo));
     pilastri.forEach((voce, i) => voce.classList.toggle('is-attiva', i === attivo));
+    // l'anello porta in alto il tempo attivo (un terzo di giro per ognuno)
+    voci.forEach((voce, i) => voce.classList.toggle('is-attiva', i === attivo));
+    if (anello) anello.style.setProperty('--giro-atelier', `${-attivo * 120}deg`);
   };
   return aggiorna;
 }

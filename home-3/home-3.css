@@ -517,3 +517,22 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .t3-faq-voce::before { animation: none; transition: none; } }
 @media (max-width: 860px) { .t3-ricette-testo { min-height: 0; } .t3-ricette { min-height: 0; } }
+
+/* --- L'Atelier: l'oblò. La foto in un cerchio con il bordo d'oro; attorno, l'anello con
+   i tre tempi gira e porta in alto quello che si sta leggendo --- */
+.t3-atelier-oblo { position: relative; justify-self: center; width: min(74svh, 46vw); aspect-ratio: 1; }
+.t3-atelier-foto {
+  position: absolute; inset: 11%; height: auto; margin: 0; border-radius: 50%; overflow: hidden; background: var(--velluto);
+  outline: none; box-shadow: 0 50px 70px -40px rgb(10 26 39 / 0.75);
+  -webkit-mask-image: none; mask-image: none;
+}
+.t3-atelier-anello { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; rotate: var(--giro-atelier, 0deg); transition: rotate 1400ms var(--ease-io); }
+.t3-atelier-bordo { fill: none; stroke: var(--oro); stroke-width: 0.35; }
+.t3-atelier-anello text { font-size: 7px; letter-spacing: 0.22em; text-transform: uppercase; }
+.t3-atelier-anello textPath { fill: rgb(143 124 79 / 0.45); transition: fill 600ms ease; }
+.t3-atelier-anello textPath.is-attiva { fill: var(--inchiostro); }
+@media (max-width: 860px) {
+  .t3-atelier-oblo { order: -1; width: min(86vw, 26rem); }
+  .t3-atelier-foto { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .t3-atelier-anello { transition: none; } }
