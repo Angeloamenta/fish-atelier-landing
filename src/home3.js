@@ -827,8 +827,8 @@ avviaScorrimento([avviaScaffale(), avviaPiatto()]);
 avviaRicette();
 avviaValori();
 avviaLoader()
-  .then(() => aspetta(riduci ? 0 : 1300))                       // il tempo di leggere FISH ATELIER
-  .then(() => { document.querySelector(SELECTORS.hero)?.classList.add('is-cresciuta'); return aspetta(riduci ? 0 : 1400); })
+  .then(() => aspetta(riduci ? 0 : 1500))                       // il tempo di leggere FISH ATELIER, poi arriva la busta
+  .then(() => { document.querySelector(SELECTORS.hero)?.classList.add('is-cresciuta'); return aspetta(riduci ? 0 : 1600); })
   .then(avviaFluido);
 
 /* --- header che si stacca dal fondo e grazie dopo l'invio del modulo ------ */
