@@ -166,7 +166,12 @@ page = f'''<!DOCTYPE html>
   <meta property="og:image" content="{URL.replace("home-3/", "assets/img/hero/oblo-piena-1200.webp")}">
   <meta name="theme-color" content="#EFEEDE">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2300314F'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23C8B482' stroke-width='2'/%3E%3C/svg%3E">
-  <script>document.documentElement.classList.add('js', 'is-caricando');</script>
+  <script>
+    // il loader: la pagina parte dall'alto e non scorre finché il marchio non è al suo posto (al massimo 5 s)
+    document.documentElement.classList.add('js', 'is-caricando');
+    if ('scrollRestoration' in history && !location.hash) {{ history.scrollRestoration = 'manual'; scrollTo(0, 0); }}
+    setTimeout(function () {{ document.documentElement.classList.remove('is-caricando'); }}, 5000);
+  </script>
   <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/img/logo-fa.webp" as="image">

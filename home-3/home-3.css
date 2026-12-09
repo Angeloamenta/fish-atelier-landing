@@ -536,3 +536,7 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
   .t3-atelier-foto { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .t3-atelier-anello { transition: none; } }
+
+/* durante il loader la pagina non scorre */
+html.is-caricando, html.is-caricando body { overflow: hidden; overscroll-behavior: none; }
+html.js .t3-loader { touch-action: none; }
