@@ -501,7 +501,6 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 .t3-faq-risposta { padding: 0 var(--space-12) var(--space-8) calc(3rem + var(--space-8)); }
 .t3-faq-risposta p { max-width: 38rem; padding: 0; font-size: var(--fs-21); line-height: 1.5; color: var(--nebbia); }
 @media (hover: hover) and (pointer: fine) {
-  .t3-faq-voce:not([open]):hover::before { transform: translateY(calc(100% - 0.9rem)); }
   .t3-faq-voce:not([open]):hover summary h3 { translate: 0.4rem 0; }
 }
 /* l'apertura scorre in altezza dove il browser lo sa fare */
