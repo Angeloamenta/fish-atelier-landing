@@ -427,7 +427,6 @@ page = f'''<!doctype html>
         <p class="referenza-stato" data-scheda-stato></p>
         <h3 class="scheda-titolo" id="scheda-titolo" data-scheda-titolo></h3>
         <div data-scheda-voci></div>
-        <a class="btn btn--pieno" href="#buyer" data-scheda-cta>Richiedi un campione</a>
       </div>
     </div>
     <button class="scheda-chiudi" type="button" data-chiudi aria-label="Chiudi la scheda"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>

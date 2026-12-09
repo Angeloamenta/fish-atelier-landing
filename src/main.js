@@ -281,7 +281,6 @@ function setupProductDialog() {
   const statusSlot = dialog.querySelector('[data-scheda-stato]');
   const titleSlot = dialog.querySelector('[data-scheda-titolo]');
   const entriesSlot = dialog.querySelector('[data-scheda-voci]');
-  const sampleLink = dialog.querySelector('[data-scheda-cta]');
 
   openCard = (card) => {
     const pack = card.querySelector('.busta').cloneNode(true);
@@ -312,18 +311,6 @@ function setupProductDialog() {
   dialog.querySelector('[data-chiudi]').addEventListener('click', () => dialog.close());
   // clic sul fondo scuro: chiude
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-  // "Chiedi un campione": chiude, porta al form e preseleziona la richiesta giusta
-  sampleLink.addEventListener('click', (event) => {
-    event.preventDefault();
-    dialog.close();
-    const choice = document.querySelector('input[name="richiesta"][value="campioni"]');
-    if (choice) choice.checked = true;
-    const message = document.querySelector('#f-msg');
-    if (message && !message.value) message.value = `Vorrei ricevere un campione di: ${titleSlot.textContent}.`;
-    const target = document.querySelector('#buyer');
-    if (lenis) lenis.scrollTo(target, { duration: 1.4 });
-    else target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-  });
 }
 
 /* ==========================================================================

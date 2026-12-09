@@ -467,14 +467,6 @@ function avviaProdotti() {
   }));
   dialog.querySelector('[data-chiudi]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (evento) => { if (evento.target === dialog) dialog.close(); });
-  // "Richiedi un campione": chiude, porta al modulo e scrive già la richiesta
-  dialog.querySelector('[data-scheda-cta]').addEventListener('click', (evento) => {
-    evento.preventDefault();
-    dialog.close();
-    const scelta = document.querySelector('#f-richiesta');
-    if (scelta) scelta.value = 'Campionatura delle novità';
-    document.querySelector('#richiesta').scrollIntoView({ behavior: riduci ? 'auto' : 'smooth' });
-  });
 }
 
 /* ==========================================================================
