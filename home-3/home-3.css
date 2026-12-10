@@ -711,7 +711,14 @@ html.js .t3-loader { touch-action: none; }
 .t3-hero { --fs-scritta: clamp(5rem, 13.6vw, 15rem); }
 .t3-scritta { font-size: var(--fs-scritta); top: 31%; }
 .t3-hero-testo { z-index: auto; }
-@media (min-width: 861px) { .t3-hero-testo { top: var(--asse); width: min(24rem, calc(50% - min(22svh, 13vw) - 3rem)); } }
+/* centrato sull'asse senza transform: un transform chiuderebbe il pulsante sotto l'acqua */
+@media (min-width: 861px) {
+  .t3-hero-testo {
+    top: calc(var(--asse) * 2 - 100%); bottom: 0; transform: none;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    width: min(24rem, calc(50% - min(22svh, 13vw) - 3rem));
+  }
+}
 .t3-hero-cta { position: relative; z-index: 4; display: inline-flex; margin-top: var(--space-6); }
 .t3-hero-ingredienti {
   position: absolute; right: 0; top: var(--asse); z-index: 2; transform: translateY(-50%);
@@ -731,3 +738,8 @@ html.is-caricando .t3-aneto { opacity: 0; }
   .t3-hero-ingredienti { top: 53%; width: min(18svh, 32vw); }
   .t3-hero-cta { margin-top: var(--space-4); }
 }
+
+/* --- 10/12 (c): ingredienti e aneto restano sopra l'inchiostro; il pulsante ha un filo d'oro
+   che lo stacca anche quando sotto passa il blu --- */
+.t3-hero-ingredienti, .t3-aneto { z-index: 4; }
+.t3-hero-cta { box-shadow: 0 0 0 1px rgb(200 180 130 / 0.7); }

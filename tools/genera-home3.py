@@ -212,8 +212,8 @@ page = f'''<!DOCTYPE html>
 
   <!-- ============ HERO: la busta al centro, il nome grande dietro; il cursore scopre il piatto pronto ============ -->
   <section class="t3-hero" data-fluido aria-labelledby="t3-h1">
-    <img class="t3-aneto t3-aneto--sx" src="../assets/img/hero/aneto.webp" width="216" height="258" alt="" aria-hidden="true" decoding="async">
-    <img class="t3-aneto t3-aneto--dx" src="../assets/img/hero/aneto.webp" width="216" height="258" alt="" aria-hidden="true" decoding="async">
+    <img class="t3-aneto t3-aneto--sx" src="../assets/img/hero/aneto.webp" width="215" height="251" alt="" aria-hidden="true" decoding="async">
+    <img class="t3-aneto t3-aneto--dx" src="../assets/img/hero/aneto.webp" width="215" height="251" alt="" aria-hidden="true" decoding="async">
     <p class="t3-scritta" data-fluido-scritta aria-hidden="true"><span data-riga>FISH<span class="t3-base" data-base></span></span> <span data-riga>ATELIER<span class="t3-base" data-base></span></span></p>
     <div class="t3-busta-box">
       <img class="t3-busta" data-fluido-busta src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="Busta di gamberi sgusciati Fish Atelier: piatti di mare surgelati premium con il prodotto visibile dalle finestre" fetchpriority="high">
@@ -225,7 +225,7 @@ page = f'''<!DOCTYPE html>
         <p class="t3-hero-lead">Materia prima selezionata e ricette pensate da chi lavora in cucina: dalla busta alla padella, un piatto da ristorante con pochi passaggi.</p>
         <a class="btn btn--pieno t3-hero-cta" href="#richiesta">Contattaci</a>
       </div>
-      <img class="t3-hero-ingredienti" src="../assets/img/hero/ingredienti.webp" width="640" height="595" alt="Gli ingredienti di una ricetta Fish Atelier: salmone, limone, olio, pepe rosa, sale e aneto" loading="eager" decoding="async">
+      <img class="t3-hero-ingredienti" src="../assets/img/hero/ingredienti.webp" width="637" height="594" alt="Gli ingredienti di una ricetta Fish Atelier: salmone, limone, olio, pepe rosa, sale e aneto" loading="eager" decoding="async">
     </div>
   </section>
 
