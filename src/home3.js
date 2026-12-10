@@ -28,7 +28,7 @@ const SELECTORS = {
 const PIATTO_SRC = '../assets/img/hero/oblo-piena-1200.webp';
 // nella foto il centro del piatto sta al 50% in orizzontale e al 28% dal basso
 const PIATTO_FUOCO = new Vector2(0.5, 0.28);
-const SIM_LATO = 256;            // risoluzione della simulazione: la scia è morbida, non serve di più
+const SIM_LATO = 384;            // risoluzione della simulazione: abbastanza per un bordo netto
 const COLORI = {                 // sRGB grezzo: lo shader non converte lo spazio colore
   velluto: new Vector3(10 / 255, 26 / 255, 39 / 255),
   carta: new Vector3(239 / 255, 238 / 255, 222 / 255),
@@ -102,28 +102,28 @@ const SIM_FRAGMENT = /* glsl */ `
     vec2 scala = vec2(uAspetto, 1.0);
     vec4 qui = texture(uPrev, vUv);
     // l'acqua si muove con la sua velocità e con un vortice lento: il bordo ondeggia anche da fermo
-    vec2 vortice = curl(vUv * scala * 1.6 + uTempo * 0.06) * 0.0016;
-    vec2 indietro = vUv - qui.gb * uDt * 1.6 - vortice;
+    vec2 vortice = curl(vUv * scala * 1.6 + uTempo * 0.06) * 0.0022;
+    vec2 indietro = vUv - qui.gb * uDt * 2.0 - vortice;
     vec4 campo = texture(uPrev, indietro);
     // diffusione: la media dei vicini ammorbidisce il fronte come una goccia che si allarga
     vec4 vicini = (texture(uPrev, indietro + vec2(uTexel.x, 0.0)) + texture(uPrev, indietro - vec2(uTexel.x, 0.0))
                  + texture(uPrev, indietro + vec2(0.0, uTexel.y)) + texture(uPrev, indietro - vec2(0.0, uTexel.y))) * 0.25;
-    campo = mix(campo, vicini, 0.45);
+    campo = mix(campo, vicini, 0.12);   // poca diffusione: le forme restano nette
 
-    float densita = campo.r * pow(0.975, uDt * 60.0);
-    vec2 velocita = campo.gb * pow(0.965, uDt * 60.0);
+    float densita = campo.r * pow(0.989, uDt * 60.0);     // la scia resta un paio di secondi
+    vec2 velocita = campo.gb * pow(0.975, uDt * 60.0);
 
     float d = distanzaSegmento(vUv * scala, uMousePrev * scala, uMouse * scala);
     float pennello = exp(-(d * d) / (uRaggio * uRaggio));
-    densita += pennello * uForza * 0.6;
-    velocita += (uMouse - uMousePrev) * pennello * 9.0 * uForza;
+    densita += pennello * uForza * 0.85;
+    velocita += (uMouse - uMousePrev) * pennello * 11.0 * uForza;
 
     gl_FragColor = vec4(min(densita, 1.6), velocita, 1.0);
   }
 `;
 
-// la composizione: dentro l'acqua il piatto, visto come attraverso una lente d'acqua;
-// sul bordo un riflesso chiaro (luce dall'alto a sinistra), un'ombra sottile e un alone d'oro molto sfumato
+// la composizione: dove passa il cursore la foto del piatto appare con un bordo netto;
+// la forma viene trascinata dal fluido e, mentre l'inchiostro si consuma, si sbriciola nella grana
 const MOSTRA_FRAGMENT = /* glsl */ `
   precision highp float;
   uniform sampler2D uSim;
@@ -137,6 +137,7 @@ const MOSTRA_FRAGMENT = /* glsl */ `
   uniform vec4 uRiparoA;       // uv (x0, y0, x1, y1): il blocco del titolo a sinistra, l'acqua non lo copre
   uniform vec4 uRiparoB;       // uv: l'oblò a destra
   uniform vec2 uMorbido;       // uv: quanto sfuma il bordo dei ripari
+  uniform float uTesta;        // uv dal basso: sopra questa linea c'è l'header, l'acqua si ferma prima
   uniform vec2 uTexel;         // passo della simulazione per il gradiente
   uniform vec3 uVelluto;
   uniform vec3 uCarta;
@@ -151,59 +152,40 @@ const MOSTRA_FRAGMENT = /* glsl */ `
     return dentro.x * dentro.y;
   }
 
-  float altezza(vec2 uv, float rumore) {
-    float libero = (1.0 - riparo(uv, uRiparoA)) * (1.0 - riparo(uv, uRiparoB));
-    return (texture(uSim, uv).r + rumore) * smoothstep(uPiede, uPiede + 0.12, uv.y) * libero;
-  }
-
   void main() {
     vec2 px = vUv * uRisoluzione;
     vec2 q = px / uRisoluzione.y;
-    float rumore = (snoise(q * 2.6 + vec2(0.0, uTempo * 0.1)) * 0.6 + snoise(q * 7.0 - uTempo * 0.15) * 0.25) * 0.12;
     vec4 sim = texture(uSim, vUv);
-    float campo = altezza(vUv, rumore);
 
-    // la superficie dell'acqua: il gradiente del campo è la sua pendenza
-    vec2 passo = uTexel * 2.0;
-    float dx = altezza(vUv + vec2(passo.x, 0.0), rumore) - altezza(vUv - vec2(passo.x, 0.0), rumore);
-    float dy = altezza(vUv + vec2(0.0, passo.y), rumore) - altezza(vUv - vec2(0.0, passo.y), rumore);
-    vec3 normale = normalize(vec3(-dx * 6.0, -dy * 6.0, 1.0));
+    // dove l'acqua non entra: i testi a sinistra, l'oblò, la fascia in basso
+    float libero = (1.0 - riparo(vUv, uRiparoA)) * (1.0 - riparo(vUv, uRiparoB)) * smoothstep(uPiede, uPiede + 0.12, vUv.y)
+                 * (1.0 - smoothstep(uTesta - 0.08, uTesta, vUv.y));
+    float inchiostro = sim.r * libero;
 
-    float svela = smoothstep(0.33, 0.39, campo);
-    float bordo = smoothstep(0.26, 0.36, campo) * (1.0 - smoothstep(0.42, 0.62, campo));
+    // grana a tre scale: finché l'inchiostro è pieno il bordo è netto,
+    // quando si consuma la soglia mangia prima i punti "bassi" e la forma si sbriciola
+    float grana = snoise(q * 3.2 + uTempo * 0.05) * 0.55 + snoise(q * 9.0 - uTempo * 0.08) * 0.3 + snoise(q * 24.0) * 0.15;
+    float campo = inchiostro + grana * 0.17 * (1.0 - smoothstep(0.7, 1.3, inchiostro));
 
-    // rifrazione: sul bordo la lente piega la foto; dentro ondeggia appena con la velocità
-    vec2 uvPiatto = (px - uCentro) / uLato + 0.5 + normale.xy * 0.07 + sim.gb * 0.035;
+    // bordo netto, antialias di un pixel e mezzo
+    const float SOGLIA = 0.42;
+    float aa = fwidth(campo) * 1.5 + 1e-4;
+    float svela = smoothstep(SOGLIA - aa, SOGLIA + aa, campo);
+    // un fantasma appena visibile della foto attorno alla forma, come una traccia che resta
+    float fantasma = smoothstep(0.1, SOGLIA, campo) * (1.0 - svela) * 0.05;
+
+    // la foto si trascina appena con la velocità del fluido
+    vec2 uvPiatto = (px - uCentro) / uLato + 0.5 - sim.gb * 0.018;
     vec3 piatto = texture(uPiatto, uvPiatto).rgb;
     float dentro = smoothstep(0.0, 0.1, uvPiatto.x) * smoothstep(1.0, 0.9, uvPiatto.x)
                  * smoothstep(0.0, 0.1, uvPiatto.y) * smoothstep(1.0, 0.9, uvPiatto.y);
     piatto = mix(uVelluto, piatto, dentro);
 
-    // caustiche: la luce che passa nell'acqua disegna reti chiare che si muovono
-    float caustica = pow(1.0 - abs(snoise(q * 5.0 + normale.xy * 2.0 + uTempo * 0.25)), 6.0);
-    piatto += caustica * 0.05;
-
-    float scritta = texture(uScritta, vUv + normale.xy * 0.02).a;
+    // dentro la forma il nome resta leggibile, in chiaro
+    float scritta = texture(uScritta, vUv).a;
     vec3 colore = mix(piatto, uCarta, scritta * 0.9);
 
-    // riflesso e ombra del menisco
-    vec3 luce = normalize(vec3(-0.45, 0.55, 0.7));
-    float riflesso = pow(max(dot(normale, luce), 0.0), 24.0) * bordo;
-    float ombra = max(dot(normale.xy, vec2(0.45, -0.55)), 0.0) * bordo;
-    colore = mix(colore, vec3(1.0), riflesso * 0.75);
-
-    // un alone d'oro molto sfumato attorno all'acqua, che si spegne verso fuori
-    float alone = smoothstep(0.06, 0.36, campo) * (1.0 - svela);
-    // dentro, appena sotto il bordo, un velo d'oro che sfuma verso il centro
-    float veloOro = smoothstep(0.62, 0.36, campo) * svela;
-    colore = mix(colore, uOro, veloOro * 0.22);
-
-    float aOro = alone * alone * 0.32;
-    float aOmbra = ombra * 0.3 * (1.0 - svela);
-    float aRiflesso = riflesso * 0.6 * (1.0 - svela);
-    float resto = 1.0 - svela;
-    vec3 rgb = colore * svela + vec3(1.0) * aRiflesso + uInchiostro * aOmbra * (1.0 - aOro) + uOro * aOro * resto;
-    gl_FragColor = vec4(rgb, svela + min(aRiflesso + aOmbra + aOro * resto, 1.0 - svela));
+    gl_FragColor = vec4(colore * svela + piatto * fantasma, svela + fantasma);
   }
 `;
 
@@ -253,7 +235,7 @@ export class FluidReveal {
         uSim: { value: null }, uPiatto: { value: null }, uScritta: { value: this.scrittaTex },
         uRisoluzione: { value: new Vector2() }, uCentro: { value: new Vector2() }, uLato: { value: 1 },
         uTempo: { value: 0 }, uPiede: { value: 0.16 },
-        uRiparoA: { value: new Vector4(-1, -1, -1, -1) }, uRiparoB: { value: new Vector4(-1, -1, -1, -1) }, uMorbido: { value: new Vector2(0.04, 0.06) },
+        uRiparoA: { value: new Vector4(-1, -1, -1, -1) }, uRiparoB: { value: new Vector4(-1, -1, -1, -1) }, uMorbido: { value: new Vector2(0.04, 0.06) }, uTesta: { value: 1 },
         uTexel: { value: new Vector2(1 / SIM_LATO, 1 / SIM_LATO) },
         uVelluto: { value: COLORI.velluto }, uCarta: { value: COLORI.carta }, uInchiostro: { value: COLORI.inchiostro }, uOro: { value: COLORI.oro },
       },
@@ -347,7 +329,7 @@ export class FluidReveal {
     const m = this.mostraMat.uniforms;
     m.uRisoluzione.value.set(box.width * dpr, box.height * dpr);
     this.simMat.uniforms.uAspetto.value = box.width / box.height;
-    this.simMat.uniforms.uRaggio.value = box.width < 700 ? 0.085 : 0.1;
+    this.simMat.uniforms.uRaggio.value = box.width < 700 ? 0.09 : 0.11;
 
     // il piatto si centra dove sta la busta, grande una volta e mezza la busta
     const busta = this.busta.getBoundingClientRect();
@@ -361,6 +343,8 @@ export class FluidReveal {
     this.impostaRiparo(m.uRiparoA.value, this.hero.querySelector(SELECTORS.riparoTesto), box, 20);
     this.impostaRiparo(m.uRiparoB.value, this.hero.querySelector(SELECTORS.riparoOblo), box, 10);
     m.uMorbido.value.set(56 / box.width, 56 / box.height);
+    const testa = document.querySelector('.site-header');
+    m.uTesta.value = testa ? 1 - Math.max(0, testa.getBoundingClientRect().bottom - box.top) / box.height : 1;
     this.disegnaScritta();
   }
 

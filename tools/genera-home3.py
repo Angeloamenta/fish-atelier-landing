@@ -219,7 +219,7 @@ page = f'''<!DOCTYPE html>
     <p class="t3-hint" data-fluido-hint aria-hidden="true"><span class="t3-hint-mouse">Passate il cursore sulla busta: ecco il piatto</span><span class="t3-hint-tocco">Toccate la busta: ecco il piatto</span></p>
     <div class="wrap t3-hero-piede">
       <div class="t3-hero-testo">
-        <h1 class="t3-h1" id="t3-h1"><span class="t3-h1-marchio">Fish Atelier</span> <span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">da ristorante, in pochi minuti</em></h1>
+        <h1 class="t3-h1" id="t3-h1"><span class="visually-hidden">Fish Atelier: </span><span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">da ristorante, in pochi minuti</em></h1>
         <p class="t3-hero-lead">Materia prima selezionata e ricette pensate da chi lavora in cucina: dalla busta alla padella, un piatto da ristorante con pochi passaggi.</p>
         <a class="t3-link t3-hero-link" href="#gamma">Scoprite i prodotti</a>
       </div>
