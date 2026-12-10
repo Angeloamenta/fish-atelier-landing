@@ -1,0 +1,384 @@
+"""Genera home-4/index.html: home-3 rivista con il feedback del cliente del 10/12
+(menu a sinistra e Contattaci a destra, niente macchia nella hero, sigillo Top Quality,
+tracciabilità e sostenibilità, contatti di Comavicola senza modulo, testi dal profilo di marca).
+Usa gli stessi dati della home (referenze, schede, ricette) leggendoli da genera-index.py,
+così una referenza o una ricetta si cambia in un posto solo.
+Pagina leggera: niente three.js, niente GSAP; il CSS è quello del sito più home-3/home-3.css."""
+import html as H
+import json
+import pathlib
+import re
+
+RADICE = pathlib.Path(__file__).resolve().parent.parent
+sorgente = (RADICE / "tools" / "genera-index.py").read_text()
+dati = {}
+exec(sorgente[: sorgente.index("MOSTRA_ARCHIVIO")], dati)  # solo dati e funzioni, non la pagina
+NOVITA, IN_GAMMA, SCHEDE, RICETTE = dati["NOVITA"], dati["IN_GAMMA"], dati["SCHEDE"], dati["RICETTE"]
+pack, ricette_menu = dati["pack"], dati["ricette_menu"]
+
+HOME = (RADICE / "index.html").read_text()
+
+
+def dalla_home(inizio, fine):
+    """Un pezzo della home, da un commento-marcatore al successivo: così le sezioni restano identiche."""
+    a = HOME.index(inizio)
+    b = HOME.index(fine, a)
+    return HOME[a:b].replace('href="#buyer"', 'href="#contatti"')
+
+
+DIALOG = dalla_home('  <dialog class="scheda"', "  <!-- ============ LE RICETTE")
+VALORI = dalla_home("  <!-- ============ VALORI", "  <!-- ============ BUYER")
+VALORI = VALORI.replace('<h2 class="marchio valore-titolo" id="valore-title"><span class="marchio-grande">I valori</span><em class="marchio-piccolo">dell\'Atelier</em></h2>',
+                        '<h2 class="t3-titolo" id="valore-title"><span>I valori</span> <em>dell\'Atelier</em></h2>')
+assert 't3-titolo' in VALORI
+VALORI = VALORI.replace("<p>Materia prima scelta, ricette da ristorante. Si sceglie prima di cucinare, si riconosce quando si serve.</p>",
+                        "<p>Una selezione premium di specialità di mare, dal gambero rosso di Sicilia alle code di gambero, dal salmone al polpo.</p>")
+VALORI = VALORI.replace("<p>Un'esperienza gastronomica curata, da portare in tavola con pochi e semplici passaggi.</p>",
+                        "<p>Gamberi già sgusciati, polpo già cotto e preparati per risotto tolgono passaggi in cucina. Per le referenze a cottura rapida bastano da 5 a 9 minuti.</p>")
+assert "dal salmone al polpo" in VALORI and "da 5 a 9 minuti" in VALORI
+RICETTE_TITOLI = dati["RICETTE_TITOLI"]
+
+
+def sorgente_ricetta(sorgente):
+    if sorgente.startswith("img:"):
+        return f"assets/img/ricette/{sorgente[4:]}.webp"
+    nome = sorgente.split(":")[1]
+    return {"tagliolini": "assets/img/foto/tagliolini-1400.webp", "paccheri": "assets/img/foto/paccheri-1856.webp"}[nome]
+
+
+def riga_ricetta(i, r):
+    sorgente, rubrica, titolo, tempo, persone, referenza, ingredienti, passi = r
+    nome, seconda, racconto = RICETTE_TITOLI[titolo]
+    voci = "\n".join(f"                  <li>{H.escape(x)}</li>" for x in passi)
+    attiva = " is-attiva" if i == 0 else ""
+    return f"""          <li class="t3-ric{attiva}" data-ric="{i}">
+            <button class="t3-ric-testa" type="button" aria-controls="t3-ric-{i}">
+              <span class="t3-ric-minuti"><span>{tempo.replace(" min", "")}</span>min</span>
+              <span class="t3-ric-nome"><span class="t3-ric-tondo">{nome}</span> <em>{seconda}</em></span>
+            </button>
+            <div class="t3-ric-corpo" id="t3-ric-{i}"><div class="t3-ric-dentro">
+              <img class="t3-ric-foto-mobile" src="{sorgente_ricetta(sorgente)}" alt="" loading="lazy" decoding="async">
+              <p>{racconto} Con {referenza}, per {persone}.</p>
+              <details class="menu-dettagli">
+                <summary>Ingredienti e passaggi</summary>
+                <p class="ricetta-ingredienti">{H.escape(ingredienti)}</p>
+                <ol class="ricetta-passi">
+{voci}
+                </ol>
+              </details>
+            </div></div>
+          </li>"""
+
+
+RICETTE_BLOCCO = f"""  <!-- ============ LE RICETTE: su velluto, la foto a tutta altezza cambia con l'acqua ============ -->
+  <section class="t3-ricette tema-scuro" id="ricette" aria-labelledby="ricette-title" data-ricette data-tema="scuro">
+    <div class="t3-ricette-foto" aria-hidden="true" data-ricette-foto>
+{chr(10).join(f'      <img class="t3-ricette-img{" is-attiva" if i == 0 else ""}" src="{sorgente_ricetta(r[0])}" alt="" loading="lazy" decoding="async" data-ricette-img>' for i, r in enumerate(RICETTE))}
+    </div>
+    <div class="t3-ricette-testo">
+      <h2 class="t3-titolo" id="ricette-title"><span>Le ricette</span></h2>
+      <p class="t3-ricette-lead">Sei piatti con le nostre referenze, quasi tutti pronti in meno di dieci minuti.</p>
+      <ol class="t3-ric-lista" data-ric-lista>
+{chr(10).join(riga_ricetta(i, r) for i, r in enumerate(RICETTE))}
+      </ol>
+    </div>
+  </section>
+
+"""
+
+def scheda_voci(nome, incisione, tinta, gruppo, formati):
+    """Le voci della scheda prodotto, prese dalla card della home (solo i dati veri)."""
+    card = dati["scheda"](0, nome, incisione, tinta, gruppo, formati)
+    return re.search(r'<dl class="scheda-voci">.*?</dl>', card, re.S).group(0)
+
+
+def prodotto(nome, incisione, tinta, gruppo, formati=()):
+    stato = "Novità" if gruppo == "novita" else "Già in gamma"
+    return f"""          <li class="t3-prodotto" data-prodotto style="--tinta:{tinta}">
+            <article class="referenza-card t3-prodotto-card">
+              {pack(nome, incisione, tinta, " busta--card")}
+              <h3 class="referenza-nome t3-prodotto-nome">{nome}</h3>
+              <p class="referenza-stato referenza-stato--{gruppo}">{stato}</p>
+              <details class="referenza-scheda" data-scheda>
+                <summary>Scheda prodotto</summary>
+                {scheda_voci(nome, incisione, tinta, gruppo, list(formati))}
+              </details>
+            </article>
+          </li>"""
+
+
+PRODOTTI = "\n".join([prodotto(n, i, t, "novita") for n, i, t in NOVITA] + [prodotto(n, i, t, "gamma", f) for n, i, t, f in IN_GAMMA])
+
+URL = "https://polite-narwhal-61a165.netlify.app/home-4/"
+TITOLO = "Piatti di mare surgelati premium | Fish Atelier"
+DESCRIZIONE = ("Fish Atelier, il marchio premium di Comavicola: gamberi, salmone, polpo e preparazioni di mare "
+               "surgelate per la grande distribuzione. Gamma, ricette e contatti.")
+assert 140 <= len(DESCRIZIONE) <= 160, len(DESCRIZIONE)
+
+
+FAQ = [
+    ("A chi si rivolge Fish Atelier?",
+     "Alla grande distribuzione: Fish Atelier offre alle insegne un assortimento di fascia premium per il banco "
+     "ittico surgelato. A casa, le stesse referenze servono per un piatto di tutti i giorni come per una cena speciale."),
+    ("Che cosa comprende la gamma?",
+     "Il gambero rosso di Sicilia, gamberi interi, code di gambero e gamberi sgusciati, fette di salmone, polpo "
+     "tagliato cotto, insalate di mare e preparati per risotto. Le otto novità aggiungono sughi, secondi e una zuppa."),
+    ("Quanto tempo serve per prepararli?",
+     "Per le referenze a cottura rapida bastano da 5 a 9 minuti. Sul retro della busta dei gamberi sgusciati, per "
+     "esempio, sono indicati 5–8 minuti in padella."),
+    ("Quali formati sono disponibili?",
+     "Le referenze già in gamma vanno dalla busta da 400 g all'astuccio da 2 kg delle code di gambero. "
+     "Per i formati delle novità contattateci."),
+    ("Come si conservano?",
+     "In congelatore a −18 °C, fino alla data indicata sulla confezione."),
+    ("Chi distribuisce Fish Atelier?",
+     "Comavicola, fondata a Milano nel 1956 e specializzata nella selezione, nell'importazione e nella "
+     "distribuzione di prodotti ittici surgelati. Dalla sede operativa di Limito di Pioltello coordina "
+     "lavorazione, conservazione e logistica."),
+]
+faq_html = "\n".join(f'''        <details class="t3-faq-voce" name="domande"{" open" if k == 0 else ""}>
+          <summary><span class="t3-faq-n">{k + 1:02d}</span><h3>{q}</h3><span class="t3-faq-segno" aria-hidden="true"></span></summary>
+          <div class="t3-faq-risposta"><p>{a}</p></div>
+        </details>''' for k, (q, a) in enumerate(FAQ))
+
+schema = [
+    {"@context": "https://schema.org", "@type": "Brand", "name": "Fish Atelier",
+     "slogan": "Solo i prodotti del mare di alta qualità, sulla tua tavola.",
+     "logo": URL.replace("home-4/", "assets/img/logo-fa.webp")},
+    {"@context": "https://schema.org", "@type": "WebPage", "name": TITOLO, "url": URL, "description": DESCRIZIONE,
+     "inLanguage": "it-IT"},
+    {"@context": "https://schema.org", "@type": "ItemList", "name": "La gamma Fish Atelier",
+     "itemListElement": [{"@type": "ListItem", "position": i + 1,
+                          "item": {"@type": "Product", "name": n, "brand": {"@type": "Brand", "name": "Fish Atelier"},
+                                   "category": "Prodotti ittici surgelati"}}
+                         for i, n in enumerate([v[0] for v in NOVITA] + [v[0] for v in IN_GAMMA])]},
+    {"@context": "https://schema.org", "@type": "FAQPage",
+     "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
+]
+schema_html = "\n".join(f'  <script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schema)
+
+page = f'''<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{TITOLO}</title>
+  <meta name="description" content="{DESCRIZIONE}">
+  <link rel="canonical" href="{URL}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{TITOLO}">
+  <meta property="og:description" content="{DESCRIZIONE}">
+  <meta property="og:image" content="{URL.replace("home-4/", "assets/img/hero/oblo-piena-1200.webp")}">
+  <meta name="theme-color" content="#EFEEDE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2300314F'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23C8B482' stroke-width='2'/%3E%3C/svg%3E">
+  <script>
+    // il loader: la pagina parte dall'alto e non scorre finché il marchio non è al suo posto (al massimo 5 s)
+    document.documentElement.classList.add('js', 'is-caricando');
+    if ('scrollRestoration' in history && !location.hash) {{ history.scrollRestoration = 'manual'; scrollTo(0, 0); }}
+    setTimeout(function () {{ document.documentElement.classList.remove('is-caricando'); }}, 5000);
+  </script>
+  <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/img/logo-fa.webp" as="image">
+  <link rel="preload" href="../assets/img/hero/3d/scelta-fronte.webp" as="image">
+  <link rel="preload" href="../assets/img/sigillo-top-quality.webp" as="image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/incisioni.css">
+  <link rel="stylesheet" href="home-4.css">
+{schema_html}
+</head>
+<body id="top">
+<!-- il loader: il marchio grande al centro, poi va al suo posto nell'header -->
+<div class="t3-loader" data-loader aria-hidden="true"><img class="t3-loader-logo" data-loader-logo src="../assets/img/logo-fa.webp" alt="" width="361" height="488"></div>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+
+<header class="site-header" data-header>
+  <nav class="main-nav main-nav--sx" aria-label="Sezioni">
+    <ul>
+      <li><a href="#gamma">Prodotti</a></li>
+      <li><a href="#atelier">L'Atelier</a></li>
+      <li><a href="#ricette">Ricette</a></li>
+      <li><a href="#tracciabilita">Tracciabilità</a></li>
+      <li><a href="#domande">Domande</a></li>
+    </ul>
+  </nav>
+  <a class="logo" href="#top" aria-label="Fish Atelier, torna all'inizio">
+    <img class="logo-blu" src="../assets/img/logo-fa.webp" alt="" width="361" height="488">
+    <img class="logo-chiaro" src="../assets/img/logo-fa-chiaro.webp" alt="" width="361" height="488">
+  </a>
+  <div class="header-dx">
+    <a class="btn btn--pieno" href="#contatti">Contattaci</a>
+  </div>
+</header>
+
+<main id="contenuto">
+
+  <!-- ============ HERO: il nome grande, la busta al centro, il testo a sinistra, il sigillo Top Quality a destra.
+       L'effetto sulla busta si sceglie con ?effetto=retro | piatto | luce (con ?proposte compare il selettore) ============ -->
+  <section class="t3-hero t4-hero" data-fluido data-effetto="retro" aria-labelledby="t3-h1">
+    <img class="t3-aneto t3-aneto--sx" src="../assets/img/hero/aneto.webp" width="215" height="251" alt="" aria-hidden="true" decoding="async">
+    <img class="t3-aneto t3-aneto--dx" src="../assets/img/hero/aneto.webp" width="215" height="251" alt="" aria-hidden="true" decoding="async">
+    <p class="t3-scritta" data-fluido-scritta aria-hidden="true"><span data-riga>FISH<span class="t3-base" data-base></span></span> <span data-riga>ATELIER<span class="t3-base" data-base></span></span></p>
+    <div class="t3-busta-box" data-busta-box>
+      <div class="t4-oblo-piatto" aria-hidden="true"><img src="../assets/img/hero/oblo-piena-1200.webp" width="1200" height="1200" alt="" decoding="async"></div>
+      <button class="t4-busta-giro" type="button" data-busta-giro aria-label="Gira la busta: fronte e retro dei Gamberi sgusciati">
+        <img class="t3-busta t4-faccia t4-fronte" data-fluido-busta src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="Busta di gamberi sgusciati Fish Atelier, con il prodotto visibile dalle finestre" fetchpriority="high">
+        <img class="t4-faccia t4-retro" src="../assets/img/hero/3d/retro.webp" width="768" height="868" alt="Retro della busta: Gamberi sgusciati, peso netto 500 g, in padella 5–8 minuti, conservazione a −18 °C" decoding="async">
+      </button>
+    </div>
+    <p class="t3-hint" data-fluido-hint aria-hidden="true">
+      <span class="t3-hint-mouse" data-hint-effetto="retro">Passate il cursore sulla busta per girarla</span><span class="t3-hint-tocco" data-hint-effetto="retro">Toccate la busta per girarla</span>
+      <span class="t3-hint-mouse" data-hint-effetto="piatto">Passate il cursore sulla busta: ecco il piatto</span><span class="t3-hint-tocco" data-hint-effetto="piatto">Toccate la busta: ecco il piatto</span>
+    </p>
+    <div class="wrap t3-hero-piede">
+      <div class="t3-hero-testo">
+        <h1 class="t3-h1" id="t3-h1"><span class="visually-hidden">Fish Atelier: </span><span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">Il mare, scelto con cura.</em></h1>
+        <p class="t3-hero-lead">Gamberi, salmone, polpo e preparazioni di mare, in formati pensati per un piatto di tutti i giorni come per una cena speciale.</p>
+        <a class="btn btn--pieno t3-hero-cta" href="#contatti">Contattaci</a>
+      </div>
+      <img class="t4-sigillo" src="../assets/img/sigillo-top-quality.webp" width="482" height="447" alt="Top Quality: il sigillo stampato sulle buste Fish Atelier" decoding="async">
+    </div>
+    <div class="t4-proposte" data-proposte hidden>
+      <span>Effetto della hero</span>
+      <button type="button" data-scegli-effetto="retro">Fronte e retro</button>
+      <button type="button" data-scegli-effetto="piatto">Il piatto</button>
+      <button type="button" data-scegli-effetto="luce">Luce sul nome</button>
+    </div>
+  </section>
+
+  <!-- ============ I PRODOTTI: lo scaffale. La sezione resta ferma e lo scroll fa sfilare le buste sul banco ============ -->
+  <section class="t3-scaffale tema-scuro" id="gamma" aria-labelledby="t3-scaffale-titolo" data-scaffale data-tema="scuro">
+    <div class="t3-scaffale-fissa">
+      <div class="wrap t3-scaffale-testa">
+        <div>
+          <p class="t4-sopratitolo">Quality Seafood Experience</p>
+          <h2 class="t3-titolo" id="t3-scaffale-titolo"><span>I prodotti</span> <em>dell'Atelier</em></h2>
+        </div>
+        <p>Diciassette referenze, otto nuove: dal gambero rosso di Sicilia alle code di gambero, dal salmone al polpo, fino a insalate di mare, sughi e preparati per risotto. Scorrete il banco con le frecce o trascinatelo: ogni busta ha la sua scheda.</p>
+      </div>
+      <ul class="t3-scaffale-fila" data-scaffale-fila aria-label="Le referenze">
+{PRODOTTI}
+      </ul>
+      <div class="t3-banco" aria-hidden="true"><div class="t3-banco-tratto" data-banco></div></div>
+      <div class="t3-scaffale-avanzamento" aria-hidden="true"><span data-scaffale-barra></span></div>
+      <div class="t3-scaffale-comandi">
+        <button class="t3-freccia" type="button" data-scaffale-passo="-1" aria-label="Prodotti precedenti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button class="t3-freccia" type="button" data-scaffale-passo="1" aria-label="Prodotti successivi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+{DIALOG}
+  <!-- ============ L'ATELIER: cos'è la linea, in tre tempi; la foto cambia con l'acqua mentre si scorre e risponde al cursore ============ -->
+  <section class="t3-atelier" id="atelier" aria-labelledby="t3-atelier-titolo" data-piatto-scena>
+    <div class="t3-atelier-fissa">
+      <div class="wrap t3-atelier-griglia">
+        <div class="t3-atelier-testo">
+          <h2 class="t3-titolo" id="t3-atelier-titolo"><span>L'Atelier</span> <em>piatti di mare surgelati premium</em></h2>
+          <p class="t3-lead">Fish Atelier è il marchio di Comavicola per i prodotti ittici surgelati di fascia premium nella grande distribuzione. La qualità della materia prima, la tracciabilità e la semplicità di preparazione guidano le scelte della gamma.</p>
+          <ol class="t3-pilastri">
+            <li class="t3-pilastro is-attiva" data-fase>
+              <h3 class="t3-pilastro-nome">Materia prima</h3>
+              <div class="t3-pilastro-corpo"><p>Il gambero rosso di Sicilia è una delle referenze distintive. Accanto ci sono gamberi interi, code di gambero, gamberi sgusciati, fette di salmone e polpo tagliato cotto.</p></div>
+            </li>
+            <li class="t3-pilastro" data-fase>
+              <h3 class="t3-pilastro-nome">Ricetta</h3>
+              <div class="t3-pilastro-corpo"><p>Le singole specialità lasciano spazio alla creatività; insalate di mare e preparati per risotto riducono i tempi di preparazione.</p></div>
+            </li>
+            <li class="t3-pilastro" data-fase>
+              <h3 class="t3-pilastro-nome">Nel piatto</h3>
+              <div class="t3-pilastro-corpo"><p>Formati diversi per la cena per due o per un piatto da condividere. Condimento e impiattamento li sceglie chi cucina.</p></div>
+            </li>
+          </ol>
+        </div>
+        <span class="t3-atelier-segno" data-atelier-segno aria-hidden="true"></span>
+        <div class="t3-atelier-palco" data-atelier-palco>
+        <div class="t3-atelier-oblo" aria-hidden="true">
+          <svg class="t3-atelier-anello" viewBox="0 0 200 200" data-anello-atelier>
+            <defs><path id="t3-giro-atelier" d="M100,193 a93,93 0 1,1 0.01,0"/></defs>
+            <circle class="t3-atelier-bordo" cx="100" cy="100" r="85"/>
+            <text><textPath href="#t3-giro-atelier" startOffset="50%" text-anchor="middle" class="is-attiva" data-anello-voce>Materia prima</textPath></text>
+            <text><textPath href="#t3-giro-atelier" startOffset="83.333%" text-anchor="middle" data-anello-voce>Ricetta</textPath></text>
+            <text><textPath href="#t3-giro-atelier" startOffset="16.667%" text-anchor="middle" data-anello-voce>Nel piatto</textPath></text>
+          </svg>
+        <figure class="t3-atelier-foto" data-piatto aria-hidden="true">
+          <img class="is-attiva" src="../assets/img/hero/finestra-gamberi.webp" width="720" height="433" alt="" loading="lazy" decoding="async" data-piatto-img>
+          <img src="../assets/img/foto/paccheri-1100.webp" width="1100" height="1365" alt="" loading="lazy" decoding="async" data-piatto-img>
+          <img src="../assets/img/hero/oblo-piena-1200.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async" data-piatto-img>
+        </figure>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{VALORI}{RICETTE_BLOCCO}  <!-- ============ LE DOMANDE: le obiezioni del buyer ============ -->
+  <section class="t3-faq" id="domande" aria-labelledby="t3-faq-titolo">
+    <div class="wrap t3-faq-griglia">
+      <div class="t3-faq-testa">
+        <h2 class="t3-titolo" id="t3-faq-titolo"><span>Domande</span> <em>frequenti</em></h2>
+        <p class="t3-lead">Gamma, preparazione, conservazione e distribuzione. Per tutto il resto, contattateci.</p>
+        <a class="btn btn--pieno t3-btn" href="#contatti">Contattaci</a>
+      </div>
+      <div class="t3-faq-lista" data-faq>
+{faq_html}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRACCIABILITÀ E SOSTENIBILITÀ: dal profilo di marca; i dettagli arriveranno dal reparto qualità ============ -->
+  <section class="t3-sost t4-tracc tema-scuro" id="tracciabilita" aria-labelledby="tracc-title" data-tema="scuro">
+    <div class="wrap t4-tracc-griglia">
+      <div class="t4-tracc-testa">
+        <h2 class="t3-titolo" id="tracc-title"><span>Tracciabilità</span> <em>e sostenibilità</em></h2>
+        <p class="t3-lead">La conoscenza dell'origine delle materie prime e la tracciabilità lungo la filiera orientano le scelte di approvvigionamento di Fish Atelier.</p>
+      </div>
+      <ol class="t4-tracc-lista">
+        <li><h3>Origine</h3><p>Comavicola, fondata a Milano nel 1956, si è specializzata nella selezione e nell'importazione di prodotti ittici surgelati: sceglie le materie prime conoscendone la provenienza.</p></li>
+        <li><h3>Lavorazione e logistica</h3><p>Dalla sede operativa di Limito di Pioltello, Comavicola coordina lavorazione, conservazione e logistica.</p></li>
+        <li><h3>Catena del freddo</h3><p>Fish Atelier nasce dalla competenza di Comavicola nella gestione della catena del freddo. A casa, le buste si conservano a −18 °C.</p></li>
+      </ol>
+    </div>
+    <div class="t3-striscia" aria-hidden="true"><div class="t3-striscia-tratto"></div></div>
+  </section>
+
+  <!-- ============ CONTATTI: i dati di Comavicola, senza modulo ============ -->
+  <section class="t4-contatti" id="contatti" aria-labelledby="contatti-title">
+    <div class="wrap t4-contatti-griglia">
+      <div>
+        <h2 class="t3-titolo" id="contatti-title"><span>Contattaci</span> <em>per gamma, formati e listino</em></h2>
+        <p class="t3-lead">Fish Atelier è distribuito da Comavicola. Per informazioni sulla gamma, sui formati e sulle novità, chiamate o scrivete alla sede operativa.</p>
+      </div>
+      <dl class="t4-contatti-dati">
+        <div><dt>Telefono</dt><dd><a href="tel:+390292687501">+39 02 9268 7501</a></dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:comavicola@comavicola.com">comavicola@comavicola.com</a></dd></div>
+        <div><dt>Sede operativa</dt><dd>Via Tina Anselmi 1/A<br>20096 Limito di Pioltello (MI)</dd></div>
+        <div><dt>Sede legale</dt><dd>Via G.B. Piranesi 6, 20137 Milano<br><a href="tel:+3902733902">+39 02 733902</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer class="t3-footer tema-scuro" data-tema="scuro">
+  <div class="wrap t3-footer-riga">
+    <img class="t3-footer-logo" src="../assets/img/logo-fa-chiaro.webp" alt="Fish Atelier, Quality Seafood Experience, 1956" width="361" height="488" loading="lazy">
+    <p>Comavicola Commerciale Avicola S.p.A. · Via G.B. Piranesi 6, 20137 Milano · P. IVA 00813270154</p>
+    <p><a href="#">Privacy e cookie</a></p>
+  </div>
+  <p class="wrap t4-distribuito">Distribuito da Comavicola</p>
+</footer>
+
+<script src="../assets/js/home4.bundle.js" defer></script>
+</body>
+</html>
+'''
+
+# le risorse della home stanno una cartella sopra
+page = re.sub(r'(src|srcset)="assets/', r'\1="../assets/', page)
+page = page.replace(', assets/img/', ', ../assets/img/')
+cartella = RADICE / "home-4"
+cartella.mkdir(exist_ok=True)
+(cartella / "index.html").write_text(page)
+testo = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page.split("<main")[1].split("</main>")[0], flags=re.S)
+print("parole nel main:", len(testo.split()))

@@ -22,3 +22,10 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 - I testi di gambero e polpo vengono dai materiali approvati; gli abbinamenti specie → referenze li ho dedotti dai nomi della gamma; −18 °C e 17 referenze sono da confermare.
 - Manca ancora la foto "in padella" e il video: la tappa 2 usa l'acquerello, il video ha un segnaposto.
 - **Dati per referenza (20/11):** la fascia unica "Conservazione / In padella / Referenze / Dal" è stata tolta: ogni card della gamma ha i suoi dati (conservazione, minuti in padella, formato). In padella 5–8 min per i gamberi viene dal post "Gambero"; per le altre referenze è "da definire". Si compilano in `tools/genera-index.py` (dizionario `PADELLA` e formati in `IN_GAMMA`).
+
+## Home-4 (10/12, feedback del cliente)
+- Generata da `tools/genera-home4.py`, JS in `src/home4.js`, CSS in `home-4/home-4.css`.
+- Hero senza macchia: tre effetti da presentare, si scelgono con `?effetto=retro|piatto|luce`; con `?proposte` compare il selettore in basso a sinistra. Predefinito: retro.
+- Sigillo Top Quality (dai materiali del marchio) al posto dell'oblò; "Quality Seafood Experience" sopra i prodotti.
+- Testi dal profilo di marca del cliente (Marca 2027, senza citare la fiera). Tracciabilità e sostenibilità: i dettagli arriveranno dal reparto qualità.
+- Contatti di Comavicola senza modulo; footer con i dati e "Distribuito da Comavicola". P. IVA dal registro imprese, da confermare.
