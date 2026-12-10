@@ -702,3 +702,32 @@ html.js .t3-loader { touch-action: none; }
 .t3-banco { top: 52%; bottom: auto; translate: 0 -50%; height: clamp(5rem, 12vw, 10rem); }
 .t3-banco-tratto { inset: 0; transform: none !important; will-change: auto; }
 @media (max-width: 860px) { .t3-banco { top: 50%; bottom: auto; translate: 0 -50%; height: 6rem; } }
+
+/* ==========================================================================
+   10/12 (b) — HERO desktop: testo più in basso con il pulsante, a destra gli ingredienti,
+   l'aneto ai lati del nome. Testo e ingredienti centrati sulla stessa linea.
+   ========================================================================== */
+.t3-hero { --asse: 69%; }
+.t3-hero { --fs-scritta: clamp(5rem, 13.6vw, 15rem); }
+.t3-scritta { font-size: var(--fs-scritta); top: 31%; }
+.t3-hero-testo { z-index: auto; }
+@media (min-width: 861px) { .t3-hero-testo { top: var(--asse); width: min(24rem, calc(50% - min(22svh, 13vw) - 3rem)); } }
+.t3-hero-cta { position: relative; z-index: 4; display: inline-flex; margin-top: var(--space-6); }
+.t3-hero-ingredienti {
+  position: absolute; right: 0; top: var(--asse); z-index: 2; transform: translateY(-50%);
+  width: min(19vw, 36svh, 23rem); height: auto; pointer-events: none;
+  filter: drop-shadow(0 18px 22px rgb(10 26 39 / 0.16));
+}
+.t3-aneto { position: absolute; top: 31%; z-index: 2; width: min(10vw, 20svh); height: auto; translate: 0 -50%; pointer-events: none; }
+/* l'aneto si appoggia ai lati del nome, a qualunque larghezza: metà nome ≈ 2,72 volte il corpo */
+.t3-aneto--sx { right: calc(50% + var(--fs-scritta) * 2.72 + 1.5rem); }
+.t3-aneto--dx { left: calc(50% + var(--fs-scritta) * 2.72 + 1.5rem); scale: -1 1; }
+html.is-caricando .t3-aneto { opacity: 0; }
+.t3-aneto { transition: opacity 900ms var(--ease-out) 300ms; }
+@media (max-width: 1100px) { .t3-aneto { display: none; } }
+@media (max-width: 860px) {
+  .t3-scritta { font-size: 25vw; top: 25%; }
+  .t3-hero-testo { top: auto; }
+  .t3-hero-ingredienti { top: 53%; width: min(18svh, 32vw); }
+  .t3-hero-cta { margin-top: var(--space-4); }
+}

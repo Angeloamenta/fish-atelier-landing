@@ -103,21 +103,21 @@ const SIM_FRAGMENT = /* glsl */ `
     vec2 scala = vec2(uAspetto, 1.0);
     vec4 qui = texture(uPrev, vUv);
     // l'acqua si muove con la sua velocità e con un vortice lento: il bordo ondeggia anche da fermo
-    vec2 vortice = curl(vUv * scala * 1.6 + uTempo * 0.06) * 0.0022;
-    vec2 indietro = vUv - qui.gb * uDt * 2.0 - vortice;
+    vec2 vortice = curl(vUv * scala * 1.6 + uTempo * 0.06) * 0.0014;
+    vec2 indietro = vUv - qui.gb * uDt * 1.3 - vortice;
     vec4 campo = texture(uPrev, indietro);
     // diffusione: la media dei vicini ammorbidisce il fronte come una goccia che si allarga
     vec4 vicini = (texture(uPrev, indietro + vec2(uTexel.x, 0.0)) + texture(uPrev, indietro - vec2(uTexel.x, 0.0))
                  + texture(uPrev, indietro + vec2(0.0, uTexel.y)) + texture(uPrev, indietro - vec2(0.0, uTexel.y))) * 0.25;
     campo = mix(campo, vicini, 0.12);   // poca diffusione: le forme restano nette
 
-    float densita = campo.r * pow(0.989, uDt * 60.0);     // la scia resta un paio di secondi
-    vec2 velocita = campo.gb * pow(0.975, uDt * 60.0);
+    float densita = campo.r * pow(0.972, uDt * 60.0);     // la scia si spegne in poco più di un secondo
+    vec2 velocita = campo.gb * pow(0.94, uDt * 60.0);     // e non si allunga in tentacoli
 
     float d = distanzaSegmento(vUv * scala, uMousePrev * scala, uMouse * scala);
     float pennello = exp(-(d * d) / (uRaggio * uRaggio));
     densita += pennello * uForza * 0.85;
-    velocita += (uMouse - uMousePrev) * pennello * 11.0 * uForza;
+    velocita += (uMouse - uMousePrev) * pennello * 5.0 * uForza;
 
     gl_FragColor = vec4(min(densita, 1.6), velocita, 1.0);
   }
@@ -362,7 +362,7 @@ export class FluidReveal {
     const intervallo = document.createRange();
     for (let nodo = camminatore.nextNode(); nodo; nodo = camminatore.nextNode()) {
       const genitore = nodo.parentElement;
-      if (genitore.closest('.visually-hidden')) continue;
+      if (genitore.closest('.visually-hidden, .btn')) continue;   // il pulsante sta sopra l'acqua, non va ridisegnato
       const stile = getComputedStyle(genitore);
       const corpo = parseFloat(stile.fontSize) * scala;
       ctx.font = `${stile.fontStyle} ${stile.fontWeight} ${corpo}px ${stile.fontFamily}`;
@@ -381,7 +381,7 @@ export class FluidReveal {
       }
     }
     // i link hanno la sottolineatura continua: una riga per ogni riga di testo del link
-    blocco.querySelectorAll('a').forEach((link) => {
+    blocco.querySelectorAll('a:not(.btn)').forEach((link) => {
       const stile = getComputedStyle(link);
       const corpo = parseFloat(stile.fontSize) * scala;
       ctx.font = `${stile.fontStyle} ${stile.fontWeight} ${corpo}px ${stile.fontFamily}`;
