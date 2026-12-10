@@ -14,20 +14,21 @@
 import {
   WebGLRenderer, Scene, OrthographicCamera, Mesh, PlaneGeometry, ShaderMaterial,
   WebGLRenderTarget, HalfFloatType, LinearFilter, TextureLoader, CanvasTexture,
-  Vector2, Vector3, Vector4, NoBlending, Timer,
+  Vector2, Vector3, NoBlending, Timer,
 } from 'three';
 
 const SELECTORS = {
   hero: '[data-fluido]',
   busta: '[data-fluido-busta]',
   scritta: '[data-fluido-scritta]',
-  riparoTesto: '.t3-hero-testo',
-  riparoOblo: '.t3-hero-oblo',
+  testiChiari: '.t3-hero-testo',
   suggerimento: '[data-fluido-hint]',
 };
 const PIATTO_SRC = '../assets/img/hero/oblo-piena-1200.webp';
 // nella foto il centro del piatto sta al 50% in orizzontale e al 28% dal basso
 const PIATTO_FUOCO = new Vector2(0.5, 0.28);
+const CARTA_CSS = '#EFEEDE';      // i testi dentro l'inchiostro
+const ORO_CHIARO_CSS = '#C8B482'; // il corsivo dentro l'inchiostro
 const SIM_LATO = 384;            // risoluzione della simulazione: abbastanza per un bordo netto
 const COLORI = {                 // sRGB grezzo: lo shader non converte lo spazio colore
   velluto: new Vector3(10 / 255, 26 / 255, 39 / 255),
@@ -133,11 +134,6 @@ const MOSTRA_FRAGMENT = /* glsl */ `
   uniform vec2 uCentro;        // px, dal basso a sinistra: dove cade il centro della foto
   uniform float uLato;         // px: lato della foto (quadrata)
   uniform float uTempo;
-  uniform float uPiede;        // 0..1 dal basso: la fascia dei testi resta sempre leggibile
-  uniform vec4 uRiparoA;       // uv (x0, y0, x1, y1): il blocco del titolo a sinistra, l'acqua non lo copre
-  uniform vec4 uRiparoB;       // uv: l'oblò a destra
-  uniform vec2 uMorbido;       // uv: quanto sfuma il bordo dei ripari
-  uniform float uTesta;        // uv dal basso: sopra questa linea c'è l'header, l'acqua si ferma prima
   uniform vec2 uTexel;         // passo della simulazione per il gradiente
   uniform vec3 uVelluto;
   uniform vec3 uCarta;
@@ -146,21 +142,12 @@ const MOSTRA_FRAGMENT = /* glsl */ `
   varying vec2 vUv;
   ${SIMPLEX}
 
-  // 1 dentro il rettangolo r, 0 fuori, con il bordo sfumato
-  float riparo(vec2 uv, vec4 r) {
-    vec2 dentro = smoothstep(r.xy - uMorbido, r.xy, uv) * (1.0 - smoothstep(r.zw, r.zw + uMorbido, uv));
-    return dentro.x * dentro.y;
-  }
-
   void main() {
     vec2 px = vUv * uRisoluzione;
     vec2 q = px / uRisoluzione.y;
     vec4 sim = texture(uSim, vUv);
 
-    // dove l'acqua non entra: i testi a sinistra, l'oblò, la fascia in basso
-    float libero = (1.0 - riparo(vUv, uRiparoA)) * (1.0 - riparo(vUv, uRiparoB)) * smoothstep(uPiede, uPiede + 0.12, vUv.y)
-                 * (1.0 - smoothstep(uTesta - 0.08, uTesta, vUv.y));
-    float inchiostro = sim.r * libero;
+    float inchiostro = sim.r;
 
     // grana a tre scale: finché l'inchiostro è pieno il bordo è netto,
     // quando si consuma la soglia mangia prima i punti "bassi" e la forma si sbriciola
@@ -171,8 +158,6 @@ const MOSTRA_FRAGMENT = /* glsl */ `
     const float SOGLIA = 0.42;
     float aa = fwidth(campo) * 1.5 + 1e-4;
     float svela = smoothstep(SOGLIA - aa, SOGLIA + aa, campo);
-    // un fantasma appena visibile della foto attorno alla forma, come una traccia che resta
-    float fantasma = smoothstep(0.1, SOGLIA, campo) * (1.0 - svela) * 0.05;
 
     // la foto si trascina appena con la velocità del fluido
     vec2 uvPiatto = (px - uCentro) / uLato + 0.5 - sim.gb * 0.018;
@@ -181,11 +166,11 @@ const MOSTRA_FRAGMENT = /* glsl */ `
                  * smoothstep(0.0, 0.1, uvPiatto.y) * smoothstep(1.0, 0.9, uvPiatto.y);
     piatto = mix(uVelluto, piatto, dentro);
 
-    // dentro la forma il nome resta leggibile, in chiaro
-    float scritta = texture(uScritta, vUv).a;
-    vec3 colore = mix(piatto, uCarta, scritta * 0.9);
+    // dentro la forma i testi della hero restano leggibili: la tela li ha già ridisegnati in chiaro
+    vec4 scritta = texture(uScritta, vUv);
+    vec3 colore = mix(piatto, scritta.rgb, scritta.a * 0.95);
 
-    gl_FragColor = vec4(colore * svela + piatto * fantasma, svela + fantasma);
+    gl_FragColor = vec4(colore * svela, svela);
   }
 `;
 
@@ -234,8 +219,7 @@ export class FluidReveal {
       uniforms: {
         uSim: { value: null }, uPiatto: { value: null }, uScritta: { value: this.scrittaTex },
         uRisoluzione: { value: new Vector2() }, uCentro: { value: new Vector2() }, uLato: { value: 1 },
-        uTempo: { value: 0 }, uPiede: { value: 0.16 },
-        uRiparoA: { value: new Vector4(-1, -1, -1, -1) }, uRiparoB: { value: new Vector4(-1, -1, -1, -1) }, uMorbido: { value: new Vector2(0.04, 0.06) }, uTesta: { value: 1 },
+        uTempo: { value: 0 },
         uTexel: { value: new Vector2(1 / SIM_LATO, 1 / SIM_LATO) },
         uVelluto: { value: COLORI.velluto }, uCarta: { value: COLORI.carta }, uInchiostro: { value: COLORI.inchiostro }, uOro: { value: COLORI.oro },
       },
@@ -339,25 +323,7 @@ export class FluidReveal {
     const cy = (box.bottom - (busta.top + busta.height / 2)) * dpr;
     m.uLato.value = lato;
     m.uCentro.value.set(cx - (PIATTO_FUOCO.x - 0.5) * lato, cy - (PIATTO_FUOCO.y - 0.5) * lato);
-    m.uPiede.value = Math.min(0.4, (box.bottom - busta.bottom) / box.height * 0.55);
-    this.impostaRiparo(m.uRiparoA.value, this.hero.querySelector(SELECTORS.riparoTesto), box, 20);
-    this.impostaRiparo(m.uRiparoB.value, this.hero.querySelector(SELECTORS.riparoOblo), box, 10);
-    m.uMorbido.value.set(56 / box.width, 56 / box.height);
-    const testa = document.querySelector('.site-header');
-    m.uTesta.value = testa ? 1 - Math.max(0, testa.getBoundingClientRect().bottom - box.top) / box.height : 1;
     this.disegnaScritta();
-  }
-
-  // il rettangolo di un elemento in uv della hero (y dal basso), allargato di margine px
-  impostaRiparo(vettore, elemento, box, margine) {
-    if (!elemento) { vettore.set(-1, -1, -1, -1); return; }
-    const r = elemento.getBoundingClientRect();
-    vettore.set(
-      (r.left - margine - box.left) / box.width,
-      (box.bottom - r.bottom - margine) / box.height,
-      (r.right + margine - box.left) / box.width,
-      (box.bottom - r.top + margine) / box.height,
-    );
   }
 
   // ridisegna "FISH ATELIER" nella stessa posizione del testo HTML, per mostrarlo chiaro dentro l'acqua
@@ -372,7 +338,7 @@ export class FluidReveal {
     ctx.clearRect(0, 0, tela.width, tela.height);
     const stile = getComputedStyle(this.scritta);
     ctx.font = `${stile.fontStyle} ${stile.fontWeight} ${parseFloat(stile.fontSize) * scala}px ${stile.fontFamily}`;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = CARTA_CSS;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     // ogni riga ha un segnaposto alto zero sulla linea di base: da lì si legge dove scrivere
@@ -381,7 +347,54 @@ export class FluidReveal {
       const base = riga.querySelector('[data-base]').getBoundingClientRect().bottom;
       ctx.fillText(riga.textContent.trim(), (r.left + r.width / 2 - box.left) * scala, (base - box.top) * scala);
     });
+    ctx.textAlign = 'left';
+    this.hero.querySelectorAll(SELECTORS.testiChiari).forEach((blocco) => this.scriviTesto(ctx, blocco, box, scala));
     this.scrittaTex.needsUpdate = true;
+  }
+
+  // riscrive un blocco di testo HTML parola per parola, esattamente dove il browser l'ha impaginato:
+  // così le righe a capo, i corsivi e il maiuscoletto coincidono con il testo vero
+  scriviTesto(ctx, blocco, box, scala) {
+    const camminatore = document.createTreeWalker(blocco, NodeFilter.SHOW_TEXT);
+    // un'ombra scura morbida: il testo chiaro resta leggibile anche sopra il bianco del piatto
+    ctx.shadowColor = 'rgba(10, 26, 39, 0.65)';
+    ctx.shadowBlur = 10 * scala;
+    const intervallo = document.createRange();
+    for (let nodo = camminatore.nextNode(); nodo; nodo = camminatore.nextNode()) {
+      const genitore = nodo.parentElement;
+      if (genitore.closest('.visually-hidden')) continue;
+      const stile = getComputedStyle(genitore);
+      const corpo = parseFloat(stile.fontSize) * scala;
+      ctx.font = `${stile.fontStyle} ${stile.fontWeight} ${corpo}px ${stile.fontFamily}`;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = stile.letterSpacing === 'normal' ? '0px' : `${parseFloat(stile.letterSpacing) * scala}px`;
+      ctx.fillStyle = genitore.closest('.t3-h1-corsivo') ? ORO_CHIARO_CSS : CARTA_CSS;
+      const maiuscolo = stile.textTransform === 'uppercase';
+      const parole = /\S+/g;
+      for (let trovata = parole.exec(nodo.textContent); trovata; trovata = parole.exec(nodo.textContent)) {
+        intervallo.setStart(nodo, trovata.index);
+        intervallo.setEnd(nodo, trovata.index + trovata[0].length);
+        const r = intervallo.getClientRects()[0];
+        if (!r) continue;
+        const parola = maiuscolo ? trovata[0].toUpperCase() : trovata[0];
+        const ascesa = ctx.measureText(parola).fontBoundingBoxAscent ?? corpo * 0.8;
+        ctx.fillText(parola, (r.left - box.left) * scala, (r.top - box.top) * scala + ascesa);
+      }
+    }
+    // i link hanno la sottolineatura continua: una riga per ogni riga di testo del link
+    blocco.querySelectorAll('a').forEach((link) => {
+      const stile = getComputedStyle(link);
+      const corpo = parseFloat(stile.fontSize) * scala;
+      ctx.font = `${stile.fontStyle} ${stile.fontWeight} ${corpo}px ${stile.fontFamily}`;
+      const metrica = ctx.measureText(link.textContent.trim());
+      const discesa = metrica.fontBoundingBoxDescent ?? corpo * 0.2;
+      ctx.fillStyle = CARTA_CSS;
+      for (const r of link.getClientRects()) {
+        const base = (r.bottom - box.top) * scala - discesa;
+        ctx.fillRect((r.left - box.left) * scala, base + corpo * 0.25, r.width * scala, Math.max(1, scala));
+      }
+    });
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.shadowBlur = 0;
   }
 
   dispose() {
@@ -667,12 +680,25 @@ function avviaScaffale() {
   const banco = scaffale.querySelector('[data-banco]');
   const barra = scaffale.querySelector('[data-scaffale-barra]');
   const carte = [...fila.querySelectorAll('.t3-prodotto-card')];
+  const frecce = [...scaffale.querySelectorAll('[data-scaffale-passo]')];
+
+  // le frecce spostano il banco di circa due buste alla volta (una sul telefono)
+  frecce.forEach((freccia) => freccia.addEventListener('click', () => {
+    const prima = fila.querySelector('.t3-prodotto');
+    const larghezza = prima ? prima.getBoundingClientRect().width + (parseFloat(getComputedStyle(fila).columnGap) || 0) : fila.clientWidth / 3;
+    const buste = fila.clientWidth > 900 ? 2 : 1;
+    fila.scrollBy({ left: Number(freccia.dataset.scaffalePasso) * larghezza * buste, behavior: riduci ? 'auto' : 'smooth' });
+  }));
 
   // ogni busta si gira e si rimpicciolisce con la distanza dal centro del carosello
   const aggiorna = () => {
     const corsa = Math.max(fila.scrollWidth - fila.clientWidth, 1);
     const p = fila.scrollLeft / corsa;
     if (barra) barra.style.setProperty('--avanza', p.toFixed(4));
+    frecce.forEach((freccia) => {
+      const passo = Number(freccia.dataset.scaffalePasso);
+      freccia.disabled = passo < 0 ? fila.scrollLeft < 4 : fila.scrollLeft > corsa - 4;
+    });
     if (banco) banco.style.transform = `translate3d(${(-fila.scrollLeft * 0.35).toFixed(1)}px, 0, 0)`;
     if (riduci) return;
     const centro = fila.getBoundingClientRect().left + fila.clientWidth / 2;

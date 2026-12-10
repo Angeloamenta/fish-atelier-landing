@@ -590,3 +590,36 @@ html.js .t3-loader { touch-action: none; }
   .t3-hero-oblo { top: 55%; width: min(18svh, 30vw); }
   .t3-hero-anello text { display: none; }
 }
+
+/* --- 10/12: l'inchiostro passa ovunque nella hero. I testi a sinistra stanno sotto la tela
+   (dentro la macchia la tela li ridisegna in chiaro), l'oblò e l'invito restano sopra --- */
+.t3-hero-piede { z-index: auto; }
+.t3-hero-testo { z-index: 2; }
+.t3-hero-oblo { z-index: 4; }
+
+/* --- 10/12: VALORI sotto il titolo di sezione nella gerarchia (titolo > parole > testo) --- */
+.valore-voce { padding-block: var(--space-6); }
+@media (min-width: 861px) { .valore-voce { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.valore-parola { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: 0.01em; }
+.valore-lista { margin-top: var(--space-12); }
+
+/* --- 10/12: PRODOTTI, le frecce per scorrere il banco accanto alla barra di avanzamento --- */
+.t3-scaffale-avanzamento { right: calc(var(--gutter) + 8rem); }
+.t3-scaffale-comandi {
+  position: absolute; right: var(--gutter); bottom: calc(var(--space-8) - 1.5rem); z-index: 3;
+  display: flex; gap: var(--space-3);
+}
+.t3-freccia {
+  display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0;
+  border: 1px solid rgb(200 180 130 / 0.6); border-radius: 50%; background: transparent; color: var(--carta);
+  cursor: pointer; transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, opacity 200ms ease;
+}
+.t3-freccia svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.t3-freccia:disabled { opacity: 0.3; cursor: default; }
+.t3-freccia:focus-visible { outline: 2px solid var(--oro-chiaro); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .t3-freccia:not(:disabled):hover { background: var(--carta); border-color: var(--carta); color: var(--velluto); }
+}
+@media (max-width: 860px) {
+  .t3-scaffale-comandi { position: static; justify-content: flex-end; margin-top: var(--space-6); padding-inline: var(--gutter); }
+}

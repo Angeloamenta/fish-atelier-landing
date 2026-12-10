@@ -243,13 +243,17 @@ page = f'''<!DOCTYPE html>
     <div class="t3-scaffale-fissa">
       <div class="wrap t3-scaffale-testa">
         <h2 class="t3-titolo" id="t3-scaffale-titolo"><span>I prodotti</span> <em>dell'Atelier</em></h2>
-        <p>Diciassette piatti di mare surgelati premium, otto nuovi. Trascinate o scorrete di lato il banco: ogni busta ha la sua scheda.</p>
+        <p>Diciassette piatti di mare surgelati premium, otto nuovi. Scorrete il banco con le frecce, oppure trascinatelo: ogni busta ha la sua scheda.</p>
       </div>
       <ul class="t3-scaffale-fila" data-scaffale-fila aria-label="Le referenze">
 {PRODOTTI}
       </ul>
       <div class="t3-banco" aria-hidden="true"><div class="t3-banco-tratto" data-banco></div></div>
       <div class="t3-scaffale-avanzamento" aria-hidden="true"><span data-scaffale-barra></span></div>
+      <div class="t3-scaffale-comandi">
+        <button class="t3-freccia" type="button" data-scaffale-passo="-1" aria-label="Prodotti precedenti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button class="t3-freccia" type="button" data-scaffale-passo="1" aria-label="Prodotti successivi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
     </div>
   </section>
 
