@@ -739,7 +739,7 @@ html.is-caricando .t3-aneto { opacity: 0; }
   .t3-hero-cta { margin-top: var(--space-4); }
 }
 
-/* --- 10/12 (c): ingredienti e aneto restano sopra l'inchiostro; il pulsante ha un filo d'oro
-   che lo stacca anche quando sotto passa il blu --- */
-.t3-hero-ingredienti, .t3-aneto { z-index: 4; }
+/* --- 10/12 (c): ingredienti e aneto restano sotto l'inchiostro (sul blu rendono male);
+   il pulsante sta sopra, con un filo d'oro che lo stacca quando sotto passa il blu --- */
+.t3-hero-ingredienti, .t3-aneto { z-index: 2; }
 .t3-hero-cta { box-shadow: 0 0 0 1px rgb(200 180 130 / 0.7); }
