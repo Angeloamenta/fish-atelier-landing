@@ -758,11 +758,19 @@ html.is-caricando .t3-aneto { opacity: 0; }
 .main-nav--sx ul { gap: clamp(1rem, 1.6vw, 2rem); }
 
 /* --- hero: il sigillo Top Quality al posto dell'oblò, sulla stessa linea del testo --- */
+/* il sigillo dentro un anello d'oro con la frase della busta, con il peso che aveva l'oblò */
 .t4-sigillo {
   position: absolute; right: 0; top: var(--asse); z-index: 2; transform: translateY(-50%);
-  width: min(17svh, 11vw, 12rem); height: auto; pointer-events: none;
+  width: min(30svh, 18vw, 19rem); aspect-ratio: 1; pointer-events: none;
 }
-@media (max-width: 860px) { .t4-sigillo { top: 53%; width: min(13svh, 24vw); } }
+.t4-sigillo img { position: absolute; left: 50%; top: 50%; width: 56%; height: auto; translate: -50% -52%; }
+.t4-sigillo-anello { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.t4-sigillo-filo { fill: none; stroke: var(--oro); stroke-width: 0.6; opacity: 0.55; }
+.t4-sigillo-anello text { font-size: 8.6px; letter-spacing: 0.18em; text-transform: uppercase; fill: var(--oro-testo); }
+@media (max-width: 860px) {
+  .t4-sigillo { top: 53%; width: min(18svh, 30vw); }
+  .t4-sigillo-anello text { display: none; }
+}
 
 /* --- la busta: un bottone con due facce (fronte e retro) e, dietro, l'oblò del piatto --- */
 .t4-busta-giro {
