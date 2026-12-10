@@ -225,7 +225,18 @@ page = f'''<!DOCTYPE html>
         <p class="t3-hero-lead">Materia prima selezionata e ricette pensate da chi lavora in cucina: dalla busta alla padella, un piatto da ristorante con pochi passaggi.</p>
         <a class="btn btn--pieno t3-hero-cta" href="#richiesta">Contattaci</a>
       </div>
-      <img class="t3-hero-ingredienti" src="../assets/img/hero/ingredienti.webp" width="637" height="594" alt="Gli ingredienti di una ricetta Fish Atelier: salmone, limone, olio, pepe rosa, sale e aneto" loading="eager" decoding="async">
+      <a class="t3-hero-oblo" href="#gamma" aria-label="Quality Seafood Experience, dal 1956: scoprite i prodotti">
+        <svg class="t3-hero-anello" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <path id="t3-arco-su" d="M12,100 A88,88 0 0,1 188,100"/>
+            <path id="t3-arco-giu" d="M5,100 A95,95 0 0,0 195,100"/>
+          </defs>
+          <circle cx="100" cy="100" r="83" class="t3-hero-anello-filo"/>
+          <text><textPath href="#t3-arco-su" startOffset="50%" text-anchor="middle">Quality Seafood Experience</textPath></text>
+          <text><textPath href="#t3-arco-giu" startOffset="50%" text-anchor="middle">dal 1956</textPath></text>
+        </svg>
+        <img src="../assets/img/hero/finestra-gamberi.webp" width="720" height="433" alt="" loading="eager" decoding="async">
+      </a>
     </div>
   </section>
 

@@ -743,3 +743,10 @@ html.is-caricando .t3-aneto { opacity: 0; }
    il pulsante sta sopra, con un filo d'oro che lo stacca quando sotto passa il blu --- */
 .t3-hero-ingredienti, .t3-aneto { z-index: 2; }
 .t3-hero-cta { box-shadow: 0 0 0 1px rgb(200 180 130 / 0.7); }
+
+/* --- 10/12 (d): in basso a destra torna l'oblò con i gamberi, centrato sulla stessa linea del testo;
+   come busta e aneto passa sotto l'inchiostro --- */
+@media (min-width: 861px) {
+  .t3-hero-oblo { top: var(--asse); width: min(30svh, 18vw, 19rem); }
+}
+.t3-hero-oblo { z-index: 2; }
