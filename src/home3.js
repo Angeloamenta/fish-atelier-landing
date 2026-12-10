@@ -749,6 +749,15 @@ function avviaPiatto() {
   const pilastri = [...scena.querySelectorAll('[data-fase]')];
   const anello = scena.querySelector('[data-anello-atelier]');
   const voci = [...scena.querySelectorAll('[data-anello-voce]')];
+  const oblo = scena.querySelector('[data-atelier-palco]');
+  const segno = scena.querySelector('[data-atelier-segno]');
+  // sul telefono i tre tempi vanno sotto l'oblò, nello stesso blocco fermo; su desktop tornano nella colonna del testo
+  const elenco = scena.querySelector('.t3-pilastri');
+  const colonnaTesto = scena.querySelector('.t3-atelier-testo');
+  const telefono = matchMedia('(max-width: 860px)');
+  const sistemaElenco = () => (telefono.matches ? oblo : colonnaTesto).appendChild(elenco);
+  sistemaElenco();
+  telefono.addEventListener('change', sistemaElenco);
   const limita = (v) => Math.min(Math.max(v, 0), 1);
   let acqua = null;
   if (!riduci && haWebGL()) {
@@ -758,10 +767,11 @@ function avviaPiatto() {
   const aggiorna = () => {
     const box = scena.getBoundingClientRect();
     const fermo = innerWidth > 860;
-    // su desktop la sezione è ferma e conta lo scroll al suo interno; su telefono conta il passaggio nello schermo
+    // su desktop la sezione resta ferma; sul telefono restano fermi l'oblò e i tre tempi:
+    // il conto parte quando l'oblò si aggancia in alto e dura una volta e mezza lo schermo
     const p = fermo
       ? limita(-box.top / Math.max(scena.offsetHeight - innerHeight, 1))
-      : limita((innerHeight * 0.8 - box.top) / (box.height + innerHeight * 0.2));
+      : limita((parseFloat(getComputedStyle(oblo).top) - segno.getBoundingClientRect().top) / (innerHeight * 1.3));
     const t = limita((p - 0.12) / 0.3) + limita((p - 0.55) / 0.3);
     const da = Math.min(Math.floor(t), 1);
     if (acqua) acqua.imposta((t - da) * 1.25, da, da + 1);

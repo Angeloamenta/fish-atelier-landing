@@ -623,3 +623,65 @@ html.js .t3-loader { touch-action: none; }
 @media (max-width: 860px) {
   .t3-scaffale-comandi { position: static; justify-content: flex-end; margin-top: var(--space-6); padding-inline: var(--gutter); }
 }
+
+/* ==========================================================================
+   10/12 — MOBILE e ricette tonde
+   ========================================================================== */
+/* --- PRODOTTI: le buste ai bordi sfumano invece di essere tagliate; sul telefono la prima parte al centro --- */
+.t3-scaffale-fila {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+@media (max-width: 860px) {
+  .t3-scaffale-fila {
+    padding-inline: calc(50vw - var(--largo) / 2); scroll-padding-inline: calc(50vw - var(--largo) / 2);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+}
+
+/* --- RICETTE: tutte le foto in un oblò tondo, come le altre sezioni --- */
+.t3-ricette-foto {
+  --raggio-ric: min(20vw, 38svh);
+  -webkit-mask-image: radial-gradient(circle var(--raggio-ric) at 50% 52%, #000 calc(100% - 1px), transparent 100%);
+  mask-image: radial-gradient(circle var(--raggio-ric) at 50% 52%, #000 calc(100% - 1px), transparent 100%);
+  -webkit-mask-composite: source-over; mask-composite: add;
+}
+.t3-ricette-foto::after {
+  display: block; content: ""; position: absolute; inset: auto; left: 50%; top: 52%; z-index: 2;
+  width: calc(var(--raggio-ric) * 2 - 1.5rem); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: none; border: 1px solid rgb(200 180 130 / 0.55);
+}
+@media (max-width: 860px) {
+  .t3-ric-foto-mobile { width: min(64vw, 16rem); aspect-ratio: 1; border-radius: 50%; margin: var(--space-2) 0 var(--space-4); outline: 1px solid rgb(200 180 130 / 0.55); outline-offset: 0.35rem; }
+}
+
+/* --- L'ATELIER sul telefono: titolo e testo scorrono, poi oblò e tre tempi restano fermi
+   mentre lo scroll fa passare materia prima, ricetta e piatto --- */
+.t3-atelier-segno { display: none; }
+.t3-atelier-palco { display: grid; place-items: center; }
+@media (max-width: 860px) {
+  .t3-atelier { --oblo-m: min(36svh, 68vw); height: auto; }
+  .t3-atelier-fissa {
+    position: static; height: auto; overflow: visible; display: flex; flex-direction: column;
+    padding: var(--space-16) var(--gutter) 0;
+  }
+  .t3-atelier-fissa::after { content: ""; order: 9; flex: none; height: 130svh; }
+  .t3-atelier-griglia, .t3-atelier-testo { display: contents; }
+  .t3-atelier-testo > .t3-titolo { order: 1; align-self: start; }
+  .t3-atelier-testo > .t3-lead { order: 2; }
+  .t3-atelier-segno { display: block; order: 3; height: 0; margin-top: var(--space-8); }
+  .t3-atelier-palco {
+    order: 4; position: sticky; top: calc(var(--header-h) + var(--space-4)); z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .t3-atelier-oblo { width: var(--oblo-m); }
+  .t3-atelier-palco .t3-pilastri { align-self: stretch; margin-top: var(--space-6); }
+  .t3-pilastro-nome { opacity: 0.4; font-size: 1.3rem; }
+  .t3-pilastro.is-attiva .t3-pilastro-nome { opacity: 1; }
+  .t3-pilastro-corpo { grid-template-rows: 0fr; }
+  .t3-pilastro-corpo > p { padding-top: 0; }
+  .t3-pilastro.is-attiva .t3-pilastro-corpo { grid-template-rows: 1fr; }
+  .t3-pilastro.is-attiva .t3-pilastro-corpo > p { padding-top: var(--space-2); }
+  .t3-pilastro::after { display: block; }
+}
