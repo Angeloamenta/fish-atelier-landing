@@ -685,3 +685,15 @@ html.js .t3-loader { touch-action: none; }
   .t3-pilastro.is-attiva .t3-pilastro-corpo > p { padding-top: var(--space-2); }
   .t3-pilastro::after { display: block; }
 }
+
+/* --- 10/12: PRODOTTI, la fila non viene più schiacciata: l'altezza la decide il contenuto
+   (prima l'altezza fissa a 100svh tagliava le buste sugli schermi bassi, telefono compreso) --- */
+.t3-scaffale-fissa {
+  height: auto; min-height: min(100svh, 62rem); max-height: none;
+  grid-template-rows: auto auto; align-content: center;
+  overflow: hidden; padding-bottom: calc(var(--space-8) + 4rem);
+}
+.t3-scaffale-fila { overflow-y: hidden; }
+@media (max-width: 860px) {
+  .t3-scaffale-fissa { min-height: 0; display: block; padding-bottom: calc(5rem + var(--space-8)); }
+}
