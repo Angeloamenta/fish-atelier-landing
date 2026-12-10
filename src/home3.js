@@ -699,7 +699,6 @@ function avviaScaffale() {
       const passo = Number(freccia.dataset.scaffalePasso);
       freccia.disabled = passo < 0 ? fila.scrollLeft < 4 : fila.scrollLeft > corsa - 4;
     });
-    if (banco) banco.style.transform = `translate3d(${(-fila.scrollLeft * 0.35).toFixed(1)}px, 0, 0)`;
     if (riduci) return;
     const centro = fila.getBoundingClientRect().left + fila.clientWidth / 2;
     carte.forEach((carta) => {
@@ -710,6 +709,19 @@ function avviaScaffale() {
       carta.style.setProperty('--op', (1 - Math.abs(k) * 0.5).toFixed(3));
     });
   };
+  // la striscia dei disegni resta ferma e passa a metà altezza delle buste, su desktop e sul telefono
+  const striscia = scaffale.querySelector('.t3-banco');
+  const allineaStriscia = () => {
+    const busta = fila.querySelector('.busta--card');
+    if (!striscia || !busta) return;
+    const fissa = striscia.offsetParent || scaffale;
+    const r = busta.getBoundingClientRect();
+    const centro = (r.top + r.bottom) / 2 - fissa.getBoundingClientRect().top;
+    striscia.style.top = `${centro.toFixed(1)}px`;
+  };
+  new ResizeObserver(allineaStriscia).observe(fila);   // anche quando le immagini pigre arrivano
+  allineaStriscia();
+
   let inCoda = false;
   fila.addEventListener('scroll', () => { if (!inCoda) { inCoda = true; requestAnimationFrame(() => { inCoda = false; aggiorna(); }); } }, { passive: true });
   addEventListener('resize', aggiorna);

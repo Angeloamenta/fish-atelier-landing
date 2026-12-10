@@ -695,5 +695,10 @@ html.js .t3-loader { touch-action: none; }
 }
 .t3-scaffale-fila { overflow-y: hidden; }
 @media (max-width: 860px) {
-  .t3-scaffale-fissa { min-height: 0; display: block; padding-bottom: calc(5rem + var(--space-8)); }
+  .t3-scaffale-fissa { min-height: 0; display: block; padding-bottom: var(--space-12); }
 }
+
+/* --- 10/12: la striscia dei disegni è ferma e sta dietro le buste anche sul telefono --- */
+.t3-banco { top: 52%; bottom: auto; translate: 0 -50%; height: clamp(5rem, 12vw, 10rem); }
+.t3-banco-tratto { inset: 0; transform: none !important; will-change: auto; }
+@media (max-width: 860px) { .t3-banco { top: 50%; bottom: auto; translate: 0 -50%; height: 6rem; } }
