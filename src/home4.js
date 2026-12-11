@@ -528,7 +528,12 @@ const puntatoreFine = matchMedia('(hover: hover) and (pointer: fine)');
 const schermoStretto = matchMedia('(max-width: 860px)');
 const ROTAZIONE_BUSTA = 6;           // gradi: la busta della hero è appoggiata storta (vedi .t3-busta)
 const ARRIVO_NELLO_SCHERMO = 0.52;   // la busta si posa quando la card del banco ha il centro al 52% dello schermo
-const DISSOLVENZA_ARRIVO = 0.1;      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
+const DISSOLVENZA_ARRIVO = 0.1;
+const IMMAGINE_BUSTA_BANCO = '../assets/img/hero/3d/busta-card-gamberi.webp';
+const INIZIO_IMMERSIONE = 0.25;      // l'acqua parte a un quarto del volo…
+const FINE_IMMERSIONE = 0.82;        // …e ha coperto tutta la busta prima dell'arrivo
+const ACQUA_PRIMA = -0.25;           // sotto zero: nessun alone d'oro al centro prima che parta
+const ACQUA_DOPO = 1.3;              // oltre 1: il fronte è uscito anche dagli angoli      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
 
 const limita01 = (valore) => Math.min(1, Math.max(0, valore));
 const morbido = (valore) => valore * valore * (3 - 2 * valore);              // smoothstep
@@ -592,6 +597,12 @@ class EffettoHero {
       larghezza: this.box.offsetWidth,
       altezza: this.box.offsetHeight,
     };
+    if (this.acquaBox) {
+      this.acquaBox.style.width = `${this.partenza.larghezza}px`;
+      this.acquaBox.style.height = `${this.partenza.altezza}px`;
+      this.acqua.ridimensiona();
+    }
+    this.preparaAcqua();
     this.aggiorna();
   }
 
@@ -638,6 +649,7 @@ class EffettoHero {
       rotazione: 0,
     };
     this.disegna(da, posizioneArrivo, morbido(progresso));
+    this.immergi(progresso);
     this.sfumaInArrivo(progresso);
   }
 
@@ -732,6 +744,13 @@ class EffettoHero {
 
   creaVolante() {
     if (this.volante) return this.volante;
+    // su desktop vola la copia ad acqua (si trasforma nella busta del banco); su mobile la foto
+    if (this.acqua && this.hero.dataset.effetto !== 'percorso') {
+      this.volante = this.acquaBox;
+      this.volante.style.visibility = 'visible';
+      this.cardArrivo.classList.add('t4-arrivo');
+      return this.volante;
+    }
     this.volante = this.busta.cloneNode();
     this.volante.removeAttribute('data-fluido-busta');
     this.volante.className = 't4-volante';
@@ -743,10 +762,46 @@ class EffettoHero {
     return this.volante;
   }
 
+  // la copia ad acqua resta pronta (nascosta) per il prossimo volo; la foto clonata si toglie
+  togliVolante() {
+    if (this.volante === this.acquaBox) this.acquaBox.style.visibility = 'hidden';
+    else this.volante?.remove();
+    this.volante = null;
+  }
+
+  /* --- l'immersione: durante la discesa la foto della busta si trasforma, con la stessa acqua
+     delle foto dell'Atelier, nel disegno della busta del banco. Così all'arrivo non cambia di colpo.
+     busta-card-gamberi.webp è la busta della prima card fotografata dalla pagina (stesse proporzioni
+     della foto della hero, 768×870): se cambia lo stile delle card va rifatta. */
+  async preparaAcqua() {
+    if (this.acqua || this.acquaInCorso || riduci || schermoStretto.matches) return;
+    this.acquaInCorso = true;
+    const box = document.createElement('div');
+    box.className = 't4-volante t4-volante--acqua';
+    box.style.visibility = 'hidden';
+    box.style.width = `${this.partenza.larghezza}px`;
+    box.style.height = `${this.partenza.altezza}px`;
+    document.body.append(box);
+    try {
+      const acqua = await new AcquaTransizione(box, [this.busta.currentSrc || this.busta.src, IMMAGINE_BUSTA_BANCO]).init();
+      acqua.imposta(ACQUA_PRIMA, 0, 1);
+      this.acquaBox = box;
+      this.acqua = acqua;
+    } catch {
+      box.remove();                                   // senza WebGL resta il volo con la foto
+    }
+  }
+
+  // quanto è immersa la busta, dal progresso del volo
+  immergi(progresso) {
+    if (this.volante !== this.acquaBox) return;
+    const quanto = morbido(limita01((progresso - INIZIO_IMMERSIONE) / (FINE_IMMERSIONE - INIZIO_IMMERSIONE)));
+    this.acqua.imposta(tra(ACQUA_PRIMA, ACQUA_DOPO, quanto));
+  }
+
   // prima della partenza o dopo l'arrivo non c'è nulla in volo: ognuno al suo posto
   atterra(arrivata) {
-    this.volante?.remove();
-    this.volante = null;
+    this.togliVolante();
     this.hero.classList.remove('is-in-volo');
     if (this.cardArrivo) this.cardArrivo.style.opacity = arrivata ? '1' : '0';
     if (this.cardArrivo && !arrivata && scrollY <= 0) this.cardArrivo.style.opacity = '';
@@ -786,8 +841,7 @@ class EffettoHero {
 
   // cambiando effetto si riparte puliti
   pulisci() {
-    this.volante?.remove();
-    this.volante = null;
+    this.togliVolante();
     this.hero.classList.remove('is-in-volo', 'is-scorre');
     if (this.cardArrivo) this.cardArrivo.style.opacity = '';
     ['--apertura', '--visibile', '--apri', '--buio', '--avvicina', '--svanisci'].forEach((nome) => this.hero.style.removeProperty(nome));
