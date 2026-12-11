@@ -532,8 +532,16 @@ const DISSOLVENZA_ARRIVO = 0.1;
 const IMMAGINE_BUSTA_BANCO = '../assets/img/hero/3d/busta-card-gamberi.webp';
 const INIZIO_IMMERSIONE = 0.25;      // l'acqua parte a un quarto del volo…
 const FINE_IMMERSIONE = 0.82;        // …e ha coperto tutta la busta prima dell'arrivo
-const ACQUA_PRIMA = -0.25;           // sotto zero: nessun alone d'oro al centro prima che parta
-const ACQUA_DOPO = 1.3;              // oltre 1: il fronte è uscito anche dagli angoli      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
+// due modi di immergersi, da mostrare al cliente (pulsante in basso a sinistra, o ?acqua=centro|basso):
+// centro — l'onda parte dal centro della busta e si allarga;
+// basso  — la busta entra nell'acqua dal fondo: il centro dell'onda è lontano sotto la busta,
+//          così il fronte sale quasi dritto. "prima" e "dopo" sono i progressi in cui il fronte
+//          tocca il primo bordo e ha superato l'ultimo angolo (fronte = progresso·0.95 − distanza).
+const IMMERSIONI = {
+  centro: { centro: [0.5, 0.5], prima: -0.25, dopo: 1.3, nome: 'Dal centro' },
+  basso: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, nome: 'Dal basso' },
+};
+const immersioneDallIndirizzo = () => (new URLSearchParams(location.search).get('acqua') === 'basso' ? 'basso' : 'centro');      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
 
 const limita01 = (valore) => Math.min(1, Math.max(0, valore));
 const morbido = (valore) => valore * valore * (3 - 2 * valore);              // smoothstep
@@ -784,19 +792,52 @@ class EffettoHero {
     document.body.append(box);
     try {
       const acqua = await new AcquaTransizione(box, [this.busta.currentSrc || this.busta.src, IMMAGINE_BUSTA_BANCO]).init();
-      acqua.imposta(ACQUA_PRIMA, 0, 1);
       this.acquaBox = box;
       this.acqua = acqua;
+      this.scegliImmersione(immersioneDallIndirizzo());
+      this.creaSceltaImmersione();
     } catch {
       box.remove();                                   // senza WebGL resta il volo con la foto
     }
+  }
+
+  scegliImmersione(nome) {
+    this.immersione = IMMERSIONI[nome];
+    this.nomeImmersione = nome;
+    this.acqua.materiale.uniforms.uCentro.value.set(...this.immersione.centro);
+    this.acqua.imposta(this.immersione.prima, 0, 1);
+    this.aggiorna();
+  }
+
+  // il pulsante per passare da un'immersione all'altra (solo desktop, dove c'è l'acqua)
+  creaSceltaImmersione() {
+    const gruppo = document.createElement('div');
+    gruppo.className = 't4-scelta-acqua';
+    gruppo.setAttribute('role', 'group');
+    gruppo.setAttribute('aria-label', 'Come si trasforma la busta');
+    gruppo.innerHTML = '<span>Immersione</span>' + Object.entries(IMMERSIONI)
+      .map(([chiave, { nome }]) => `<button type="button" data-immersione="${chiave}">${nome}</button>`).join('');
+    const segna = () => gruppo.querySelectorAll('button').forEach((bottone) => {
+      bottone.setAttribute('aria-pressed', String(bottone.dataset.immersione === this.nomeImmersione));
+    });
+    gruppo.addEventListener('click', (evento) => {
+      const bottone = evento.target.closest('button');
+      if (!bottone) return;
+      this.scegliImmersione(bottone.dataset.immersione);
+      const indirizzo = new URL(location.href);
+      indirizzo.searchParams.set('acqua', bottone.dataset.immersione);
+      history.replaceState(null, '', indirizzo);
+      segna();
+    });
+    segna();
+    document.body.append(gruppo);
   }
 
   // quanto è immersa la busta, dal progresso del volo
   immergi(progresso) {
     if (this.volante !== this.acquaBox) return;
     const quanto = morbido(limita01((progresso - INIZIO_IMMERSIONE) / (FINE_IMMERSIONE - INIZIO_IMMERSIONE)));
-    this.acqua.imposta(tra(ACQUA_PRIMA, ACQUA_DOPO, quanto));
+    this.acqua.imposta(tra(this.immersione.prima, this.immersione.dopo, quanto));
   }
 
   // prima della partenza o dopo l'arrivo non c'è nulla in volo: ognuno al suo posto
