@@ -7,6 +7,7 @@
    Il resto della pagina (Atelier, ricette) tiene le transizioni ad acqua di home-3.
    ========================================================================== */
 import {
+  CanvasTexture,
   WebGLRenderer, Scene, OrthographicCamera, Mesh, PlaneGeometry, ShaderMaterial,
   LinearFilter, TextureLoader, Vector2, Vector3, NoBlending,
 } from 'three';
@@ -17,6 +18,7 @@ const SELECTORS = {
   scritta: '[data-fluido-scritta]',
   bustaBox: '[data-busta-box]',
   testataProdotti: '[data-testata-prodotti]',
+  ingredienti: '[data-ingredienti]',
 };
 const COLORI = {                 // sRGB grezzo: lo shader non converte lo spazio colore
   velluto: new Vector3(10 / 255, 26 / 255, 39 / 255),
@@ -542,10 +544,10 @@ const IMMERSIONI = {
   basso: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, da: 0, nome: 'Dal basso' },
   gamberi: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, da: 2, nome: 'Gamberi → busta' },
 };
-// i gamberi della hero: uno su fondo trasparente per la hero, uno già sul blu velluto per l'acqua
-// (la tela WebGL è opaca, e quando parte il volo il fondo della pagina è proprio il velluto)
-const IMMAGINE_GAMBERI = '../assets/img/hero/3d/gamberi-mucchio.webp';
-const IMMAGINE_GAMBERI_VELLUTO = '../assets/img/hero/3d/gamberi-mucchio-velluto.webp';
+// gli ingredienti della hero vengono ridisegnati su una tela 2D col fondo velluto (la tela WebGL è opaca,
+// e quando parte il volo il fondo della pagina è proprio il velluto): così l'acqua parte da come sono adesso
+const LATO_TELA_INGREDIENTI = [768, 868];   // stesse proporzioni della busta
+const VELLUTO = '#0A1A27';
 const immersioneDallIndirizzo = () => {
   const richiesta = new URLSearchParams(location.search).get('acqua');
   return richiesta in IMMERSIONI ? richiesta : 'basso';
@@ -800,7 +802,8 @@ class EffettoHero {
     document.body.append(box);
     try {
       this.srcBusta = this.busta.currentSrc || this.busta.src;
-      const acqua = await new AcquaTransizione(box, [this.srcBusta, IMMAGINE_BUSTA_BANCO, IMMAGINE_GAMBERI_VELLUTO]).init();
+      // la terza immagine è un segnaposto: prima di ogni volo diventa la foto degli ingredienti (fotografaIngredienti)
+      const acqua = await new AcquaTransizione(box, [this.srcBusta, IMMAGINE_BUSTA_BANCO, this.srcBusta]).init();
       this.acquaBox = box;
       this.acqua = acqua;
       this.scegliImmersione(immersioneDallIndirizzo());
@@ -815,10 +818,8 @@ class EffettoHero {
     this.nomeImmersione = nome;
     this.acqua.materiale.uniforms.uCentro.value.set(...this.immersione.centro);
     this.acqua.imposta(this.immersione.prima, this.immersione.da, 1);
-    // nella hero: i gamberi al posto della foto della busta
-    const gamberi = nome === 'gamberi';
-    this.hero.toggleAttribute('data-gamberi', gamberi);
-    this.busta.src = gamberi ? IMMAGINE_GAMBERI : this.srcBusta;
+    // nella hero: gli ingredienti al posto della busta
+    this.hero.toggleAttribute('data-gamberi', nome === 'gamberi');
     this.aggiorna();
   }
 
@@ -846,9 +847,48 @@ class EffettoHero {
     document.body.append(gruppo);
   }
 
+  // ridisegna gli ingredienti, dove sono in questo momento (galleggiamento e cursore compresi),
+  // sulla tela che l'acqua trasforma nella busta del banco
+  fotografaIngredienti() {
+    const contenitore = this.hero.querySelector(SELECTORS.ingredienti);
+    if (!contenitore) return;
+    if (!this.telaIngredienti) {
+      this.telaIngredienti = document.createElement('canvas');
+      [this.telaIngredienti.width, this.telaIngredienti.height] = LATO_TELA_INGREDIENTI;
+      this.texturaIngredienti = new CanvasTexture(this.telaIngredienti);
+      this.texturaIngredienti.minFilter = LinearFilter;
+      this.acqua.texture[2] = this.texturaIngredienti;
+    }
+    const tela = this.telaIngredienti;
+    const pennello = tela.getContext('2d');
+    pennello.fillStyle = VELLUTO;
+    pennello.fillRect(0, 0, tela.width, tela.height);
+    const riquadro = contenitore.getBoundingClientRect();
+    const scalaPagina = riquadro.width / contenitore.offsetWidth;        // il sipario lo ingrandisce
+    const daPaginaATela = tela.width / contenitore.offsetWidth;
+    contenitore.querySelectorAll('.t4-ing').forEach((pezzo) => {
+      const foto = pezzo.firstElementChild;
+      const rettangolo = foto.getBoundingClientRect();
+      const centroX = ((rettangolo.left + rettangolo.width / 2 - riquadro.left) / scalaPagina) * daPaginaATela;
+      const centroY = ((rettangolo.top + rettangolo.height / 2 - riquadro.top) / scalaPagina) * daPaginaATela;
+      const larghezza = foto.offsetWidth * daPaginaATela;
+      const altezza = foto.offsetHeight * daPaginaATela;
+      pennello.save();
+      pennello.translate(centroX, centroY);
+      pennello.rotate((parseFloat(getComputedStyle(foto).rotate) || 0) * Math.PI / 180);
+      pennello.drawImage(foto, -larghezza / 2, -altezza / 2, larghezza, altezza);
+      pennello.restore();
+    });
+    this.texturaIngredienti.needsUpdate = true;
+  }
+
   // quanto è immersa la busta, dal progresso del volo
   immergi(progresso) {
     if (this.volante !== this.acquaBox) return;
+    if (this.nomeImmersione === 'gamberi') {
+      this.fotografaIngredienti();
+      this.acqua.imposta(this.immersione.prima, 2, 1);
+    }
     const quanto = morbido(limita01((progresso - INIZIO_IMMERSIONE) / (FINE_IMMERSIONE - INIZIO_IMMERSIONE)));
     this.acqua.imposta(tra(this.immersione.prima, this.immersione.dopo, quanto));
     // i gamberi non hanno il bordo né l'ombra di una busta: compaiono quando la busta è quasi fatta

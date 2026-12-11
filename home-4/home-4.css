@@ -955,8 +955,34 @@ html.is-caricando .t3-aneto { opacity: 0; }
 .t4-scelta-acqua button:focus-visible { outline: 2px solid var(--oro-chiaro); outline-offset: 2px; }
 @media (max-width: 860px) { .t4-scelta-acqua { display: none; } }
 
-/* terza immersione: nella hero ci sono dei gamberi al posto della busta */
-.t4-hero[data-gamberi] .t3-busta { box-shadow: none; border-radius: 0; filter: drop-shadow(0 22px 24px rgb(10 26 39 / 0.22)); }
-.t4-hero[data-gamberi] .t3-busta-box::after { opacity: 0.6; }
+/* terza immersione: al posto della busta, gli ingredienti ritagliati che fluttuano.
+   Ogni pezzo galleggia piano (translate) e segue il cursore secondo la sua profondità --p (transform):
+   i più vicini si muovono di più. Il contenitore fa lo stesso movimento della busta nel sipario. */
+.t4-ingredienti { position: absolute; inset: 0; display: none; pointer-events: none; }
+.t4-hero[data-gamberi] .t4-ingredienti { display: block; }
+.t4-hero[data-gamberi] .t3-busta { opacity: 0; }
+.t4-hero[data-gamberi] .t3-busta-box::after { opacity: 0; }
+.t4-hero[data-effetto="sipario"] .t4-ingredienti {
+  transform: translateY(calc(var(--avvicina, 0) * -16svh)) scale(calc(1 + var(--avvicina, 0) * 0.28));
+}
+.t4-ing {
+  position: absolute; left: var(--x); top: var(--y); width: var(--l);
+  margin: 0; translate: -50% -50%;
+  transform: translate(calc(var(--px, 0) * var(--p) * 34px), calc(var(--py, 0) * var(--p) * 34px));
+  transition: transform 900ms var(--ease-out);
+}
+.t4-ing img {
+  display: block; width: 100%; height: auto; rotate: var(--r);
+  filter: drop-shadow(0 calc(var(--p) * 10px) calc(var(--p) * 10px) rgb(10 26 39 / 0.22));
+  animation: t4-fluttua calc(4.6s + var(--n) * 0.37s) ease-in-out calc(var(--n) * -0.83s) infinite alternate;
+}
+@keyframes t4-fluttua {
+  from { translate: 0 calc(var(--p) * 4px); }
+  to { translate: 0 calc(var(--p) * -6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t4-ing { transform: none; transition: none; }
+  .t4-ing img { animation: none; }
+}
 .t4-volante--acqua { transition: box-shadow 400ms var(--ease-out); }
 .t4-volante--acqua.is-senza-busta { box-shadow: none; border-radius: 0; }
