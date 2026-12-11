@@ -537,11 +537,21 @@ const FINE_IMMERSIONE = 0.82;        // …e ha coperto tutta la busta prima del
 // basso  — la busta entra nell'acqua dal fondo: il centro dell'onda è lontano sotto la busta,
 //          così il fronte sale quasi dritto. "prima" e "dopo" sono i progressi in cui il fronte
 //          tocca il primo bordo e ha superato l'ultimo angolo (fronte = progresso·0.95 − distanza).
+// gamberi — nella hero al posto della busta ci sono dei gamberi; scendendo, l'acqua sale dal basso
+//            e li trasforma nella busta. `da` è l'indice della prima immagine dell'acqua.
 const IMMERSIONI = {
-  centro: { centro: [0.5, 0.5], prima: -0.25, dopo: 1.3, nome: 'Dal centro' },
-  basso: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, nome: 'Dal basso' },
+  centro: { centro: [0.5, 0.5], prima: -0.25, dopo: 1.3, da: 0, nome: 'Dal centro' },
+  basso: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, da: 0, nome: 'Dal basso' },
+  gamberi: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, da: 2, nome: 'Gamberi → busta' },
 };
-const immersioneDallIndirizzo = () => (new URLSearchParams(location.search).get('acqua') === 'basso' ? 'basso' : 'centro');      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
+// i gamberi della hero: uno su fondo trasparente per la hero, uno già sul blu velluto per l'acqua
+// (la tela WebGL è opaca, e quando parte il volo il fondo della pagina è proprio il velluto)
+const IMMAGINE_GAMBERI = '../assets/img/hero/3d/gamberi-mucchio.webp';
+const IMMAGINE_GAMBERI_VELLUTO = '../assets/img/hero/3d/gamberi-mucchio-velluto.webp';
+const immersioneDallIndirizzo = () => {
+  const richiesta = new URLSearchParams(location.search).get('acqua');
+  return richiesta in IMMERSIONI ? richiesta : 'centro';
+};      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
 
 const limita01 = (valore) => Math.min(1, Math.max(0, valore));
 const morbido = (valore) => valore * valore * (3 - 2 * valore);              // smoothstep
@@ -791,7 +801,8 @@ class EffettoHero {
     box.style.height = `${this.partenza.altezza}px`;
     document.body.append(box);
     try {
-      const acqua = await new AcquaTransizione(box, [this.busta.currentSrc || this.busta.src, IMMAGINE_BUSTA_BANCO]).init();
+      this.srcBusta = this.busta.currentSrc || this.busta.src;
+      const acqua = await new AcquaTransizione(box, [this.srcBusta, IMMAGINE_BUSTA_BANCO, IMMAGINE_GAMBERI_VELLUTO]).init();
       this.acquaBox = box;
       this.acqua = acqua;
       this.scegliImmersione(immersioneDallIndirizzo());
@@ -805,7 +816,11 @@ class EffettoHero {
     this.immersione = IMMERSIONI[nome];
     this.nomeImmersione = nome;
     this.acqua.materiale.uniforms.uCentro.value.set(...this.immersione.centro);
-    this.acqua.imposta(this.immersione.prima, 0, 1);
+    this.acqua.imposta(this.immersione.prima, this.immersione.da, 1);
+    // nella hero: i gamberi al posto della foto della busta
+    const gamberi = nome === 'gamberi';
+    this.hero.toggleAttribute('data-gamberi', gamberi);
+    this.busta.src = gamberi ? IMMAGINE_GAMBERI : this.srcBusta;
     this.aggiorna();
   }
 
@@ -838,6 +853,8 @@ class EffettoHero {
     if (this.volante !== this.acquaBox) return;
     const quanto = morbido(limita01((progresso - INIZIO_IMMERSIONE) / (FINE_IMMERSIONE - INIZIO_IMMERSIONE)));
     this.acqua.imposta(tra(this.immersione.prima, this.immersione.dopo, quanto));
+    // i gamberi non hanno il bordo né l'ombra di una busta: compaiono quando la busta è quasi fatta
+    this.acquaBox.classList.toggle('is-senza-busta', this.nomeImmersione === 'gamberi' && quanto < 0.85);
   }
 
   // prima della partenza o dopo l'arrivo non c'è nulla in volo: ognuno al suo posto

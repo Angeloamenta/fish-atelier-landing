@@ -954,3 +954,9 @@ html.is-caricando .t3-aneto { opacity: 0; }
 .t4-scelta-acqua button[aria-pressed="true"] { background: var(--oro-chiaro); border-color: var(--oro-chiaro); color: var(--velluto); }
 .t4-scelta-acqua button:focus-visible { outline: 2px solid var(--oro-chiaro); outline-offset: 2px; }
 @media (max-width: 860px) { .t4-scelta-acqua { display: none; } }
+
+/* terza immersione: nella hero ci sono dei gamberi al posto della busta */
+.t4-hero[data-gamberi] .t3-busta { box-shadow: none; border-radius: 0; filter: drop-shadow(0 22px 24px rgb(10 26 39 / 0.22)); }
+.t4-hero[data-gamberi] .t3-busta-box::after { opacity: 0.6; }
+.t4-volante--acqua { transition: box-shadow 400ms var(--ease-out); }
+.t4-volante--acqua.is-senza-busta { box-shadow: none; border-radius: 0; }
