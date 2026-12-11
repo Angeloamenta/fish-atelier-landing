@@ -772,70 +772,74 @@ html.is-caricando .t3-aneto { opacity: 0; }
   .t4-sigillo-anello text { display: none; }
 }
 
-/* --- la busta: un bottone con due facce (fronte e retro) e, dietro, l'oblò del piatto --- */
-.t4-busta-giro {
-  position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer;
-  rotate: 6deg; transform-style: preserve-3d;
-  transform: rotateY(var(--giro, 0deg)) rotateX(calc(var(--by, 0) * -10deg)) rotateY(calc(var(--bx, 0) * 14deg));
-  transition: transform 900ms var(--ease-io), translate 900ms var(--ease-io), rotate 900ms var(--ease-io);
-}
-.t4-busta-giro:focus-visible { outline: 2px solid var(--oro-testo); outline-offset: 10px; }
-.t4-faccia { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.t4-busta-giro .t3-busta { rotate: 0deg; }
-.t4-retro {
-  transform: rotateY(180deg); border-radius: 4px;
-  box-shadow: 0 2px 4px rgb(10 26 39 / 0.2), 0 50px 70px -36px rgb(10 26 39 / 0.65);
-}
-.t4-oblo-piatto {
-  position: absolute; left: 50%; top: 50%; z-index: -1; width: 118%; aspect-ratio: 1; translate: -50% -50%;
-  border-radius: 50%; overflow: hidden; opacity: 0; scale: 0.55;
-  box-shadow: 0 0 0 0.6rem var(--carta), 0 0 0 calc(0.6rem + 1px) rgb(143 124 79 / 0.55), 0 40px 60px -30px rgb(10 26 39 / 0.55);
-  transition: opacity 500ms ease, scale 900ms var(--ease-io), translate 900ms var(--ease-io);
-}
-/* nella foto il piatto sta in basso al centro: lo portiamo in mezzo all'oblò */
-.t4-oblo-piatto img { width: 100%; height: 100%; object-fit: cover; scale: 1.9; transform-origin: 50% 74%; object-position: 50% 100%; translate: 0 -24%; }
-
-/* effetto "retro": sopra la busta (o al tocco) si gira e mostra peso, minuti e conservazione */
-@media (hover: hover) and (pointer: fine) {
-  .t4-hero[data-effetto="retro"].is-sopra .t4-busta-giro { --giro: 180deg; }
-}
-.t4-hero[data-effetto="retro"].is-girata .t4-busta-giro { --giro: 180deg; }
-
-/* effetto "piatto": la busta scivola a sinistra e da dietro esce l'oblò con il piatto pronto */
-@media (hover: hover) and (pointer: fine) {
-  .t4-hero[data-effetto="piatto"].is-sopra .t4-busta-giro { translate: -24% 4%; rotate: -8deg; }
-  .t4-hero[data-effetto="piatto"].is-sopra .t4-oblo-piatto { opacity: 1; scale: 1; translate: -6% -50%; }
-}
-.t4-hero[data-effetto="piatto"].is-aperta .t4-busta-giro { translate: -24% 4%; rotate: -8deg; }
-.t4-hero[data-effetto="piatto"].is-aperta .t4-oblo-piatto { opacity: 1; scale: 1; translate: -6% -50%; }
-.t4-hero[data-effetto="piatto"] .t4-busta-giro { --bx: 0; --by: 0; }
-
-/* effetto "luce": una luce d'oro scorre piano sul nome; i piani si spostano appena col cursore */
-.t4-hero[data-effetto="luce"] .t3-scritta [data-riga] {
-  background: linear-gradient(100deg, var(--oro) 38%, #F1DFA8 49%, #FFF4D2 50%, #F1DFA8 51%, var(--oro) 62%) 0 0 / 300% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: t4-luce 7s var(--ease-io) infinite;
-}
-.t4-hero[data-effetto="luce"] .t3-scritta [data-riga]:nth-child(2) { animation-delay: 0.35s; }
-@keyframes t4-luce { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
-.t4-hero[data-effetto="luce"] .t3-scritta { transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -10px), 0); transition: transform 600ms var(--ease-out); }
-.t4-hero[data-effetto="luce"] .t4-busta-giro { --bx: 0; --by: 0; transform: translate3d(calc(var(--px, 0) * 22px), calc(var(--py, 0) * 14px), 0); transition: transform 600ms var(--ease-out); cursor: default; }
-.t4-hero[data-effetto="luce"] .t3-aneto { transform: translate3d(calc(var(--px, 0) * -30px), calc(var(--py, 0) * -16px), 0); transition: transform 600ms var(--ease-out); }
-.t4-hero[data-effetto="luce"] .t3-hint { display: none; }
-
+/* ==========================================================================
+   HERO — tre proposte di effetto (data-effetto sulla hero, scelto da ?effetto=…)
+   ========================================================================== */
 /* l'invito sotto la busta: una frase per effetto */
 .t4-hero [data-hint-effetto] { display: none; }
-.t4-hero[data-effetto="retro"] .t3-hint-mouse[data-hint-effetto="retro"],
-.t4-hero[data-effetto="piatto"] .t3-hint-mouse[data-hint-effetto="piatto"] { display: inline; }
-@media (hover: none) {
-  .t4-hero .t3-hint-mouse[data-hint-effetto] { display: none !important; }
-  .t4-hero[data-effetto="retro"] .t3-hint-tocco[data-hint-effetto="retro"],
-  .t4-hero[data-effetto="piatto"] .t3-hint-tocco[data-hint-effetto="piatto"] { display: inline; }
+.t4-hero[data-effetto="banco"] [data-hint-effetto="banco"],
+.t4-hero[data-effetto="sipario"] [data-hint-effetto="sipario"] { display: inline; }
+.t4-hero[data-effetto="ricetta"] .t4-ricetta-link { display: inline-block; }
+
+/* --- 1. NEL BANCO: la busta vola (una copia fissa nello schermo) fino al primo posto del carosello --- */
+.t4-volante {
+  position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none;
+  transform-origin: 0 0; will-change: transform, opacity;
+  border-radius: 4px; box-shadow: 0 2px 4px rgb(10 26 39 / 0.2), 0 40px 60px -30px rgb(10 26 39 / 0.6);
+}
+.t4-hero.is-in-volo .t3-busta-box { visibility: hidden; }
+.t4-arrivo { transition: opacity 120ms linear; }
+
+/* --- 2. LA RICETTA: i pezzi della ricetta di questa busta galleggiano intorno, su piani diversi --- */
+.t4-pezzi { position: absolute; inset: 0; pointer-events: none; display: none; }
+.t4-hero[data-effetto="ricetta"] .t4-pezzi { display: block; }
+.t4-pezzo {
+  position: absolute; left: 50%; top: 50%; z-index: -1;
+  width: calc(var(--s) * 100%); aspect-ratio: 1;
+  /* posizione intorno alla busta, più la profondità: i pezzi vicini si spostano di più col cursore e con lo scroll */
+  transform:
+    translate(-50%, -50%)
+    translate(calc(var(--x) * 100% / var(--s) * var(--apertura, 1)), calc(var(--y) * 100% / var(--s) * var(--apertura, 1)))
+    translate(calc(var(--px, 0) * var(--d) * 46px), calc(var(--py, 0) * var(--d) * 30px))
+    rotate(var(--r)) scale(var(--entrata, 1));
+  opacity: var(--visibile, 1);
+  transition: transform 700ms var(--ease-out), opacity 500ms ease;
+  transition-delay: calc(var(--i) * 60ms);
+}
+.t4-pezzo--davanti { z-index: 2; }
+.t4-pezzo img { width: 100%; height: 100%; filter: drop-shadow(0 16px 14px rgb(10 26 39 / 0.28)); animation: t4-galleggia 6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.9s); }
+@keyframes t4-galleggia { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7%; } }
+/* prima che la busta sia cresciuta i pezzi stanno nascosti dietro di lei */
+.t4-hero:not(.is-pronta) .t4-pezzo { --apertura: 0; --entrata: 0.3; --visibile: 0; }
+.t4-hero.is-scorre .t4-pezzo { transition-delay: 0ms; transition-duration: 200ms; }
+.t4-ricetta-link {
+  display: none; position: absolute; left: 50%; bottom: var(--space-6); z-index: 4; translate: -50% 0;
+  font-size: var(--fs-17); color: var(--oro-testo); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px;
+}
+@media (max-width: 860px) {
+  .t4-pezzo:nth-child(n+5) { display: none; }
+  .t4-ricetta-link { bottom: auto; top: calc(45% + min(16svh, 28vw)); font-size: 0.9375rem; text-align: center; width: max-content; max-width: 90vw; }
 }
 
+/* --- 3. SIPARIO: la hero resta ferma per un tratto; il nome si apre, il fondo diventa velluto, la busta cresce --- */
+.t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) { height: 175svh; }
+.t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) .t4-hero { position: sticky; top: 0; overflow: hidden; }
+.t4-sipario-fondo { position: absolute; inset: 0; z-index: 1; background: var(--velluto); opacity: 0; pointer-events: none; }
+.t4-hero[data-effetto="sipario"] .t4-sipario-fondo { opacity: var(--buio, 0); }
+.t4-hero[data-effetto="sipario"] .t3-scritta [data-riga]:first-child { transform: translateX(calc(var(--apri, 0) * -62vw)); }
+.t4-hero[data-effetto="sipario"] .t3-scritta [data-riga]:last-child { transform: translateX(calc(var(--apri, 0) * 62vw)); }
+.t4-hero[data-effetto="sipario"] .t3-busta-box { z-index: 3; }
+.t4-hero[data-effetto="sipario"] .t3-busta {
+  transform: translateY(calc(var(--avvicina, 0) * -16svh)) scale(calc(1 + var(--avvicina, 0) * 0.28)) rotate(calc(var(--avvicina, 0) * -6deg));
+}
+.t4-hero[data-effetto="sipario"] .t3-hero-piede,
+.t4-hero[data-effetto="sipario"] .t3-aneto,
+.t4-hero[data-effetto="sipario"] .t3-hint { opacity: calc(1 - var(--svanisci, 0)); }
+
 @media (prefers-reduced-motion: reduce) {
-  .t4-busta-giro, .t4-oblo-piatto { transition-duration: 1ms; }
-  .t4-hero[data-effetto="luce"] .t3-scritta [data-riga] { animation: none; background-position: 50% 0; }
+  .t4-pezzo img { animation: none; }
+  .t4-pezzo { transition-duration: 1ms; }
 }
 
 /* il selettore degli effetti, solo con ?proposte */
@@ -879,7 +883,8 @@ html.is-caricando .t3-aneto { opacity: 0; }
 
 /* --- footer: i dati di Comavicola e, sotto in piccolo, chi distribuisce --- */
 .t4-distribuito { padding-bottom: var(--space-6); font-size: 0.75rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--nebbia); opacity: 0.8; }
+
+/* su mobile il link alla ricetta cadrebbe sopra la busta: la ricetta resta raggiungibile dal menu */
 @media (max-width: 860px) {
-  .t4-sigillo { transition: opacity 400ms ease; }
-  .t4-hero[data-effetto="piatto"].is-aperta .t4-sigillo { opacity: 0; }
+  .t4-ricetta-link { display: none; }
 }

@@ -1,15 +1,9 @@
 /* ==========================================================================
-   HOME-4 — la hero di home-3 senza la macchia, con tre effetti da presentare.
-
-   Cosa fa: la busta al centro, il nome grande dietro, il testo a sinistra e il
-   sigillo Top Quality a destra restano fermi; sulla busta si sceglie uno di tre gesti
-   (attributo data-effetto della hero, dall'indirizzo ?effetto=…):
-     retro  — la busta si gira in 3D e mostra il retro vero (peso, minuti, conservazione);
-     piatto — la busta si sposta di lato e da dietro esce l'oblò con il piatto pronto;
-     luce   — nessun gesto sulla busta: una luce d'oro scorre piano sul nome e i piani
-              della hero si spostano appena con il cursore.
-   Perché: il cliente ha bocciato la macchia; questi tre gesti raccontano il prodotto
-   (retro, piatto) o il marchio (luce) senza coprire la pagina.
+   HOME-4 — la hero di home-3 senza la macchia, con tre proposte di effetto
+   (?effetto=banco | ricetta | sipario; con ?proposte compare il selettore).
+   Perché: il cliente ha bocciato la macchia e i primi tre gesti; la proposta
+   "banco" è la sua richiesta (la busta scende tra i prodotti), le altre due
+   raccontano la ricetta della busta e l'ingresso nell'Atelier.
    Il resto della pagina (Atelier, ricette) tiene le transizioni ad acqua di home-3.
    ========================================================================== */
 import {
@@ -23,7 +17,6 @@ const SELECTORS = {
   scritta: '[data-fluido-scritta]',
   suggerimento: '[data-fluido-hint]',
   bustaBox: '[data-busta-box]',
-  bustaGiro: '[data-busta-giro]',
   proposte: '[data-proposte]',
   scegliEffetto: '[data-scegli-effetto]',
 };
@@ -522,14 +515,26 @@ function avviaValori() {
   voci.forEach((voce) => osservatore.observe(voce));
 }
 
-/* --- hero: tre gesti sulla busta, al posto della macchia ----------------------
-   La parte visiva è tutta in CSS (home-4.css, blocco HOME-4): qui si sceglie
-   l'effetto, si passa al CSS la posizione del cursore e si gestisce il tocco. */
-const EFFETTI = ['retro', 'piatto', 'luce'];
-const EFFETTO_PREDEFINITO = 'retro';
+/* --- hero: tre proposte di effetto ---------------------------------------------
+   banco   — scorrendo, una copia della busta vola dalla hero al primo posto del
+             carosello dei prodotti (i Gamberi sgusciati) e lì passa il testimone;
+   ricetta — i pezzi della ricetta di questa busta (paccheri, gamberi, datterino)
+             galleggiano intorno su piani diversi e seguono il cursore in profondità;
+   sipario — la hero resta ferma per un tratto: il nome si apre, il fondo diventa
+             velluto e la busta cresce, entrando nella sezione dei prodotti.
+   La parte visiva sta in home-4.css (blocco HERO — tre proposte); qui si calcola
+   il progresso dello scroll e la posizione del cursore. */
+const EFFETTI = ['banco', 'ricetta', 'sipario'];
+const EFFETTO_PREDEFINITO = 'banco';
 const puntatoreFine = matchMedia('(hover: hover) and (pointer: fine)');
+const ROTAZIONE_BUSTA = 6;           // gradi: la busta della hero è appoggiata storta (vedi .t3-busta)
+const ARRIVO_NELLO_SCHERMO = 0.52;   // la busta si posa quando la card del banco ha il centro al 52% dello schermo
+const DISSOLVENZA_ARRIVO = 0.1;      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
 
-// l'effetto arriva dall'indirizzo (?effetto=retro|piatto|luce)
+const limita01 = (valore) => Math.min(1, Math.max(0, valore));
+const morbido = (valore) => valore * valore * (3 - 2 * valore);              // smoothstep
+const tra = (da, a, quanto) => da + (a - da) * quanto;
+
 function effettoDallIndirizzo() {
   const richiesto = new URLSearchParams(location.search).get('effetto');
   return EFFETTI.includes(richiesto) ? richiesto : EFFETTO_PREDEFINITO;
@@ -538,29 +543,38 @@ function effettoDallIndirizzo() {
 class EffettoHero {
   constructor(hero) {
     this.hero = hero;
+    this.busta = hero.querySelector(SELECTORS.busta);
     this.box = hero.querySelector(SELECTORS.bustaBox);
-    this.giro = hero.querySelector(SELECTORS.bustaGiro);
+    this.corsa = hero.closest('.t4-hero-corsa');
+    this.cardArrivo = document.querySelector('.t3-scaffale-fila .busta--card');
+    this.volante = null;
+    this.inCoda = false;
     this.alMuovere = this.alMuovere.bind(this);
     this.alUscire = this.alUscire.bind(this);
-    this.alTocco = this.alTocco.bind(this);
+    this.alloScroll = this.alloScroll.bind(this);
+    this.misura = this.misura.bind(this);
   }
 
   init() {
-    if (!this.box || !this.giro) return;
+    if (!this.busta || !this.box) return;
     this.imposta(effettoDallIndirizzo());
     this.avviaProposte();
-    this.giro.addEventListener('click', this.alTocco);
-    if (!riduci && puntatoreFine.matches) {
+    if (riduci) return;                               // con il movimento ridotto la hero resta ferma
+    if (puntatoreFine.matches) {
       this.hero.addEventListener('pointermove', this.alMuovere);
       this.hero.addEventListener('pointerleave', this.alUscire);
     }
-    this.hero.classList.add('is-fluido');   // da qui l'invito sotto la busta è visibile
+    addEventListener('scroll', this.alloScroll, { passive: true });
+    addEventListener('resize', this.misura);
+    this.misura();
   }
 
   imposta(effetto) {
     this.hero.dataset.effetto = effetto;
-    this.hero.classList.remove('is-girata', 'is-aperta', 'is-provato');
+    this.hero.classList.add('is-fluido', 'is-pronta');
     this.alUscire();
+    this.pulisci();
+    requestAnimationFrame(() => { this.misura(); this.aggiorna(); });
   }
 
   // con ?proposte compare il selettore per mostrare i tre effetti al cliente
@@ -574,6 +588,7 @@ class EffettoHero {
     pannello.addEventListener('click', (evento) => {
       const bottone = evento.target.closest(SELECTORS.scegliEffetto);
       if (!bottone) return;
+      scrollTo(0, 0);
       this.imposta(bottone.dataset.scegliEffetto);
       const indirizzo = new URL(location.href);
       indirizzo.searchParams.set('effetto', bottone.dataset.scegliEffetto);
@@ -583,38 +598,128 @@ class EffettoHero {
     segna();
   }
 
-  // tocco o clic: sul telefono è l'unico modo di girare la busta o aprire il piatto
-  alTocco() {
-    const effetto = this.hero.dataset.effetto;
-    if (effetto === 'retro') this.hero.classList.toggle('is-girata');
-    if (effetto === 'piatto') this.hero.classList.toggle('is-aperta');
-    this.hero.classList.add('is-provato');
+  /* --- misure: la busta della hero con lo scroll a zero, in coordinate della pagina --- */
+  misura() {
+    const rettangolo = this.box.getBoundingClientRect();
+    this.partenza = {
+      cx: rettangolo.left + rettangolo.width / 2,
+      cy: rettangolo.top + rettangolo.height / 2 + scrollY,
+      larghezza: this.box.offsetWidth,
+      altezza: this.box.offsetHeight,
+    };
+    this.aggiorna();
   }
 
-  // il cursore: posizione nella hero (-0.5…0.5) e, sopra la busta, la sua inclinazione
+  alloScroll() {
+    if (this.inCoda) return;
+    this.inCoda = true;
+    requestAnimationFrame(() => { this.inCoda = false; this.aggiorna(); });
+  }
+
+  aggiorna() {
+    const effetto = this.hero.dataset.effetto;
+    if (effetto === 'banco') this.aggiornaBanco();
+    if (effetto === 'ricetta') this.aggiornaRicetta();
+    if (effetto === 'sipario') this.aggiornaSipario();
+  }
+
+  /* --- 1. nel banco --- */
+  aggiornaBanco() {
+    if (!this.cardArrivo || !this.partenza) return;
+    const arrivo = this.cardArrivo.getBoundingClientRect();
+    const centroArrivoPagina = arrivo.top + arrivo.height / 2 + scrollY;
+    const scrollFinale = Math.max(1, centroArrivoPagina - innerHeight * ARRIVO_NELLO_SCHERMO);
+    const progresso = limita01(scrollY / scrollFinale);
+
+    if (progresso <= 0 || progresso >= 1) { this.atterra(progresso >= 1); return; }
+
+    const volante = this.creaVolante();
+    const quanto = morbido(progresso);
+    // la copia parte dalla busta della hero (che sale con la pagina) e arriva sulla card, che è già al suo posto
+    const cxPartenza = this.partenza.cx;
+    const cyPartenza = this.partenza.cy - scrollY;
+    const cx = tra(cxPartenza, arrivo.left + arrivo.width / 2, quanto);
+    const cy = tra(cyPartenza, arrivo.top + arrivo.height / 2, quanto);
+    const scala = tra(1, arrivo.height / this.partenza.altezza, quanto);
+    const rotazione = tra(ROTAZIONE_BUSTA, 0, quanto);
+    volante.style.transform = `translate(${(cx - this.partenza.larghezza * scala / 2).toFixed(1)}px, ${(cy - this.partenza.altezza * scala / 2).toFixed(1)}px) scale(${scala.toFixed(4)}) rotate(${rotazione.toFixed(2)}deg)`;
+
+    // nell'ultimo tratto la copia sfuma e la busta del banco compare sotto
+    const sfumatura = limita01((progresso - (1 - DISSOLVENZA_ARRIVO)) / DISSOLVENZA_ARRIVO);
+    volante.style.opacity = String(1 - sfumatura);
+    this.cardArrivo.style.opacity = String(sfumatura);
+    this.hero.classList.add('is-in-volo');
+  }
+
+  creaVolante() {
+    if (this.volante) return this.volante;
+    this.volante = this.busta.cloneNode();
+    this.volante.removeAttribute('data-fluido-busta');
+    this.volante.className = 't4-volante';
+    this.volante.alt = '';
+    this.volante.style.width = `${this.partenza.larghezza}px`;
+    this.volante.style.height = `${this.partenza.altezza}px`;
+    document.body.append(this.volante);
+    this.cardArrivo.classList.add('t4-arrivo');
+    return this.volante;
+  }
+
+  // prima della partenza o dopo l'arrivo non c'è nulla in volo: ognuno al suo posto
+  atterra(arrivata) {
+    this.volante?.remove();
+    this.volante = null;
+    this.hero.classList.remove('is-in-volo');
+    if (this.cardArrivo) this.cardArrivo.style.opacity = arrivata ? '1' : '0';
+    if (this.cardArrivo && !arrivata && scrollY <= 0) this.cardArrivo.style.opacity = '';
+  }
+
+  /* --- 2. la ricetta: con lo scroll i pezzi si allontanano e svaniscono --- */
+  aggiornaRicetta() {
+    const progresso = limita01(scrollY / (this.hero.offsetHeight * 0.7));
+    this.hero.style.setProperty('--apertura', (1 + progresso * 0.9).toFixed(3));
+    this.hero.style.setProperty('--visibile', (1 - progresso).toFixed(3));
+    this.hero.classList.toggle('is-scorre', progresso > 0);
+  }
+
+  /* --- 3. sipario: il progresso è la corsa della hero ferma --- */
+  aggiornaSipario() {
+    if (!this.corsa) return;
+    const corsa = Math.max(1, this.corsa.offsetHeight - innerHeight);
+    const progresso = limita01((scrollY - this.corsa.offsetTop) / corsa);
+    const stile = this.hero.style;
+    stile.setProperty('--apri', morbido(limita01(progresso / 0.7)).toFixed(4));
+    stile.setProperty('--buio', morbido(limita01((progresso - 0.15) / 0.6)).toFixed(4));
+    stile.setProperty('--avvicina', morbido(limita01((progresso - 0.1) / 0.8)).toFixed(4));
+    stile.setProperty('--svanisci', limita01(progresso / 0.35).toFixed(4));
+  }
+
+  // cambiando effetto si riparte puliti
+  pulisci() {
+    this.volante?.remove();
+    this.volante = null;
+    this.hero.classList.remove('is-in-volo', 'is-scorre');
+    if (this.cardArrivo) this.cardArrivo.style.opacity = '';
+    ['--apertura', '--visibile', '--apri', '--buio', '--avvicina', '--svanisci'].forEach((nome) => this.hero.style.removeProperty(nome));
+  }
+
+  // il cursore: posizione nella hero (-0.5…0.5), usata dai pezzi della ricetta
   alMuovere(evento) {
     const hero = this.hero.getBoundingClientRect();
     this.hero.style.setProperty('--px', ((evento.clientX - hero.left) / hero.width - 0.5).toFixed(3));
     this.hero.style.setProperty('--py', ((evento.clientY - hero.top) / hero.height - 0.5).toFixed(3));
-    const busta = this.box.getBoundingClientRect();
-    const sopra = evento.clientX > busta.left && evento.clientX < busta.right && evento.clientY > busta.top && evento.clientY < busta.bottom;
-    this.hero.classList.toggle('is-sopra', sopra);
-    if (sopra) {
-      this.hero.classList.add('is-provato');
-      this.hero.style.setProperty('--bx', ((evento.clientX - busta.left) / busta.width - 0.5).toFixed(3));
-      this.hero.style.setProperty('--by', ((evento.clientY - busta.top) / busta.height - 0.5).toFixed(3));
-    }
   }
 
   alUscire() {
-    this.hero.classList.remove('is-sopra');
-    ['--px', '--py', '--bx', '--by'].forEach((nome) => this.hero.style.removeProperty(nome));
+    this.hero.style.removeProperty('--px');
+    this.hero.style.removeProperty('--py');
   }
 
   dispose() {
-    this.giro?.removeEventListener('click', this.alTocco);
+    this.pulisci();
     this.hero.removeEventListener('pointermove', this.alMuovere);
     this.hero.removeEventListener('pointerleave', this.alUscire);
+    removeEventListener('scroll', this.alloScroll);
+    removeEventListener('resize', this.misura);
   }
 }
 

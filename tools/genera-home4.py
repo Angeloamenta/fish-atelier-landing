@@ -107,7 +107,11 @@ def prodotto(nome, incisione, tinta, gruppo, formati=()):
           </li>"""
 
 
-PRODOTTI = "\n".join([prodotto(n, i, t, "novita") for n, i, t in NOVITA] + [prodotto(n, i, t, "gamma", f) for n, i, t, f in IN_GAMMA])
+_HERO = "Gamberi sgusciati"   # la busta della hero: apre il banco, così l'effetto "nel banco" la posa al suo posto
+_PRIMA = [v for v in IN_GAMMA if v[0] == _HERO]
+PRODOTTI = "\n".join([prodotto(n, i, t, "gamma", f) for n, i, t, f in _PRIMA]
+                     + [prodotto(n, i, t, "novita") for n, i, t in NOVITA]
+                     + [prodotto(n, i, t, "gamma", f) for n, i, t, f in IN_GAMMA if n != _HERO])
 
 URL = "https://polite-narwhal-61a165.netlify.app/home-4/"
 TITOLO = "Piatti di mare surgelati premium | Fish Atelier"
@@ -214,22 +218,27 @@ page = f'''<!DOCTYPE html>
 <main id="contenuto">
 
   <!-- ============ HERO: il nome grande, la busta al centro, il testo a sinistra, il sigillo Top Quality a destra.
-       L'effetto sulla busta si sceglie con ?effetto=retro | piatto | luce (con ?proposte compare il selettore) ============ -->
-  <section class="t3-hero t4-hero" data-fluido data-effetto="retro" aria-labelledby="t3-h1">
+       L'effetto si sceglie con ?effetto=banco | ricetta | sipario (con ?proposte compare il selettore) ============ -->
+  <div class="t4-hero-corsa">
+  <section class="t3-hero t4-hero" data-fluido data-effetto="banco" aria-labelledby="t3-h1">
+    <div class="t4-sipario-fondo" aria-hidden="true"></div>
     <img class="t3-aneto t3-aneto--sx" src="../assets/img/hero/aneto.webp" width="215" height="251" alt="" aria-hidden="true" decoding="async">
     <img class="t3-aneto t3-aneto--dx" src="../assets/img/hero/aneto.webp" width="215" height="251" alt="" aria-hidden="true" decoding="async">
     <p class="t3-scritta" data-fluido-scritta aria-hidden="true"><span data-riga>FISH<span class="t3-base" data-base></span></span> <span data-riga>ATELIER<span class="t3-base" data-base></span></span></p>
     <div class="t3-busta-box" data-busta-box>
-      <div class="t4-oblo-piatto" aria-hidden="true"><img src="../assets/img/hero/oblo-piena-1200.webp" width="1200" height="1200" alt="" decoding="async"></div>
-      <button class="t4-busta-giro" type="button" data-busta-giro aria-label="Gira la busta: fronte e retro dei Gamberi sgusciati">
-        <img class="t3-busta t4-faccia t4-fronte" data-fluido-busta src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="Busta di gamberi sgusciati Fish Atelier, con il prodotto visibile dalle finestre" fetchpriority="high">
-        <img class="t4-faccia t4-retro" src="../assets/img/hero/3d/retro.webp" width="768" height="868" alt="Retro della busta: Gamberi sgusciati, peso netto 500 g, in padella 5–8 minuti, conservazione a −18 °C" decoding="async">
-      </button>
+      <div class="t4-pezzi" aria-hidden="true">
+      <span class="t4-pezzo t4-pezzo--davanti" style="--x:-0.8;--y:-0.36;--d:1.4;--r:-18deg;--s:0.34;--i:0"><img src="../assets/img/hero/pezzo-3.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="t4-pezzo" style="--x:-0.6;--y:0.52;--d:0.9;--r:24deg;--s:0.3;--i:1"><img src="../assets/img/hero/pezzo-0.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="t4-pezzo t4-pezzo--davanti" style="--x:-0.46;--y:0.76;--d:1.6;--r:-30deg;--s:0.24;--i:2"><img src="../assets/img/hero/pezzo-1.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="t4-pezzo t4-pezzo--davanti" style="--x:0.98;--y:-0.42;--d:1.2;--r:16deg;--s:0.32;--i:3"><img src="../assets/img/hero/pezzo-4.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="t4-pezzo" style="--x:1.1;--y:0.3;--d:0.8;--r:-12deg;--s:0.28;--i:4"><img src="../assets/img/hero/pezzo-2.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="t4-pezzo t4-pezzo--davanti" style="--x:0.62;--y:0.86;--d:1.5;--r:36deg;--s:0.26;--i:5"><img src="../assets/img/hero/pezzo-5.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="t4-pezzo" style="--x:0.08;--y:-0.86;--d:0.6;--r:12deg;--s:0.18;--i:6"><img src="../assets/img/hero/pezzo-1.webp" alt="" width="256" height="256" decoding="async"></span>
+      </div>
+      <img class="t3-busta" data-fluido-busta src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="Busta di gamberi sgusciati Fish Atelier, con il prodotto visibile dalle finestre" fetchpriority="high">
     </div>
-    <p class="t3-hint" data-fluido-hint aria-hidden="true">
-      <span class="t3-hint-mouse" data-hint-effetto="retro">Passate il cursore sulla busta per girarla</span><span class="t3-hint-tocco" data-hint-effetto="retro">Toccate la busta per girarla</span>
-      <span class="t3-hint-mouse" data-hint-effetto="piatto">Passate il cursore sulla busta: ecco il piatto</span><span class="t3-hint-tocco" data-hint-effetto="piatto">Toccate la busta: ecco il piatto</span>
-    </p>
+    <p class="t3-hint" data-fluido-hint aria-hidden="true"><span data-hint-effetto="banco">Scorrete: la busta scende tra i prodotti</span><span data-hint-effetto="sipario">Scorrete per entrare nell'Atelier</span></p>
+    <a class="t4-ricetta-link" href="#ricette" data-hint-effetto="ricetta">Paccheri, gamberi e datterino: la ricetta di questa busta</a>
     <div class="wrap t3-hero-piede">
       <div class="t3-hero-testo">
         <h1 class="t3-h1" id="t3-h1"><span class="visually-hidden">Fish Atelier: </span><span class="t3-h1-tondo">Piatti di mare surgelati premium</span> <em class="t3-h1-corsivo">Il mare, scelto con cura.</em></h1>
@@ -247,11 +256,12 @@ page = f'''<!DOCTYPE html>
     </div>
     <div class="t4-proposte" data-proposte hidden>
       <span>Effetto della hero</span>
-      <button type="button" data-scegli-effetto="retro">Fronte e retro</button>
-      <button type="button" data-scegli-effetto="piatto">Il piatto</button>
-      <button type="button" data-scegli-effetto="luce">Luce sul nome</button>
+      <button type="button" data-scegli-effetto="banco">Nel banco</button>
+      <button type="button" data-scegli-effetto="ricetta">La ricetta</button>
+      <button type="button" data-scegli-effetto="sipario">Sipario</button>
     </div>
   </section>
+  </div>
 
   <!-- ============ I PRODOTTI: lo scaffale. La sezione resta ferma e lo scroll fa sfilare le buste sul banco ============ -->
   <section class="t3-scaffale tema-scuro" id="gamma" aria-labelledby="t3-scaffale-titolo" data-scaffale data-tema="scuro">
