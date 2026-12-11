@@ -532,15 +532,13 @@ const DISSOLVENZA_ARRIVO = 0.1;
 const IMMAGINE_BUSTA_BANCO = '../assets/img/hero/3d/busta-card-gamberi.webp';
 const INIZIO_IMMERSIONE = 0.25;      // l'acqua parte a un quarto del volo…
 const FINE_IMMERSIONE = 0.82;        // …e ha coperto tutta la busta prima dell'arrivo
-// due modi di immergersi, da mostrare al cliente (pulsante in basso a sinistra, o ?acqua=centro|basso):
-// centro — l'onda parte dal centro della busta e si allarga;
+// due modi di immergersi, da mostrare al cliente (pulsante in basso a sinistra, o ?acqua=basso|gamberi):
 // basso  — la busta entra nell'acqua dal fondo: il centro dell'onda è lontano sotto la busta,
 //          così il fronte sale quasi dritto. "prima" e "dopo" sono i progressi in cui il fronte
 //          tocca il primo bordo e ha superato l'ultimo angolo (fronte = progresso·0.95 − distanza).
 // gamberi — nella hero al posto della busta ci sono dei gamberi; scendendo, l'acqua sale dal basso
 //            e li trasforma nella busta. `da` è l'indice della prima immagine dell'acqua.
 const IMMERSIONI = {
-  centro: { centro: [0.5, 0.5], prima: -0.25, dopo: 1.3, da: 0, nome: 'Dal centro' },
   basso: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, da: 0, nome: 'Dal basso' },
   gamberi: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, da: 2, nome: 'Gamberi → busta' },
 };
@@ -550,7 +548,7 @@ const IMMAGINE_GAMBERI = '../assets/img/hero/3d/gamberi-mucchio.webp';
 const IMMAGINE_GAMBERI_VELLUTO = '../assets/img/hero/3d/gamberi-mucchio-velluto.webp';
 const immersioneDallIndirizzo = () => {
   const richiesta = new URLSearchParams(location.search).get('acqua');
-  return richiesta in IMMERSIONI ? richiesta : 'centro';
+  return richiesta in IMMERSIONI ? richiesta : 'basso';
 };      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
 
 const limita01 = (valore) => Math.min(1, Math.max(0, valore));
