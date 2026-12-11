@@ -520,12 +520,12 @@ function avviaValori() {
              carosello dei prodotti (i Gamberi sgusciati) e lì passa il testimone;
    ricetta — i pezzi della ricetta di questa busta (paccheri, gamberi, datterino)
              galleggiano intorno su piani diversi e seguono il cursore in profondità;
-   sipario — la hero resta ferma per un tratto: il nome si apre, il fondo diventa
-             velluto e la busta cresce, entrando nella sezione dei prodotti.
+   sipario — (predefinito) la hero resta ferma per un tratto: il nome si apre, il fondo
+             diventa velluto e la busta cresce; poi la busta vola nel banco come in "banco".
    La parte visiva sta in home-4.css (blocco HERO — tre proposte); qui si calcola
    il progresso dello scroll e la posizione del cursore. */
 const EFFETTI = ['banco', 'ricetta', 'sipario'];
-const EFFETTO_PREDEFINITO = 'banco';
+const EFFETTO_PREDEFINITO = 'sipario';
 const puntatoreFine = matchMedia('(hover: hover) and (pointer: fine)');
 const ROTAZIONE_BUSTA = 6;           // gradi: la busta della hero è appoggiata storta (vedi .t3-busta)
 const ARRIVO_NELLO_SCHERMO = 0.52;   // la busta si posa quando la card del banco ha il centro al 52% dello schermo
@@ -626,22 +626,31 @@ class EffettoHero {
   /* --- 1. nel banco --- */
   aggiornaBanco() {
     if (!this.cardArrivo || !this.partenza) return;
+    // la busta della hero sale con la pagina: parte da lì, storta come nella hero
+    this.vola(0, {
+      cx: this.partenza.cx,
+      cy: this.partenza.cy - scrollY,
+      scala: 1,
+      rotazione: ROTAZIONE_BUSTA,
+    });
+  }
+
+  // il volo comune a banco e sipario: da `da` (posizione nello schermo) alla prima card del carosello.
+  // scrollInizio è lo scroll a cui il volo comincia; l'arrivo è quando la card ha il centro al 52% dello schermo.
+  vola(scrollInizio, da) {
     const arrivo = this.cardArrivo.getBoundingClientRect();
     const centroArrivoPagina = arrivo.top + arrivo.height / 2 + scrollY;
-    const scrollFinale = Math.max(1, centroArrivoPagina - innerHeight * ARRIVO_NELLO_SCHERMO);
-    const progresso = limita01(scrollY / scrollFinale);
+    const scrollFinale = Math.max(scrollInizio + 1, centroArrivoPagina - innerHeight * ARRIVO_NELLO_SCHERMO);
+    const progresso = limita01((scrollY - scrollInizio) / (scrollFinale - scrollInizio));
 
     if (progresso <= 0 || progresso >= 1) { this.atterra(progresso >= 1); return; }
 
     const volante = this.creaVolante();
     const quanto = morbido(progresso);
-    // la copia parte dalla busta della hero (che sale con la pagina) e arriva sulla card, che è già al suo posto
-    const cxPartenza = this.partenza.cx;
-    const cyPartenza = this.partenza.cy - scrollY;
-    const cx = tra(cxPartenza, arrivo.left + arrivo.width / 2, quanto);
-    const cy = tra(cyPartenza, arrivo.top + arrivo.height / 2, quanto);
-    const scala = tra(1, arrivo.height / this.partenza.altezza, quanto);
-    const rotazione = tra(ROTAZIONE_BUSTA, 0, quanto);
+    const cx = tra(da.cx, arrivo.left + arrivo.width / 2, quanto);
+    const cy = tra(da.cy, arrivo.top + arrivo.height / 2, quanto);
+    const scala = tra(da.scala, arrivo.height / this.partenza.altezza, quanto);
+    const rotazione = tra(da.rotazione, 0, quanto);
     volante.style.transform = `translate(${(cx - this.partenza.larghezza * scala / 2).toFixed(1)}px, ${(cy - this.partenza.altezza * scala / 2).toFixed(1)}px) scale(${scala.toFixed(4)}) rotate(${rotazione.toFixed(2)}deg)`;
 
     // nell'ultimo tratto la copia sfuma e la busta del banco compare sotto
@@ -681,7 +690,9 @@ class EffettoHero {
     this.hero.classList.toggle('is-scorre', progresso > 0);
   }
 
-  /* --- 3. sipario: il progresso è la corsa della hero ferma --- */
+  /* --- 3. sipario, poi nel banco ---
+     Finché la hero è ferma, il titolo si apre, il fondo diventa velluto e la busta cresce e si raddrizza.
+     Finita la corsa la hero riprende a scorrere: da lì la busta parte, ingrandita com'è, e vola nel banco. */
   aggiornaSipario() {
     if (!this.corsa) return;
     const corsa = Math.max(1, this.corsa.offsetHeight - innerHeight);
@@ -691,6 +702,16 @@ class EffettoHero {
     stile.setProperty('--buio', morbido(limita01((progresso - 0.15) / 0.6)).toFixed(4));
     stile.setProperty('--avvicina', morbido(limita01((progresso - 0.1) / 0.8)).toFixed(4));
     stile.setProperty('--svanisci', limita01(progresso / 0.35).toFixed(4));
+
+    if (!this.cardArrivo || !this.partenza) return;
+    // a fine corsa la busta è dritta (6° della hero − 6° del sipario): il suo rettangolo è la sua forma vera
+    const busta = this.busta.getBoundingClientRect();
+    this.vola(this.corsa.offsetTop + corsa, {
+      cx: busta.left + busta.width / 2,
+      cy: busta.top + busta.height / 2,
+      scala: busta.height / this.partenza.altezza,
+      rotazione: 0,
+    });
   }
 
   // cambiando effetto si riparte puliti

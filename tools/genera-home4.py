@@ -220,7 +220,7 @@ page = f'''<!DOCTYPE html>
   <!-- ============ HERO: il nome grande, la busta al centro, il testo a sinistra, il sigillo Top Quality a destra.
        L'effetto si sceglie con ?effetto=banco | ricetta | sipario (con ?proposte compare il selettore) ============ -->
   <div class="t4-hero-corsa">
-  <section class="t3-hero t4-hero" data-fluido data-effetto="banco" aria-labelledby="t3-h1">
+  <section class="t3-hero t4-hero" data-fluido data-effetto="sipario" aria-labelledby="t3-h1">
     <div class="t4-sipario-fondo" aria-hidden="true"></div>
     <img class="t3-aneto t3-aneto--sx" src="../assets/img/hero/aneto.webp" width="215" height="251" alt="" aria-hidden="true" decoding="async">
     <img class="t3-aneto t3-aneto--dx" src="../assets/img/hero/aneto.webp" width="215" height="251" alt="" aria-hidden="true" decoding="async">
@@ -237,7 +237,7 @@ page = f'''<!DOCTYPE html>
       </div>
       <img class="t3-busta" data-fluido-busta src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="Busta di gamberi sgusciati Fish Atelier, con il prodotto visibile dalle finestre" fetchpriority="high">
     </div>
-    <p class="t3-hint" data-fluido-hint aria-hidden="true"><span data-hint-effetto="banco">Scorrete: la busta scende tra i prodotti</span><span data-hint-effetto="sipario">Scorrete per entrare nell'Atelier</span></p>
+    <p class="t3-hint" data-fluido-hint aria-hidden="true"><span data-hint-effetto="banco">Scorrete: la busta scende tra i prodotti</span><span data-hint-effetto="sipario">Scorrete: si apre il sipario e la busta scende tra i prodotti</span></p>
     <a class="t4-ricetta-link" href="#ricette" data-hint-effetto="ricetta">Paccheri, gamberi e datterino: la ricetta di questa busta</a>
     <div class="wrap t3-hero-piede">
       <div class="t3-hero-testo">
@@ -258,7 +258,7 @@ page = f'''<!DOCTYPE html>
       <span>Effetto della hero</span>
       <button type="button" data-scegli-effetto="banco">Nel banco</button>
       <button type="button" data-scegli-effetto="ricetta">La ricetta</button>
-      <button type="button" data-scegli-effetto="sipario">Sipario</button>
+      <button type="button" data-scegli-effetto="sipario">Sipario + banco</button>
     </div>
   </section>
   </div>
