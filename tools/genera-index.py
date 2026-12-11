@@ -664,5 +664,13 @@ ARCHIVIO_ROTTA = r'''  <!-- ============ DAL PACK AL PIATTO ============ -->
 
 '''
 
-open(__import__("pathlib").Path(__file__).resolve().parent.parent / "index.html", "w").write(page)
+# Dal 11/12 la pagina principale è la home-4 (vedi genera-home4.py). Questa, la prima home, resta:
+# - in tools/fonte/home-originale.html, da cui genera-home3/4/5 prendono le sezioni;
+# - pubblicata su /home-1, con i percorsi degli asset corretti per la sottocartella.
+import pathlib as _pl, re as _re
+_radice = _pl.Path(__file__).resolve().parent.parent
+(_radice / "tools" / "fonte").mkdir(exist_ok=True)
+(_radice / "tools" / "fonte" / "home-originale.html").write_text(page)
+(_radice / "home-1").mkdir(exist_ok=True)
+(_radice / "home-1" / "index.html").write_text(_re.sub(r'(?<=["\' ,(])assets/', '../assets/', page))
 print("ok", len(page))

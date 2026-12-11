@@ -1,0 +1,970 @@
+/* ==========================================================================
+   HOME-3 — la landing di conversione. Si appoggia a ../assets/css/style.css
+   (colori, tipografia, header, bottoni, busta, modulo, footer) e aggiunge
+   solo il layout delle sezioni nuove. Stesse regole del marchio:
+   nome in tondo maiuscolo, seconda voce in corsivo oro, l'oblò come gesto.
+   ========================================================================== */
+
+/* ritmo verticale unico per tutte le sezioni */
+.t3-problema, .t3-menu, .t3-gamma, .t3-qualita, .t3-faq { padding-block: var(--space-24); }
+.t3-testa { margin-bottom: var(--space-16); }
+
+/* due colonne: titolo a sinistra, testo a destra */
+.t3-due { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-8) var(--space-16); align-items: start; }
+.t3-testo { display: grid; gap: var(--space-4); max-width: 34rem; color: var(--secondario); text-wrap: pretty; }
+.t3-testo a, .sezione-testa a { color: var(--testo); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+
+.t3-btn { min-height: 3.25rem; max-width: 100%; padding-inline: var(--space-8); white-space: normal; text-align: center; line-height: 1.25; padding-block: var(--space-3); }
+.t3-link { font-size: var(--fs-21); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.t3-link:hover { color: var(--accento-testo); }
+
+/* --- HERO: tre livelli. Il nome grande, la busta, il canvas che scopre il piatto --- */
+.t3-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: 100svh; min-height: 40rem; max-height: 68rem;
+  padding: 0;
+}
+.t3-scritta {
+  position: absolute; inset: 0 0 auto; top: 44%; z-index: 1; translate: 0 -50%;
+  display: flex; justify-content: center; gap: 0.22em;
+  font-size: clamp(5rem, 15.4vw, 17rem); line-height: 0.8; letter-spacing: 0;
+  color: var(--inchiostro); white-space: nowrap; pointer-events: none; user-select: none;
+}
+.t3-scritta [data-riga] { display: inline-block; }
+.t3-base { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+
+.t3-busta-box {
+  position: absolute; left: 50%; top: 44%; z-index: 2; translate: -50% -50%;
+  height: min(52svh, 34vw); aspect-ratio: 768 / 868;
+}
+.t3-busta {
+  width: 100%; height: 100%; display: block; border-radius: 4px;
+  box-shadow: 0 2px 4px rgb(10 26 39 / 0.2), 0 50px 70px -36px rgb(10 26 39 / 0.65), 0 0 0 1px rgb(239 238 222 / 0.25);
+  rotate: -3deg;
+}
+/* l'ombra a terra della luce da studio */
+.t3-busta-box::after {
+  content: ""; position: absolute; left: 8%; right: 8%; bottom: -9%; height: 9%; z-index: -1;
+  background: radial-gradient(closest-side, rgb(10 26 39 / 0.35), transparent); filter: blur(6px);
+}
+
+.fluido-canvas {
+  position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0; transition: opacity 600ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.t3-hero.is-fluido .fluido-canvas { opacity: 1; }
+
+.t3-hint {
+  position: absolute; left: 50%; top: calc(44% + min(26svh, 17vw) + 2.4rem); z-index: 4; translate: -50% 0;
+  font-size: var(--fs-17); font-style: italic; color: var(--oro-testo); white-space: nowrap;
+  opacity: 0; transition: opacity 400ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.t3-hero.is-fluido .t3-hint { opacity: 1; }
+.t3-hero.is-provato .t3-hint { opacity: 0; }
+.t3-hint-tocco { display: none; }
+@media (hover: none) { .t3-hint-mouse { display: none; } .t3-hint-tocco { display: inline; } }
+
+.t3-hero-piede {
+  position: absolute; left: 0; right: 0; bottom: var(--space-8); z-index: 4;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-8); align-items: end;
+}
+.t3-h1 { display: grid; gap: var(--space-1); font-weight: 400; line-height: 0.95; }
+.t3-h1-tondo { font-size: clamp(1.75rem, 2.6vw, 2.75rem); text-transform: uppercase; letter-spacing: 0.01em; }
+.t3-h1-corsivo { font-size: clamp(1.4rem, 2vw, 2.1rem); color: var(--oro); }
+.t3-hero-lead { max-width: 30rem; margin-top: var(--space-3); font-size: var(--fs-17); line-height: 1.4; color: var(--secondario); }
+.t3-hero-azioni { display: grid; justify-items: end; gap: var(--space-3); text-align: right; }
+.t3-fiducia { max-width: 22rem; font-size: var(--fs-17); line-height: 1.35; color: var(--secondario); }
+.t3-fiducia .t3-link { font-size: inherit; }
+
+/* --- DOMANDE ------------------------------------------------------------- */
+.t3-faq-lista { border-top: 1px solid var(--filo); }
+.t3-faq-voce { border-bottom: 1px solid var(--filo); }
+.t3-faq-voce summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-6); min-height: 4rem; padding-block: var(--space-4); list-style: none; cursor: pointer; }
+.t3-faq-voce summary::-webkit-details-marker { display: none; }
+.t3-faq-voce summary h3 { font-weight: 400; font-size: var(--fs-26); line-height: 1.15; }
+.t3-faq-voce summary::after { content: "+"; flex: none; font-size: var(--fs-34); line-height: 1; color: var(--accento-testo); transition: rotate 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.t3-faq-voce[open] summary::after { rotate: 45deg; }
+.t3-faq-voce p { max-width: 36rem; padding-bottom: var(--space-6); font-size: var(--fs-21); line-height: 1.45; color: var(--secondario); text-wrap: pretty; }
+
+/* --- responsive ---------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .t3-novita { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .t3-problema, .t3-menu, .t3-gamma, .t3-qualita, .t3-faq { padding-block: var(--space-16); }
+  .t3-menu-carta .t3-btn { width: 100%; justify-content: center; }
+  .t3-due, .t3-stampa-figura { grid-template-columns: minmax(0, 1fr); }
+  .t3-menu { padding-top: 0; }
+  .t3-menu-carta { padding: var(--space-12) var(--space-6); }
+  .t3-novita { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12) var(--space-4); }
+  .t3-ref-nome { font-size: var(--fs-21); }
+  .t3-ref-stato { font-size: var(--fs-17); }
+  .t3-listino-lista { columns: 1; }
+  .t3-qualita-dati div { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+}
+@media (max-width: 860px) {
+  .t3-hero { height: 100svh; min-height: 44rem; }
+  .t3-scritta { top: 36%; flex-direction: column; align-items: center; gap: min(22svh, 40vw); font-size: 26vw; line-height: 0.8; }
+  .t3-busta-box { top: 36%; height: min(36svh, 58vw); }
+  .t3-hint { display: none; }
+  .t3-hero-piede { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); bottom: var(--space-6); }
+  .t3-hero-azioni { justify-items: start; text-align: left; }
+  .t3-hero-lead { display: none; }
+}
+@media (max-width: 480px) {
+  .t3-hero-azioni .btn { width: 100%; justify-content: center; text-align: center; }
+  .t3-listino-voce { flex-direction: column; gap: var(--space-1); }
+  .t3-listino-formati { text-align: left; }
+}
+
+/* ==========================================================================
+   IL LOADER — il marchio grande al centro; quando la pagina è pronta vola
+   nell'header (src/home3.js) e la hero entra dopo di lui.
+   ========================================================================== */
+.t3-loader { display: none; }
+html.js .t3-loader {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  /* paracadute: se il JS non parte, il loader sparisce da solo */
+  animation: t3-via 400ms ease 5s forwards;
+}
+.t3-loader::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--trama), var(--grana), var(--carta);
+  transition: opacity 650ms cubic-bezier(0.23, 1, 0.32, 1) 250ms;
+}
+.t3-loader { isolation: isolate; }
+.t3-loader.is-via { pointer-events: none; }
+.t3-loader.is-via::before { opacity: 0; }
+.t3-loader-logo {
+  width: auto; height: min(42svh, 18rem);
+  animation: t3-logo-entra 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  transform-origin: 0 0;
+}
+@keyframes t3-logo-entra { from { opacity: 0; scale: 0.94; } }
+@keyframes t3-via { to { opacity: 0; visibility: hidden; } }
+
+/* mentre carica: header e hero aspettano il marchio */
+html.is-caricando .site-header .logo { opacity: 0; }
+html.is-caricando .site-header .main-nav, html.is-caricando .site-header .btn { opacity: 0; translate: 0 -8px; }
+html.is-caricando .t3-scritta [data-riga] { opacity: 0; translate: 0 18%; }
+html.is-caricando .t3-busta-box { opacity: 0; scale: 0.9; }
+html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
+.site-header .main-nav, .site-header .btn, .t3-scritta [data-riga], .t3-busta-box, .t3-hero-piede > * {
+  transition: opacity 700ms cubic-bezier(0.23, 1, 0.32, 1), translate 900ms cubic-bezier(0.23, 1, 0.32, 1), scale 900ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.t3-scritta [data-riga]:nth-child(2) { transition-delay: 90ms; }
+.t3-busta-box { transition-delay: 160ms; }
+.t3-hero-piede > :first-child { transition-delay: 280ms; }
+.t3-hero-piede > :last-child { transition-delay: 360ms; }
+@media (prefers-reduced-motion: reduce) {
+  .t3-loader-logo { animation: none; }
+  .site-header .main-nav, .site-header .btn, .t3-scritta [data-riga], .t3-busta-box, .t3-hero-piede > * { transition-property: opacity; transition-delay: 0ms !important; }
+}
+
+/* ==========================================================================
+   HERO — il nome in oro, come nel logo; la busta un poco più piccola
+   ========================================================================== */
+.t3-scritta { font-size: clamp(5rem, 15.4vw, 17rem); line-height: 0.82; gap: 0.22em; color: var(--oro); top: 45%; }
+.t3-busta-box { height: min(44svh, 27vw); top: 45%; }
+.t3-hint { top: calc(45% + min(22svh, 13.5vw) + 2.6rem); }
+
+
+/* --- ricette: un anello di parole gira attorno all'oblò mentre si scorre --- */
+.t3-menu-colonna { position: sticky; top: calc(var(--header-h) + var(--space-12)); padding: 7%; }
+.t3-menu-colonna .menu-oblo { position: relative; top: auto; }
+.t3-anello {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  rotate: calc(var(--giro, 0) * 1turn); pointer-events: none;
+}
+.t3-anello text { font-size: 7.2px; letter-spacing: 0.32em; text-transform: uppercase; fill: var(--oro-testo); }
+@media (max-width: 860px) { .t3-menu-colonna { display: none; } }
+
+
+/* ==========================================================================
+   REVISIONE 4/12 (d)
+   ========================================================================== */
+:root { --ease-io: cubic-bezier(0.77, 0, 0.175, 1); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* --- hero: la busta parte piccola (si legge tutto il nome), poi torna alla sua misura --- */
+.t3-busta-box { transform: scale(0.08); opacity: 0; transition: transform 900ms var(--ease-out), opacity 300ms ease; }
+.t3-hero.is-cresciuta .t3-busta-box { transform: none; opacity: 1; }
+.t3-h1-marchio { font-size: clamp(2.4rem, 3.6vw, 3.8rem); line-height: 0.9; letter-spacing: 0.03em; text-transform: uppercase; color: var(--oro); }
+.t3-hero-dx { justify-self: end; text-align: right; font-size: var(--fs-17); line-height: 1.5; color: var(--secondario); }
+.t3-hero-dx .t3-link { font-size: inherit; }
+@media (max-width: 860px) { .t3-hero-dx { justify-self: start; text-align: left; } }
+
+/* --- I PRODOTTI: lo scaffale sul velluto, le buste sfilano sulla striscia dei prodotti disegnati --- */
+.t3-scaffale { position: relative; background: var(--velluto); color: var(--carta); }
+.t3-scaffale-fissa {
+  position: sticky; top: 0; height: 100svh; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding-top: calc(var(--header-h) + var(--space-8));
+}
+.t3-scaffale-testa { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: var(--space-8); }
+.t3-scaffale-testa .marchio-grande { color: var(--carta); }
+.t3-scaffale-testa .marchio-piccolo { color: var(--oro-chiaro); }
+.t3-scaffale-testa p { max-width: 24rem; font-size: var(--fs-21); line-height: 1.4; color: var(--nebbia); }
+.t3-scaffale-fila {
+  --largo: clamp(16rem, 24vw, 24rem);
+  position: relative; z-index: 2; display: flex; align-items: center; width: max-content; margin: 0; list-style: none;
+  padding: 0 calc(50vw - var(--largo) / 2); will-change: transform;
+}
+.t3-prodotto { flex: 0 0 var(--largo); perspective: 1100px; }
+.t3-prodotto-card {
+  position: relative; display: grid; justify-items: center; text-align: center;
+  transform: rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); opacity: var(--op, 1); transform-origin: 50% 60%;
+}
+._non_usato {
+  position: absolute; left: -10%; right: -10%; top: -8%; aspect-ratio: 1.3; z-index: -1;
+  background: rgb(200 180 130 / 0.32);
+  -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+  translate: var(--dx, 0px) 0;
+}
+.t3-prodotto .busta--card { width: 74%; box-shadow: 0 2px 3px rgb(0 0 0 / 0.35), 0 34px 40px -22px rgb(0 0 0 / 0.75); }
+.t3-prodotto-nome { min-height: 2.2em; margin-top: var(--space-6); padding-inline: var(--space-2); font-weight: 400; font-size: var(--fs-26); line-height: 1.05; letter-spacing: 0.02em; text-transform: uppercase; color: var(--carta); }
+.t3-prodotto .referenza-stato { margin-top: var(--space-1); font-size: var(--fs-21); font-style: italic; color: var(--oro-chiaro); }
+.t3-prodotto .referenza-stato--novita { color: #E7A585; }
+.t3-prodotto .referenza-scheda { margin-top: var(--space-2); border: 0; padding: 0; }
+.t3-prodotto .referenza-scheda > summary { justify-content: center; color: var(--carta); }
+.t3-banco { position: absolute; left: 0; right: 0; top: 52%; z-index: 1; height: clamp(6rem, 12vw, 10rem); translate: 0 -50%; border-block: 1px solid var(--filo); overflow: hidden; }
+.t3-banco-tratto { position: absolute; inset: 0 -100% 0 0; background: url("../assets/img/pesci-tratto.webp") 0 50% / auto 100% repeat-x; opacity: 0.22; will-change: transform; }
+.t3-scaffale-avanzamento { position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--space-8); z-index: 2; height: 1px; background: var(--filo); }
+.t3-scaffale-avanzamento span { display: block; height: 100%; background: var(--oro); transform-origin: 0 50%; transform: scaleX(var(--avanza, 0)); }
+@media (max-width: 860px) {
+  .t3-scaffale { height: auto !important; }
+  .t3-scaffale-fissa { position: static; height: auto; padding-block: var(--space-16); }
+  .t3-scaffale-testa { flex-direction: column; align-items: start; }
+  .t3-scaffale-fila { --largo: 64vw; width: auto; margin-top: var(--space-12); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: var(--space-6); transform: none !important; }
+  .t3-prodotto { scroll-snap-align: center; }
+  .t3-banco { top: auto; bottom: 0; translate: none; height: 5rem; }
+  .t3-scaffale-avanzamento { display: none; }
+}
+
+/* --- RISPETTO PER IL MARE: grande e pulito, sotto scorre la striscia dei prodotti disegnati --- */
+.t3-sost { background: var(--velluto); padding-top: var(--space-24); overflow: hidden; text-align: center; }
+.t3-sost-testo p { max-width: 34rem; margin: var(--space-6) auto 0; font-size: var(--fs-21); line-height: 1.45; color: var(--nebbia); }
+.t3-striscia { margin-top: var(--space-16); height: 8rem; border-top: 1px solid var(--filo); overflow: hidden; }
+.t3-striscia-tratto {
+  height: 100%; background: url("../assets/img/pesci-tratto.webp") 0 50% / 33.76rem 100% repeat-x; opacity: 0.3;
+  animation: t3-striscia 40s linear infinite;
+}
+@keyframes t3-striscia { to { background-position-x: -33.76rem; } }
+
+/* --- FOOTER: una riga sola, il contatto sopra fa già da prefooter --- */
+.t3-footer { background: var(--velluto); }
+.t3-footer-riga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); padding-block: var(--space-6); border-top: 1px solid var(--filo); font-size: var(--fs-17); color: var(--nebbia); }
+.t3-footer-logo { width: 2.6rem; height: auto; }
+.t3-footer-riga p:last-child { margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .t3-busta-box { transform: none; transition: none; }
+  .t3-striscia-tratto { animation: none; }
+}
+.t3-prodotto-card, .t3-prodotto-card * { transform-style: flat; }
+
+/* ==========================================================================
+   REVISIONE 4/12 (e)
+   ========================================================================== */
+/* --- VALORI: al passaggio il riquadro si riempie d'acqua blu, la parola diventa d'oro --- */
+.valore-voce {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding-inline: var(--space-6); cursor: default;
+}
+.valore-voce::before {
+  content: ""; position: absolute; left: -2%; right: -2%; top: -14%; bottom: 0; z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C40 2 80 2 120 12 S200 22 240 12 V24 H0Z' fill='%230A1A27'/%3E%3Cpath d='M0 12 C40 2 80 2 120 12 S200 22 240 12' fill='none' stroke='%23C8B482' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 16rem 1.6rem repeat-x,
+    linear-gradient(var(--velluto), var(--velluto)) 0 1.55rem / 100% 100% no-repeat;
+  transform: translateY(101%);
+  transition: transform 900ms var(--ease-out);
+  animation: t3-onda-valore 6s linear infinite;
+}
+@keyframes t3-onda-valore { to { background-position: 16rem 0, 0 1.55rem; } }
+.valore-parola, .valore-voce p { transition: color 500ms var(--ease-out); }
+.valore-voce.is-piena::before { transform: translateY(0); }
+.valore-voce.is-piena .valore-parola { color: var(--oro-chiaro); }
+.valore-voce.is-piena p { color: var(--carta); }
+@media (hover: hover) and (pointer: fine) {
+  .valore-voce:hover::before { transform: translateY(0); }
+  .valore-voce:hover .valore-parola { color: var(--oro-chiaro); }
+  .valore-voce:hover p { color: var(--carta); }
+}
+
+/* --- LE RICETTE: velluto, la foto del piatto a tutta altezza; la riga aperta è quella in foto --- */
+.t3-ricette { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); min-height: 100svh; background: var(--velluto); color: var(--carta); }
+.t3-ricette-foto { position: relative; order: 2; min-height: 100svh; overflow: hidden; background: var(--velluto); }
+.t3-ricette-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms ease; }
+.t3-ricette-foto img.is-attiva { opacity: 1; }
+.t3-ricette-foto.is-acqua img { visibility: hidden; }
+.t3-ricette-foto canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t3-ricette-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--velluto), rgb(10 26 39 / 0) 22%); pointer-events: none; }
+.t3-ricette-testo { padding: calc(var(--header-h) + var(--space-16)) var(--space-12) var(--space-16) var(--gutter); }
+.t3-ricette-lead { max-width: 30rem; margin-top: var(--space-4); font-size: var(--fs-21); line-height: 1.45; color: var(--nebbia); }
+.t3-ric-lista { margin-top: var(--space-12); padding: 0; list-style: none; border-top: 1px solid var(--filo); }
+.t3-ric { position: relative; border-bottom: 1px solid var(--filo); }
+.t3-ric::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--oro-chiaro); transform-origin: 0 50%; transform: scaleX(0); }
+.t3-ric.is-attiva::after { animation: t3-avanza var(--durata, 6s) linear forwards; }
+.t3-ric-lista.is-in-pausa .t3-ric.is-attiva::after { animation-play-state: paused; }
+@keyframes t3-avanza { to { transform: scaleX(1); } }
+.t3-ric-testa {
+  display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--space-4); align-items: baseline; width: 100%;
+  padding: var(--space-4) 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer;
+}
+.t3-ric-minuti { display: flex; align-items: baseline; gap: 0.2em; font-size: var(--fs-17); font-style: italic; color: var(--oro-chiaro); }
+.t3-ric-minuti span { font-size: var(--fs-34); font-style: normal; font-variant-numeric: tabular-nums lining-nums; }
+.t3-ric-nome { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); opacity: 0.5; transition: opacity 300ms ease; }
+.t3-ric-tondo { font-size: clamp(1.6rem, 2.4vw, 2.3rem); line-height: 1.05; text-transform: uppercase; letter-spacing: 0.01em; }
+.t3-ric-nome em { font-size: var(--fs-21); color: var(--oro-chiaro); }
+.t3-ric.is-attiva .t3-ric-nome, .t3-ric-testa:hover .t3-ric-nome { opacity: 1; }
+.t3-ric-corpo { display: grid; grid-template-rows: 0fr; padding-left: calc(4.5rem + var(--space-4)); transition: grid-template-rows 500ms var(--ease-out); }
+.t3-ric.is-attiva .t3-ric-corpo { grid-template-rows: 1fr; }
+.t3-ric-dentro { min-height: 0; overflow: hidden; }
+.t3-ric-dentro > p, .t3-ric-dentro > details { max-width: 30rem; color: var(--nebbia); font-size: var(--fs-21); line-height: 1.45; }
+.t3-ric-dentro > details { margin-block: var(--space-2) var(--space-4); }
+.t3-ric-dentro .menu-dettagli > summary { color: var(--carta); }
+.t3-ric-foto-mobile { display: none; }
+@media (max-width: 860px) {
+  .t3-ricette { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .t3-ricette-foto { display: none; }
+  .t3-ricette-testo { padding: var(--space-16) var(--gutter); }
+  .t3-ric-corpo { padding-left: 0; }
+  .t3-ric-foto-mobile { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; margin-bottom: var(--space-3); }
+}
+
+/* --- DAL MARE ALLA BUSTA: tre scene; l'acqua sale dal basso e porta alla successiva --- */
+.t3-rotta { position: relative; height: 340svh; }
+.t3-rotta-fissa { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--carta); }
+.t3-rotta-fissa canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.t3-rotta-statico { position: absolute; right: 12%; top: 50%; translate: 0 -50%; width: min(28vw, 22rem); z-index: 0; }
+.t3-rotta-statico img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 40px 60px -34px rgb(10 26 39 / 0.6); }
+.t3-rotta.is-acqua .t3-rotta-statico { display: none; }
+.t3-rotta-testo { position: relative; z-index: 1; height: 100%; display: grid; align-content: center; padding-top: var(--header-h); max-width: none; }
+.t3-rotta-titolo { font-weight: 400; font-size: clamp(2.8rem, 5vw, 5rem); line-height: 0.92; text-transform: uppercase; color: var(--inchiostro); }
+.t3-rotta-tappe { position: relative; display: grid; width: min(100%, 30rem); margin-top: var(--space-12); padding: 0; list-style: none; }
+.t3-tappa { grid-area: 1 / 1; opacity: 0; translate: 0 18px; transition: opacity 500ms var(--ease-out), translate 700ms var(--ease-out); }
+.t3-tappa.is-attiva { opacity: 1; translate: 0 0; }
+.t3-tappa-n { display: block; font-size: clamp(2.2rem, 3.6vw, 3.6rem); line-height: 1; color: var(--oro); font-style: italic; }
+.t3-tappa p { margin-top: var(--space-3); font-size: var(--fs-21); line-height: 1.45; color: var(--secondario); }
+.t3-rotta-indice { display: flex; gap: var(--space-2); margin-top: var(--space-8); }
+@media (max-width: 860px) {
+  .t3-rotta-testo { align-content: end; padding-bottom: var(--space-12); }
+  .t3-rotta-statico { right: 50%; top: 32%; translate: 50% -50%; width: 46vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .valore-voce::before { animation: none; transition: none; }
+  .t3-ric.is-attiva::after { animation: none; }
+}
+
+/* prodotti: niente movimento al passaggio del mouse, la busta resta ferma */
+.t3-prodotto .busta--card, .t3-prodotto-card:hover .busta--card { translate: none !important; rotate: none !important; }
+
+/* ricette: tutta la sezione dentro lo schermo */
+.t3-ricette { height: 100svh; min-height: 40rem; max-height: 64rem; }
+.t3-ricette-foto { min-height: 0; height: 100%; }
+.t3-ricette-testo { display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--header-h) + var(--space-6)); padding-bottom: var(--space-8); }
+.t3-ricette-lead { margin-top: var(--space-2); }
+.t3-ric-lista { margin-top: var(--space-6); }
+.t3-ric-testa { padding-block: var(--space-3); }
+.t3-ric-minuti span { font-size: var(--fs-26); }
+.t3-ric-tondo { font-size: clamp(1.4rem, 1.9vw, 1.85rem); }
+.t3-ric-dentro > p { font-size: var(--fs-17); }
+.t3-ric-dentro > details { margin-block: var(--space-1) var(--space-3); }
+@media (max-width: 860px) { .t3-ricette { height: auto; max-height: none; } }
+
+/* ricette: la foto sfuma nel velluto su tutti i lati */
+.t3-ricette-foto {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.t3-ricette-foto::after { display: none; }
+
+/* ==========================================================================
+   REVISIONE 9/12 — un solo sistema per i titoli e i testi d'apertura
+   Ogni sezione: titolo in tondo maiuscolo (--fs-h2), seconda voce in corsivo
+   oro a metà misura, allineata a destra; poi un testo a --fs-21.
+   ========================================================================== */
+.t3-titolo { display: inline-grid; justify-items: end; margin: 0; font-weight: 400; text-wrap: balance; }
+.t3-titolo > span { justify-self: start; font-size: var(--fs-h2); line-height: 0.9; text-transform: uppercase; letter-spacing: 0.005em; }
+.t3-titolo > em { margin-top: 0.1em; font-size: calc(var(--fs-h2) * 0.48); line-height: 1.05; color: var(--oro-testo); }
+.tema-scuro .t3-titolo > span { color: var(--carta); }
+.tema-scuro .t3-titolo > em { color: var(--oro-chiaro); }
+.t3-lead, .t3-scaffale-testa p, .t3-ricette-lead, .t3-sost-testo p, .buyer-lead, .t3-faq .t3-testo p {
+  font-size: var(--fs-21); line-height: 1.45;
+}
+.buyer-lead { margin-top: var(--space-6); }
+.t3-ricette-lead { margin-top: var(--space-6); }
+.t3-sost-testo { display: grid; justify-items: center; }
+
+/* --- L'ATELIER: la sezione che racconta la linea; la foto a destra cambia con l'acqua --- */
+.t3-atelier { position: relative; height: 300svh; }
+.t3-atelier-fissa { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; align-items: center; padding-top: var(--header-h); }
+.t3-atelier-griglia { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: center; }
+.t3-lead { max-width: 32rem; margin-top: var(--space-6); color: var(--secondario); }
+.t3-pilastri { margin-top: var(--space-8); padding: 0; list-style: none; border-top: 1px solid var(--filo); }
+.t3-pilastro { position: relative; border-bottom: 1px solid var(--filo); padding-block: var(--space-3); }
+.t3-pilastro::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--oro); transform-origin: 0 50%; transform: scaleX(0); transition: transform 1200ms var(--ease-out); }
+.t3-pilastro.is-attiva::after { transform: scaleX(1); }
+.t3-pilastro-nome { font-weight: 400; font-size: clamp(1.4rem, 1.9vw, 1.85rem); line-height: 1.05; text-transform: uppercase; letter-spacing: 0.01em; opacity: 0.4; transition: opacity 400ms ease; }
+.t3-pilastro.is-attiva .t3-pilastro-nome { opacity: 1; }
+.t3-pilastro-corpo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 500ms var(--ease-out); }
+.t3-pilastro-corpo > p { min-height: 0; overflow: hidden; max-width: 30rem; font-size: var(--fs-17); line-height: 1.5; color: var(--secondario); }
+.t3-pilastro.is-attiva .t3-pilastro-corpo { grid-template-rows: 1fr; }
+.t3-pilastro.is-attiva .t3-pilastro-corpo > p { padding-top: var(--space-2); }
+.t3-numeri { display: flex; gap: var(--space-12); margin-top: var(--space-8); }
+.t3-numeri div { display: flex; flex-direction: column-reverse; gap: var(--space-1); }
+.t3-numeri dd { font-size: clamp(2.2rem, 3.2vw, 3.2rem); line-height: 1; color: var(--inchiostro); font-variant-numeric: lining-nums; }
+.t3-numeri dt { font-size: var(--fs-13); letter-spacing: 0.14em; text-transform: uppercase; color: var(--oro-testo); }
+.t3-atelier-foto {
+  position: relative; height: min(76svh, 48rem); margin: 0; overflow: hidden; background: var(--carta);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+.t3-atelier-foto img, .t3-atelier-foto canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t3-atelier-foto img { opacity: 0; transition: opacity 600ms ease; }
+.t3-atelier-foto img.is-attiva { opacity: 1; }
+.t3-atelier-foto.is-acqua img { visibility: hidden; }
+@media (max-width: 860px) {
+  .t3-atelier { height: auto; }
+  .t3-atelier-fissa { position: static; height: auto; padding-block: var(--space-16); }
+  .t3-atelier-griglia { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .t3-atelier-foto { order: -1; height: 62vw; }
+  .t3-pilastro-nome { opacity: 1; }
+  .t3-pilastro-corpo { grid-template-rows: 1fr; }
+  .t3-pilastro-corpo > p { padding-top: var(--space-2); }
+  .t3-pilastro::after { display: none; }
+  .t3-numeri { gap: var(--space-8); }
+}
+
+/* --- L'Atelier: la foto nitida, incorniciata come l'oblò (filo d'oro staccato), niente sfumatura --- */
+.t3-atelier-foto {
+  -webkit-mask-image: none; mask-image: none;
+  height: min(70svh, 44rem); border-radius: 4px; overflow: hidden; background: var(--velluto);
+  outline: 1px solid var(--oro); outline-offset: 0.9rem;
+  box-shadow: 0 50px 70px -44px rgb(10 26 39 / 0.7);
+}
+.t3-atelier-griglia { gap: var(--space-24); }
+
+/* --- I prodotti: un carosello libero, lo scroll della pagina non si ferma --- */
+.t3-scaffale { height: auto !important; }
+.t3-scaffale-fissa { position: relative; height: 100svh; min-height: 42rem; max-height: 62rem; }
+.t3-scaffale-fila {
+  width: auto; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none;
+  overscroll-behavior-x: contain; cursor: grab; transform: none !important; padding-block: var(--space-8);
+}
+.t3-scaffale-fila::-webkit-scrollbar { display: none; }
+.t3-scaffale-fila.is-trascinata { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.t3-scaffale-fila.is-trascinata .busta, .t3-scaffale-fila .busta img { pointer-events: none; }
+.t3-prodotto { scroll-snap-align: center; }
+/* la prospettiva nel transform della card, non sul contenitore: niente fantasmi nel carosello */
+.t3-prodotto { perspective: none; }
+.t3-prodotto-card { transform: perspective(1100px) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); backface-visibility: hidden; }
+
+/* --- RICETTE: l'apertura di "ingredienti e passaggi" allunga la sezione, la foto resta ferma accanto --- */
+.t3-ricette { height: auto; max-height: none; min-height: 100svh; padding: 0; align-items: start; }
+.t3-ricette-foto { position: sticky; top: 0; height: 100svh; min-height: 0; }
+.t3-ricette-testo { min-height: 100svh; }
+
+/* --- DOMANDE: a sinistra il titolo resta fermo; a destra la domanda aperta si riempie d'acqua blu --- */
+.t3-faq-griglia { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
+.t3-faq-testa { position: sticky; top: calc(var(--header-h) + var(--space-12)); display: grid; justify-items: start; gap: var(--space-6); }
+.t3-faq-testa .t3-lead { margin-top: 0; max-width: 26rem; }
+.t3-faq-lista { border-top: 1px solid var(--filo); }
+.t3-faq-voce { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--filo); }
+.t3-faq-voce::before {
+  content: ""; position: absolute; left: -2%; right: -2%; top: -1.6rem; bottom: 0; z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C40 2 80 2 120 12 S200 22 240 12 V24 H0Z' fill='%230A1A27'/%3E%3Cpath d='M0 12 C40 2 80 2 120 12 S200 22 240 12' fill='none' stroke='%23C8B482' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 16rem 1.6rem repeat-x,
+    linear-gradient(var(--velluto), var(--velluto)) 0 1.55rem / 100% 100% no-repeat;
+  transform: translateY(100%);
+  transition: transform 900ms var(--ease-out);
+  animation: t3-onda-valore 6s linear infinite;
+}
+.t3-faq-voce[open]::before { transform: translateY(0); }
+.t3-faq-voce summary {
+  display: grid; grid-template-columns: 3rem minmax(0, 1fr) 2rem; gap: var(--space-4); align-items: baseline;
+  padding: var(--space-6) var(--space-6) var(--space-6) var(--space-4); list-style: none; cursor: pointer; min-height: 0;
+}
+.t3-faq-voce summary::-webkit-details-marker { display: none; }
+.t3-faq-voce summary::after { content: none; }
+.t3-faq-n { font-size: var(--fs-17); font-style: italic; color: var(--oro-testo); font-variant-numeric: lining-nums; transition: color 500ms var(--ease-out); }
+.t3-faq-voce summary h3 { font-weight: 400; font-size: clamp(1.4rem, 2vw, 2rem); line-height: 1.1; color: var(--inchiostro); transition: color 500ms var(--ease-out), translate 500ms var(--ease-out); }
+.t3-faq-segno { position: relative; align-self: center; width: 1.1rem; height: 1.1rem; }
+.t3-faq-segno::before, .t3-faq-segno::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--oro-testo); transition: rotate 500ms var(--ease-out), background-color 500ms; }
+.t3-faq-segno::after { rotate: 90deg; }
+.t3-faq-voce[open] .t3-faq-segno::after { rotate: 0deg; }
+.t3-faq-voce[open] .t3-faq-segno::before, .t3-faq-voce[open] .t3-faq-segno::after { background: var(--oro-chiaro); }
+.t3-faq-voce[open] .t3-faq-n { color: var(--oro-chiaro); }
+.t3-faq-voce[open] summary h3 { color: var(--carta); }
+.t3-faq-risposta { padding: 0 var(--space-12) var(--space-8) calc(3rem + var(--space-8)); }
+.t3-faq-risposta p { max-width: 38rem; padding: 0; font-size: var(--fs-21); line-height: 1.5; color: var(--nebbia); }
+@media (hover: hover) and (pointer: fine) {
+  .t3-faq-voce:not([open]):hover summary h3 { translate: 0.4rem 0; }
+}
+/* l'apertura scorre in altezza dove il browser lo sa fare */
+@supports (interpolate-size: allow-keywords) {
+  .t3-faq-lista { interpolate-size: allow-keywords; }
+  .t3-faq-voce::details-content { block-size: 0; overflow: clip; transition: block-size 600ms var(--ease-out), content-visibility 600ms allow-discrete; }
+  .t3-faq-voce[open]::details-content { block-size: auto; }
+}
+@media (max-width: 860px) {
+  .t3-faq-griglia { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .t3-faq-testa { position: static; }
+  .t3-faq-voce summary { grid-template-columns: 2.2rem minmax(0, 1fr) 1.2rem; padding-inline: var(--space-2); }
+  .t3-faq-risposta { padding: 0 var(--space-4) var(--space-6) calc(2.2rem + var(--space-6)); }
+}
+@media (prefers-reduced-motion: reduce) { .t3-faq-voce::before { animation: none; transition: none; } }
+@media (max-width: 860px) { .t3-ricette-testo { min-height: 0; } .t3-ricette { min-height: 0; } }
+
+/* --- L'Atelier: l'oblò. La foto in un cerchio con il bordo d'oro; attorno, l'anello con
+   i tre tempi gira e porta in alto quello che si sta leggendo --- */
+.t3-atelier-oblo { position: relative; justify-self: center; width: min(74svh, 46vw); aspect-ratio: 1; }
+.t3-atelier-foto {
+  position: absolute; inset: 11%; height: auto; margin: 0; border-radius: 50%; overflow: hidden; background: var(--velluto);
+  outline: none; box-shadow: 0 50px 70px -40px rgb(10 26 39 / 0.75);
+  -webkit-mask-image: none; mask-image: none;
+}
+.t3-atelier-anello { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; rotate: var(--giro-atelier, 0deg); transition: rotate 1400ms var(--ease-io); }
+.t3-atelier-bordo { fill: none; stroke: var(--oro); stroke-width: 0.35; }
+.t3-atelier-anello text { font-size: 7px; letter-spacing: 0.22em; text-transform: uppercase; }
+.t3-atelier-anello textPath { fill: rgb(143 124 79 / 0.45); transition: fill 600ms ease; }
+.t3-atelier-anello textPath.is-attiva { fill: var(--inchiostro); }
+@media (max-width: 860px) {
+  .t3-atelier-oblo { order: -1; width: min(86vw, 26rem); }
+  .t3-atelier-foto { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .t3-atelier-anello { transition: none; } }
+
+/* durante il loader la pagina non scorre */
+html.is-caricando, html.is-caricando body { overflow: hidden; overscroll-behavior: none; }
+html.js .t3-loader { touch-action: none; }
+
+/* ==========================================================================
+   REVISIONE 9/12 — HERO: il nome in alto, la busta che lo morde dal basso,
+   il testo a sinistra, l'oblò della materia prima a destra
+   ========================================================================== */
+.t3-scritta { top: 32%; }
+.t3-busta-box { top: 61%; height: min(44svh, 26vw); }
+.t3-busta { rotate: 6deg; }
+.t3-hint { top: auto; bottom: var(--space-6); font-style: normal; text-align: center; }
+
+.t3-hero-piede { top: 0; bottom: 0; display: block; pointer-events: none; }
+.t3-hero-piede > * { pointer-events: auto; }
+.t3-hero-testo {
+  position: absolute; left: 0; top: 64%; transform: translateY(-50%);
+  width: min(25rem, calc(50% - min(22svh, 13vw) - 3rem));
+}
+.t3-hero .t3-h1 { gap: var(--space-2); }
+.t3-hero .t3-h1-marchio { font-size: clamp(1.3rem, 1.6vw, 1.75rem); letter-spacing: 0.12em; }
+.t3-hero .t3-h1-tondo { font-size: clamp(1.7rem, 2.3vw, 2.5rem); line-height: 1; }
+.t3-hero .t3-h1-corsivo { font-size: clamp(1.35rem, 1.75vw, 1.9rem); }
+.t3-hero-lead { margin-top: var(--space-4); }
+.t3-hero-link { display: inline-block; margin-top: var(--space-4); font-size: var(--fs-17); }
+
+/* l'oblò: la materia prima vista dalla finestra della busta, con il motto del marchio sull'anello */
+.t3-hero-oblo {
+  position: absolute; right: 0; top: 71%; transform: translateY(-50%);
+  width: min(31svh, 18vw); aspect-ratio: 1; display: block; border-radius: 50%;
+}
+.t3-hero-oblo img {
+  position: absolute; inset: 14%; width: 72%; height: 72%; object-fit: cover; border-radius: 50%;
+  box-shadow: 0 0 0 6px var(--carta), 0 2px 4px 6px rgb(10 26 39 / 0.06), 0 34px 50px -22px rgb(10 26 39 / 0.45);
+  transition: scale 500ms var(--ease-out);
+}
+.t3-hero-anello { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.t3-hero-anello-filo { fill: none; stroke: var(--oro); stroke-width: 0.6; opacity: 0.45; }
+.t3-hero-anello text { font-size: 8.4px; letter-spacing: 0.34em; text-transform: uppercase; fill: var(--oro-testo); }
+@media (hover: hover) and (pointer: fine) {
+  .t3-hero-oblo:hover img { scale: 1.04; }
+}
+.t3-hero-oblo:focus-visible { outline: 2px solid var(--oro-testo); outline-offset: 6px; }
+
+@media (max-width: 860px) {
+  .t3-scritta { top: 25%; gap: 0; font-size: 25vw; line-height: 0.84; }
+  .t3-busta-box { top: 47%; height: min(30svh, 54vw); }
+  .t3-hero-testo { top: auto; bottom: var(--space-6); transform: none; width: 100%; }
+  .t3-hero-lead { display: block; margin-top: var(--space-3); }
+  .t3-hero-link { margin-top: var(--space-3); }
+  .t3-hero-oblo { top: 55%; width: min(18svh, 30vw); }
+  .t3-hero-anello text { display: none; }
+}
+
+/* --- 10/12: l'inchiostro passa ovunque nella hero. I testi a sinistra stanno sotto la tela
+   (dentro la macchia la tela li ridisegna in chiaro), l'oblò e l'invito restano sopra --- */
+.t3-hero-piede { z-index: auto; }
+.t3-hero-testo { z-index: 2; }
+.t3-hero-oblo { z-index: 4; }
+
+/* --- 10/12: VALORI sotto il titolo di sezione nella gerarchia (titolo > parole > testo) --- */
+.valore-voce { padding-block: var(--space-6); }
+@media (min-width: 861px) { .valore-voce { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.valore-parola { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: 0.01em; }
+.valore-lista { margin-top: var(--space-12); }
+
+/* --- 10/12: PRODOTTI, le frecce per scorrere il banco accanto alla barra di avanzamento --- */
+.t3-scaffale-avanzamento { right: calc(var(--gutter) + 8rem); }
+.t3-scaffale-comandi {
+  position: absolute; right: var(--gutter); bottom: calc(var(--space-8) - 1.5rem); z-index: 3;
+  display: flex; gap: var(--space-3);
+}
+.t3-freccia {
+  display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0;
+  border: 1px solid rgb(200 180 130 / 0.6); border-radius: 50%; background: transparent; color: var(--carta);
+  cursor: pointer; transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, opacity 200ms ease;
+}
+.t3-freccia svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.t3-freccia:disabled { opacity: 0.3; cursor: default; }
+.t3-freccia:focus-visible { outline: 2px solid var(--oro-chiaro); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .t3-freccia:not(:disabled):hover { background: var(--carta); border-color: var(--carta); color: var(--velluto); }
+}
+@media (max-width: 860px) {
+  .t3-scaffale-comandi { position: static; justify-content: flex-end; margin-top: var(--space-6); padding-inline: var(--gutter); }
+}
+
+/* ==========================================================================
+   10/12 — MOBILE e ricette tonde
+   ========================================================================== */
+/* --- PRODOTTI: le buste ai bordi sfumano invece di essere tagliate; sul telefono la prima parte al centro --- */
+.t3-scaffale-fila {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+@media (max-width: 860px) {
+  .t3-scaffale-fila {
+    padding-inline: calc(50vw - var(--largo) / 2); scroll-padding-inline: calc(50vw - var(--largo) / 2);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+}
+
+/* --- RICETTE: tutte le foto in un oblò tondo, come le altre sezioni --- */
+.t3-ricette-foto {
+  --raggio-ric: min(20vw, 38svh);
+  -webkit-mask-image: radial-gradient(circle var(--raggio-ric) at 50% 52%, #000 calc(100% - 1px), transparent 100%);
+  mask-image: radial-gradient(circle var(--raggio-ric) at 50% 52%, #000 calc(100% - 1px), transparent 100%);
+  -webkit-mask-composite: source-over; mask-composite: add;
+}
+.t3-ricette-foto::after {
+  display: block; content: ""; position: absolute; inset: auto; left: 50%; top: 52%; z-index: 2;
+  width: calc(var(--raggio-ric) * 2 - 1.5rem); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: none; border: 1px solid rgb(200 180 130 / 0.55);
+}
+@media (max-width: 860px) {
+  .t3-ric-foto-mobile { width: min(64vw, 16rem); aspect-ratio: 1; border-radius: 50%; margin: var(--space-2) 0 var(--space-4); outline: 1px solid rgb(200 180 130 / 0.55); outline-offset: 0.35rem; }
+}
+
+/* --- L'ATELIER sul telefono: titolo e testo scorrono, poi oblò e tre tempi restano fermi
+   mentre lo scroll fa passare materia prima, ricetta e piatto --- */
+.t3-atelier-segno { display: none; }
+.t3-atelier-palco { display: grid; place-items: center; }
+@media (max-width: 860px) {
+  .t3-atelier { --oblo-m: min(36svh, 68vw); height: auto; }
+  .t3-atelier-fissa {
+    position: static; height: auto; overflow: visible; display: flex; flex-direction: column;
+    padding: var(--space-16) var(--gutter) 0;
+  }
+  .t3-atelier-fissa::after { content: ""; order: 9; flex: none; height: 130svh; }
+  .t3-atelier-griglia, .t3-atelier-testo { display: contents; }
+  .t3-atelier-testo > .t3-titolo { order: 1; align-self: start; }
+  .t3-atelier-testo > .t3-lead { order: 2; }
+  .t3-atelier-segno { display: block; order: 3; height: 0; margin-top: var(--space-8); }
+  .t3-atelier-palco {
+    order: 4; position: sticky; top: calc(var(--header-h) + var(--space-4)); z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .t3-atelier-oblo { width: var(--oblo-m); }
+  .t3-atelier-palco .t3-pilastri { align-self: stretch; margin-top: var(--space-6); }
+  .t3-pilastro-nome { opacity: 0.4; font-size: 1.3rem; }
+  .t3-pilastro.is-attiva .t3-pilastro-nome { opacity: 1; }
+  .t3-pilastro-corpo { grid-template-rows: 0fr; }
+  .t3-pilastro-corpo > p { padding-top: 0; }
+  .t3-pilastro.is-attiva .t3-pilastro-corpo { grid-template-rows: 1fr; }
+  .t3-pilastro.is-attiva .t3-pilastro-corpo > p { padding-top: var(--space-2); }
+  .t3-pilastro::after { display: block; }
+}
+
+/* --- 10/12: PRODOTTI, la fila non viene più schiacciata: l'altezza la decide il contenuto
+   (prima l'altezza fissa a 100svh tagliava le buste sugli schermi bassi, telefono compreso) --- */
+.t3-scaffale-fissa {
+  height: auto; min-height: min(100svh, 62rem); max-height: none;
+  grid-template-rows: auto auto; align-content: center;
+  overflow: hidden; padding-bottom: calc(var(--space-8) + 4rem);
+}
+.t3-scaffale-fila { overflow-y: hidden; }
+@media (max-width: 860px) {
+  .t3-scaffale-fissa { min-height: 0; display: block; padding-bottom: var(--space-12); }
+}
+
+/* --- 10/12: la striscia dei disegni è ferma e sta dietro le buste anche sul telefono --- */
+.t3-banco { top: 52%; bottom: auto; translate: 0 -50%; height: clamp(5rem, 12vw, 10rem); }
+.t3-banco-tratto { inset: 0; transform: none !important; will-change: auto; }
+@media (max-width: 860px) { .t3-banco { top: 50%; bottom: auto; translate: 0 -50%; height: 6rem; } }
+
+/* ==========================================================================
+   10/12 (b) — HERO desktop: testo più in basso con il pulsante, a destra gli ingredienti,
+   l'aneto ai lati del nome. Testo e ingredienti centrati sulla stessa linea.
+   ========================================================================== */
+.t3-hero { --asse: 69%; }
+.t3-hero { --fs-scritta: clamp(5rem, 13.6vw, 15rem); }
+.t3-scritta { font-size: var(--fs-scritta); top: 31%; }
+.t3-hero-testo { z-index: auto; }
+/* centrato sull'asse senza transform: un transform chiuderebbe il pulsante sotto l'acqua */
+@media (min-width: 861px) {
+  .t3-hero-testo {
+    top: calc(var(--asse) * 2 - 100%); bottom: 0; transform: none;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    width: min(24rem, calc(50% - min(22svh, 13vw) - 3rem));
+  }
+}
+.t3-hero-cta { position: relative; z-index: 4; display: inline-flex; margin-top: var(--space-6); }
+.t3-hero-ingredienti {
+  position: absolute; right: 0; top: var(--asse); z-index: 2; transform: translateY(-50%);
+  width: min(19vw, 36svh, 23rem); height: auto; pointer-events: none;
+  filter: drop-shadow(0 18px 22px rgb(10 26 39 / 0.16));
+}
+.t3-aneto { position: absolute; top: 31%; z-index: 2; width: min(10vw, 20svh); height: auto; translate: 0 -50%; pointer-events: none; }
+/* l'aneto si appoggia ai lati del nome, a qualunque larghezza: metà nome ≈ 2,72 volte il corpo */
+.t3-aneto--sx { right: calc(50% + var(--fs-scritta) * 2.72 + 1.5rem); }
+.t3-aneto--dx { left: calc(50% + var(--fs-scritta) * 2.72 + 1.5rem); scale: -1 1; top: 39%; rotate: 8deg; } /* più basso e un po' girato: i due rametti non sono specchiati alla perfezione */
+html.is-caricando .t3-aneto { opacity: 0; }
+.t3-aneto { transition: opacity 900ms var(--ease-out) 300ms; }
+@media (max-width: 1100px) { .t3-aneto { display: none; } }
+@media (max-width: 860px) {
+  .t3-scritta { font-size: 25vw; top: 25%; }
+  .t3-hero-testo { top: auto; }
+  .t3-hero-ingredienti { top: 53%; width: min(18svh, 32vw); }
+  .t3-hero-cta { margin-top: var(--space-4); }
+}
+
+/* --- 10/12 (c): ingredienti e aneto restano sotto l'inchiostro (sul blu rendono male);
+   il pulsante sta sopra, con un filo d'oro che lo stacca quando sotto passa il blu --- */
+.t3-hero-ingredienti, .t3-aneto { z-index: 2; }
+.t3-hero-cta { box-shadow: 0 0 0 1px rgb(200 180 130 / 0.7); }
+
+/* --- 10/12 (d): in basso a destra torna l'oblò con i gamberi, centrato sulla stessa linea del testo;
+   come busta e aneto passa sotto l'inchiostro --- */
+@media (min-width: 861px) {
+  .t3-hero-oblo { top: var(--asse); width: min(30svh, 18vw, 19rem); }
+}
+.t3-hero-oblo { z-index: 2; }
+
+/* ==========================================================================
+   HOME-4 — feedback del cliente del 10/12
+   ========================================================================== */
+/* --- header: tutte le sezioni a sinistra, Contattaci a destra --- */
+.main-nav--sx ul { gap: var(--space-6); }
+@media (max-width: 1200px) { .main-nav--sx ul { gap: var(--space-4); } }
+/* tra 861 e 1100px le cinque voci toccavano il logo centrale: testo e spazi più stretti */
+@media (max-width: 1100px) { .main-nav--sx ul { gap: var(--space-3); } .main-nav--sx a { font-size: var(--fs-15, 0.9375rem); letter-spacing: 0.02em; } }
+@media (max-width: 960px) { .main-nav--sx ul { gap: var(--space-2); } .main-nav--sx a { font-size: 0.8125rem; } }
+
+/* --- hero: il sigillo Top Quality al posto dell'oblò, sulla stessa linea del testo --- */
+/* il sigillo dentro un anello d'oro con la frase della busta, con il peso che aveva l'oblò */
+.t4-sigillo {
+  position: absolute; right: 0; top: var(--asse); z-index: 2; transform: translateY(-50%);
+  width: min(30svh, 18vw, 19rem); aspect-ratio: 1; pointer-events: none;
+}
+.t4-sigillo img { position: absolute; left: 50%; top: 50%; width: 56%; height: auto; translate: -50% -52%; }
+.t4-sigillo-anello { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.t4-sigillo-filo { fill: none; stroke: var(--oro); stroke-width: 0.6; opacity: 0.55; }
+.t4-sigillo-anello text { font-size: 8.6px; letter-spacing: 0.18em; text-transform: uppercase; fill: var(--oro-testo); }
+@media (max-width: 860px) {
+  .t4-sigillo { top: 53%; width: min(18svh, 30vw); }
+  .t4-sigillo-anello text { display: none; }
+}
+
+/* ==========================================================================
+   HERO — tre proposte di effetto (data-effetto sulla hero, scelto da ?effetto=…)
+   ========================================================================== */
+/* l'invito sotto la busta: una frase per effetto */
+.t4-hero [data-hint-effetto] { display: none; }
+.t4-hero[data-effetto="banco"] [data-hint-effetto="banco"],
+.t4-hero[data-effetto="sipario"] [data-hint-effetto="sipario"] { display: inline; }
+.t4-hero[data-effetto="ricetta"] .t4-ricetta-link { display: inline-block; }
+
+/* --- 1. NEL BANCO: la busta vola (una copia fissa nello schermo) fino al primo posto del carosello --- */
+.t4-volante {
+  position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none;
+  transform-origin: 50% 50%; will-change: transform, opacity; /* ruota sul suo centro: girando sull'angolo, un pezzo restava nello schermo */
+  border-radius: 4px; box-shadow: 0 2px 4px rgb(10 26 39 / 0.2), 0 40px 60px -30px rgb(10 26 39 / 0.6);
+}
+.t4-hero.is-in-volo .t3-busta-box { visibility: hidden; }
+.t4-arrivo { transition: opacity 120ms linear; }
+
+/* --- 2. LA RICETTA: i pezzi della ricetta di questa busta galleggiano intorno, su piani diversi --- */
+.t4-pezzi { position: absolute; inset: 0; pointer-events: none; display: none; }
+.t4-hero[data-effetto="ricetta"] .t4-pezzi { display: block; }
+.t4-pezzo {
+  position: absolute; left: 50%; top: 50%; z-index: -1;
+  width: calc(var(--s) * 100%); aspect-ratio: 1;
+  /* posizione intorno alla busta, più la profondità: i pezzi vicini si spostano di più col cursore e con lo scroll */
+  transform:
+    translate(-50%, -50%)
+    translate(calc(var(--x) * 100% / var(--s) * var(--apertura, 1)), calc(var(--y) * 100% / var(--s) * var(--apertura, 1)))
+    translate(calc(var(--px, 0) * var(--d) * 46px), calc(var(--py, 0) * var(--d) * 30px))
+    rotate(var(--r)) scale(var(--entrata, 1));
+  opacity: var(--visibile, 1);
+  transition: transform 700ms var(--ease-out), opacity 500ms ease;
+  transition-delay: calc(var(--i) * 60ms);
+}
+.t4-pezzo--davanti { z-index: 2; }
+.t4-pezzo img { width: 100%; height: 100%; filter: drop-shadow(0 16px 14px rgb(10 26 39 / 0.28)); animation: t4-galleggia 6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.9s); }
+@keyframes t4-galleggia { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7%; } }
+/* prima che la busta sia cresciuta i pezzi stanno nascosti dietro di lei */
+.t4-hero:not(.is-pronta) .t4-pezzo { --apertura: 0; --entrata: 0.3; --visibile: 0; }
+.t4-hero.is-scorre .t4-pezzo { transition-delay: 0ms; transition-duration: 200ms; }
+.t4-ricetta-link {
+  display: none; position: absolute; left: 50%; bottom: var(--space-6); z-index: 4; translate: -50% 0;
+  font-size: var(--fs-17); color: var(--oro-testo); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px;
+}
+@media (max-width: 860px) {
+  .t4-pezzo:nth-child(n+5) { display: none; }
+  .t4-ricetta-link { bottom: auto; top: calc(45% + min(16svh, 28vw)); font-size: 0.9375rem; text-align: center; width: max-content; max-width: 90vw; }
+}
+
+/* --- 3. SIPARIO: la hero resta ferma per un tratto; il nome si apre, il fondo diventa velluto, la busta cresce --- */
+.t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) { height: 175svh; }
+.t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) .t4-hero { position: sticky; top: 0; overflow: hidden; }
+.t4-sipario-fondo { position: absolute; inset: 0; z-index: 1; background: var(--velluto); opacity: 0; pointer-events: none; }
+.t4-hero[data-effetto="sipario"] .t4-sipario-fondo { opacity: var(--buio, 0); }
+.t4-hero[data-effetto="sipario"] .t3-scritta [data-riga]:first-child { transform: translateX(calc(var(--apri, 0) * -62vw)); }
+.t4-hero[data-effetto="sipario"] .t3-scritta [data-riga]:last-child { transform: translateX(calc(var(--apri, 0) * 62vw)); }
+.t4-hero[data-effetto="sipario"] .t3-busta-box { z-index: 3; }
+.t4-hero[data-effetto="sipario"] .t3-busta {
+  transform: translateY(calc(var(--avvicina, 0) * -16svh)) scale(calc(1 + var(--avvicina, 0) * 0.28)) rotate(calc(var(--avvicina, 0) * -6deg));
+}
+.t4-hero[data-effetto="sipario"] .t3-hero-piede,
+.t4-hero[data-effetto="sipario"] .t3-aneto,
+.t4-hero[data-effetto="sipario"] .t3-hint { opacity: calc(1 - var(--svanisci, 0)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .t4-pezzo img { animation: none; }
+  .t4-pezzo { transition-duration: 1ms; }
+}
+
+/* il selettore degli effetti, solo con ?proposte */
+
+/* --- prodotti: "Quality Seafood Experience" sopra il titolo, come sul marchio --- */
+.t4-sopratitolo { margin-bottom: var(--space-4); font-size: var(--fs-17); letter-spacing: 0.22em; text-transform: uppercase; color: var(--oro-chiaro); }
+
+/* --- tracciabilità e sostenibilità: titolo e tre voci, poi la striscia dei prodotti disegnati --- */
+.t4-tracc { text-align: left; }
+.t4-tracc-griglia { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8) clamp(2rem, 6vw, 6rem); align-items: start; }
+.t4-tracc-testa .t3-lead { margin-top: var(--space-6); color: var(--nebbia); }
+.t4-tracc-lista { display: grid; gap: var(--space-8); counter-reset: tracc; }
+.t4-tracc-lista li { padding-top: var(--space-4); border-top: 1px solid rgb(200 180 130 / 0.45); }
+.t4-tracc-lista h3 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); line-height: 1.05; text-transform: uppercase; color: var(--carta); }
+.t4-tracc-lista p { margin-top: var(--space-3); font-size: var(--fs-17); line-height: 1.55; color: var(--nebbia); max-width: 36rem; }
+@media (max-width: 860px) { .t4-tracc-griglia { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- contatti di Comavicola, senza modulo --- */
+.t4-contatti { padding-block: var(--space-24); }
+.t4-contatti-griglia { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-12) clamp(2rem, 6vw, 6rem); align-items: start; }
+.t4-contatti .t3-lead { margin-top: var(--space-6); }
+.t4-contatti-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-8); }
+.t4-contatti-dati > div { padding-top: var(--space-4); border-top: 1px solid var(--filo); }
+.t4-contatti-dati dt { font-size: var(--fs-15, 0.9375rem); letter-spacing: 0.16em; text-transform: uppercase; color: var(--oro-testo); }
+.t4-contatti-dati dd { margin-top: var(--space-2); font-size: var(--fs-21); line-height: 1.4; color: var(--inchiostro); }
+.t4-contatti-dati a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }
+@media (max-width: 860px) { .t4-contatti-griglia, .t4-contatti-dati { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- footer: i dati di Comavicola e, sotto in piccolo, chi distribuisce --- */
+.t4-distribuito { padding-bottom: var(--space-6); font-size: 0.75rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--nebbia); opacity: 0.8; }
+
+/* su mobile il link alla ricetta cadrebbe sopra la busta: la ricetta resta raggiungibile dal menu */
+@media (max-width: 860px) {
+  .t4-hero[data-effetto="ricetta"] .t4-ricetta-link { display: none; }
+}
+
+
+/* ==========================================================================
+   REVISIONE SPAZIATURE 11/12
+   Prima: il nome prodotto riservava sempre due righe (min-height 2.2em), così i nomi
+   su una riga lasciavano un buco prima di "Già in gamma"; i Valori avevano 173px di
+   padding contro i 96 delle altre sezioni; su mobile le sezioni andavano da 64 a 96px.
+   Ora: titolo → lead 24px ovunque, sezioni 96px desktop / 64px mobile.
+   ========================================================================== */
+.t3-prodotto-nome { min-height: 0; margin-top: var(--space-6); }
+.t3-prodotto .referenza-stato { margin-top: var(--space-2); line-height: 1.2; }
+.t3-prodotto .referenza-scheda { margin-top: var(--space-3); }
+
+.valore { padding-block: var(--space-24); }
+.valore-lista { margin-top: var(--space-12); }
+
+@media (max-width: 860px) {
+  .valore, .t3-faq, .t4-contatti { padding-block: var(--space-16); }
+  .t3-sost.t4-tracc { padding-top: var(--space-16); }
+  .t3-scaffale-testa { gap: var(--space-6); }
+}
+/* i titoli delle voci di tracciabilità erano in grassetto, unici in pagina: stesso peso delle altre voci */
+.t4-tracc-lista h3 { font-weight: 400; }
+/* su mobile il sopratitolo andava a capo per la spaziatura larga: resta su una riga */
+/* su mobile il sopratitolo va a capo su "Experience": a destra resta il posto per la busta in arrivo */
+@media (max-width: 860px) {
+  .t4-sopratitolo { font-size: var(--fs-15, 0.9375rem); letter-spacing: 0.16em; margin-bottom: var(--space-3); }
+  .t4-a-capo { display: block; }
+}
+
+/* ==========================================================================
+   HERO MOBILE (11/12): busta più piccola, entra salendo invece che con lo zoom,
+   niente sipario (la hero scorre normale) — il percorso verso il banco lo fa il JS
+   ========================================================================== */
+@media (max-width: 860px) {
+  .t3-busta-box { top: 50%; height: min(24svh, 44vw); }
+  /* il sigillo sta accanto alla busta, non sopra: più piccolo e all'altezza del suo fondo */
+  .t4-sigillo { top: 57%; width: min(13svh, 22vw); }
+  .t3-busta-box { transform: translateY(var(--space-6)); transition: transform 600ms var(--ease-out), opacity 400ms ease; }
+  .t3-hero.is-cresciuta .t3-busta-box { transform: none; }
+  /* prima che parta il JS l'HTML dice "sipario": su mobile la hero non deve comunque restare ferma */
+  .t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) { height: auto; }
+  .t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) .t4-hero { position: relative; }
+}
+
+/* ==========================================================================
+   HERO: TITOLO E LOGO SECONDO L'ALTEZZA DELLO SCHERMO (11/12)
+   Il nome cresceva solo con la larghezza: sui portatili (1280×720, 1366×768) era
+   alto un quarto dello schermo e finiva a 30–40px dal logo. Ora segue anche
+   l'altezza, e sotto i 960px di altezza il logo pendente si accorcia.
+   ========================================================================== */
+@media (min-width: 861px) {
+  .t3-hero { --fs-scritta: clamp(5rem, min(13.6vw, 21svh), 15rem); }
+}
+@media (min-width: 861px) and (max-height: 960px) {
+  :root { --logo-w: 4.75rem; --logo-s: 0.64; } /* in barra resta grande come prima: 4.75 × 0.64 ≈ 5.5 × 0.55 */
+}
+
+/* la copia ad acqua: la tela WebGL riempie la busta in volo */
+.t4-volante--acqua { overflow: hidden; }
+.t4-volante--acqua canvas { display: block; width: 100%; height: 100%; }
+
+/* il pulsante per scegliere l'immersione (da mostrare al cliente; su mobile non c'è l'acqua) */
+.t4-scelta-acqua {
+  position: fixed; left: var(--space-4); bottom: var(--space-4); z-index: 60;
+  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: 999px; background: rgb(10 26 39 / 0.92); color: var(--carta); font-size: 0.875rem; letter-spacing: 0.04em;
+}
+.t4-scelta-acqua button {
+  min-height: 2.5rem; padding: 0 var(--space-4); border: 1px solid rgb(200 180 130 / 0.5); border-radius: 999px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color 150ms ease, color 150ms ease;
+}
+.t4-scelta-acqua button[aria-pressed="true"] { background: var(--oro-chiaro); border-color: var(--oro-chiaro); color: var(--velluto); }
+.t4-scelta-acqua button:focus-visible { outline: 2px solid var(--oro-chiaro); outline-offset: 2px; }
+@media (max-width: 860px) { .t4-scelta-acqua { display: none; } }
+
+/* terza immersione: al posto della busta, gli ingredienti ritagliati. Il movimento (galleggiamento,
+   cursore, scia dello scroll, apertura nel sipario) lo calcola IngredientiFluttuanti in home4.js. */
+.t4-ingredienti { position: absolute; inset: 0; display: none; pointer-events: none; }
+.t4-hero[data-gamberi] .t4-ingredienti { display: block; }
+.t4-hero[data-gamberi] .t3-busta { opacity: 0; }
+.t4-hero[data-gamberi] .t3-busta-box::after { opacity: 0; }
+.t4-hero[data-effetto="sipario"] .t4-ingredienti {
+  transform: translateY(calc(var(--avvicina, 0) * -16svh)) scale(calc(1 + var(--avvicina, 0) * 0.28));
+}
+.t4-ing { position: absolute; left: var(--x); top: var(--y); width: var(--l); margin: 0; translate: -50% -50%; will-change: transform; }
+.t4-ing img { display: block; width: 100%; height: auto; rotate: var(--r); }
+.t4-volante--acqua { transition: box-shadow 400ms var(--ease-out); }
+.t4-volante--acqua.is-senza-busta { box-shadow: none; border-radius: 0; }

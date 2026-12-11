@@ -1,11 +1,14 @@
 # Netlify pubblica solo la pagina: index.html, assets/ e _headers.
+# Dal 11/12 index.html è la home-4 (generata da tools/genera-home4.py insieme a home-4/).
+# home-1/ è la prima home (tools/genera-index.py), che prima stava alla radice.
 # home-2/ è la landing prima delle modifiche del cliente del 1/12 (backup/v5-con-materia), per confronto (/home-2).
 # home-3/ è la landing di conversione e SEO (generata da tools/genera-home3.py), su /home-3.
-# home-4/ è home-3 con il feedback del cliente del 10/12 (tools/genera-home4.py), su /home-4.
+# home-4/ è home-3 con il feedback del cliente del 10/12 (tools/genera-home4.py), su /home-4 e alla radice.
+# home-5/ è la home-4 con la variante "gamberi" della hero (tools/genera-home5.py), su /home-5.
 # I bundle JS in assets/js/ sono già compilati e versionati (npm run build in locale),
 # quindi qui basta copiare i file: BRIEF, tools e sorgenti restano fuori dal sito.
 [build]
-  command = "rm -rf dist && mkdir dist && cp -R index.html assets home-2 home-3 home-4 _headers dist/"
+  command = "rm -rf dist && mkdir dist && cp -R index.html assets home-1 home-2 home-3 home-4 home-5 _headers dist/"
   publish = "dist"
 
 [build.environment]

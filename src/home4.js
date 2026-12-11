@@ -7,7 +7,6 @@
    Il resto della pagina (Atelier, ricette) tiene le transizioni ad acqua di home-3.
    ========================================================================== */
 import {
-  CanvasTexture,
   WebGLRenderer, Scene, OrthographicCamera, Mesh, PlaneGeometry, ShaderMaterial,
   LinearFilter, TextureLoader, Vector2, Vector3, NoBlending,
 } from 'three';
@@ -18,7 +17,6 @@ const SELECTORS = {
   scritta: '[data-fluido-scritta]',
   bustaBox: '[data-busta-box]',
   testataProdotti: '[data-testata-prodotti]',
-  ingredienti: '[data-ingredienti]',
 };
 const COLORI = {                 // sRGB grezzo: lo shader non converte lo spazio colore
   velluto: new Vector3(10 / 255, 26 / 255, 39 / 255),
@@ -530,28 +528,15 @@ const puntatoreFine = matchMedia('(hover: hover) and (pointer: fine)');
 const schermoStretto = matchMedia('(max-width: 860px)');
 const ROTAZIONE_BUSTA = 6;           // gradi: la busta della hero è appoggiata storta (vedi .t3-busta)
 const ARRIVO_NELLO_SCHERMO = 0.52;   // la busta si posa quando la card del banco ha il centro al 52% dello schermo
-const DISSOLVENZA_ARRIVO = 0.1;
+const DISSOLVENZA_ARRIVO = 0.1;      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
 const IMMAGINE_BUSTA_BANCO = '../assets/img/hero/3d/busta-card-gamberi.webp';
 const INIZIO_IMMERSIONE = 0.25;      // l'acqua parte a un quarto del volo…
 const FINE_IMMERSIONE = 0.82;        // …e ha coperto tutta la busta prima dell'arrivo
-// due modi di immergersi, da mostrare al cliente (pulsante in basso a sinistra, o ?acqua=basso|gamberi):
-// basso  — la busta entra nell'acqua dal fondo: il centro dell'onda è lontano sotto la busta,
-//          così il fronte sale quasi dritto. "prima" e "dopo" sono i progressi in cui il fronte
-//          tocca il primo bordo e ha superato l'ultimo angolo (fronte = progresso·0.95 − distanza).
-// gamberi — nella hero al posto della busta ci sono dei gamberi; scendendo, l'acqua sale dal basso
-//            e li trasforma nella busta. `da` è l'indice della prima immagine dell'acqua.
-const IMMERSIONI = {
-  basso: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, da: 0, nome: 'Dal basso' },
-  gamberi: { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9, da: 2, nome: 'Gamberi → busta' },
-};
-// gli ingredienti della hero vengono ridisegnati su una tela 2D col fondo velluto (la tela WebGL è opaca,
-// e quando parte il volo il fondo della pagina è proprio il velluto): così l'acqua parte da come sono adesso
-const LATO_TELA_INGREDIENTI = [768, 868];   // stesse proporzioni della busta
-const VELLUTO = '#0A1A27';
-const immersioneDallIndirizzo = () => {
-  const richiesta = new URLSearchParams(location.search).get('acqua');
-  return richiesta in IMMERSIONI ? richiesta : 'basso';
-};      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
+// l'immersione: la busta entra nell'acqua dal fondo. Il centro dell'onda è lontano sotto la busta,
+// così il fronte sale quasi dritto. "prima" e "dopo" sono i progressi in cui il fronte tocca il
+// primo bordo e ha superato l'ultimo angolo (fronte = progresso·0.95 − distanza).
+// (La variante "gamberi", con gli ingredienti al posto della busta, è su /home-5.)
+const IMMERSIONE = { centro: [0.5, -0.6], prima: 0.5, dopo: 1.9 };
 
 const limita01 = (valore) => Math.min(1, Math.max(0, valore));
 const morbido = (valore) => valore * valore * (3 - 2 * valore);              // smoothstep
@@ -560,119 +545,6 @@ const tra = (da, a, quanto) => da + (a - da) * quanto;
 function effettoDallIndirizzo() {
   const richiesto = new URLSearchParams(location.search).get('effetto');
   return EFFETTI.includes(richiesto) ? richiesto : EFFETTO_PREDEFINITO;
-}
-
-/* --- IngredientiFluttuanti ------------------------------------------------------
-   Gli ingredienti della variante "gamberi": ognuno si muove per conto suo, come se stesse in acqua.
-   Perché: con una sola animazione CSS uguale per tutti sembravano incollati allo sfondo.
-   Ogni pezzo somma quattro spinte e le insegue con una molla (inerzia, niente scatti):
-   - galleggiamento: una deriva lenta e una piccola oscillazione, con fasi e velocità sue;
-   - cursore: si sposta verso il mouse, di più se è "vicino" (profondità --p);
-   - scroll: resta un po' indietro quando si scorre e poi recupera (scia);
-   - sipario: mentre la busta cresce gli ingredienti girano appena e si calmano, così quando parte il volo
-     sono tutti dentro il riquadro della busta (sulla tela dell'acqua ciò che esce verrebbe tagliato).
-   Un solo requestAnimationFrame; si ferma da solo se la hero è fuori schermo e non c'è un volo. */
-const MOLLA_RIGIDITA = 0.045;        // quanto in fretta un pezzo insegue il suo bersaglio
-const MOLLA_SMORZAMENTO = 0.86;      // quanto perde velocità a ogni fotogramma (sotto 1: niente oscillazioni infinite)
-const CURSORE_SPOSTAMENTO = 46;      // px per un pezzo a profondità 1 quando il mouse è sul bordo della hero
-const SCIA_SCROLL = 0.11;            // quanto la velocità di scroll (px/fotogramma) diventa ritardo
-const SCIA_MASSIMA = 70;             // px
-const CALMA_IN_VOLO = 0.2;           // a fine sipario e in volo i movimenti scendono al 20%: restano dentro la busta
-
-class IngredientiFluttuanti {
-  constructor(contenitore, hero) {
-    this.contenitore = contenitore;
-    this.hero = hero;
-    this.cursore = { x: 0, y: 0 };
-    this.ultimoScroll = scrollY;
-    this.velocitaScroll = 0;
-    this.attivo = false;
-    this.calma = 1;
-    this.giro = this.giro.bind(this);
-    this.alMouse = this.alMouse.bind(this);
-    this.pezzi = [...contenitore.querySelectorAll('.t4-ing')].map((elemento, indice) => {
-      const stile = elemento.style;
-      const caso = (n) => Math.abs(Math.sin((indice + 1) * 12.9898 * n) * 43758.5453) % 1;   // pseudo-casuale ma stabile
-      return {
-        elemento,
-        foto: elemento.firstElementChild,
-        profondita: parseFloat(stile.getPropertyValue('--p')) || 1,
-        rotazioneBase: parseFloat(stile.getPropertyValue('--r')) || 0,
-        dx: (parseFloat(stile.getPropertyValue('--x')) - 50) / 100,      // direzione dal centro del gruppo
-        dy: (parseFloat(stile.getPropertyValue('--y')) - 50) / 100,
-        fasi: [caso(1) * 6.28, caso(2) * 6.28, caso(3) * 6.28],
-        ritmo: 0.75 + caso(4) * 0.6,
-        verso: caso(5) > 0.5 ? 1 : -1,
-        x: 0, y: 0, vx: 0, vy: 0, rotazione: 0,
-      };
-    });
-  }
-
-  init() {
-    if (riduci || !this.pezzi.length) return this;
-    addEventListener('pointermove', this.alMouse, { passive: true });
-    this.attivo = true;
-    requestAnimationFrame(this.giro);
-    return this;
-  }
-
-  alMouse(evento) {
-    const hero = this.hero.getBoundingClientRect();
-    this.cursore.x = limita01((evento.clientX - hero.left) / hero.width) - 0.5;
-    this.cursore.y = limita01((evento.clientY - hero.top) / Math.max(hero.height, innerHeight)) - 0.5;
-  }
-
-  // la rotazione totale del pezzo adesso (la base del ritaglio più quella del movimento), per ridisegnarlo
-  rotazioneDi(foto) {
-    const pezzo = this.pezzi.find((p) => p.foto === foto);
-    return pezzo ? pezzo.rotazioneBase + pezzo.rotazione : 0;
-  }
-
-  giro(ora) {
-    if (!this.attivo) return;
-    requestAnimationFrame(this.giro);
-    if (!this.hero.hasAttribute('data-gamberi')) return;
-    const inVolo = this.hero.classList.contains('is-in-volo');
-    if (!inVolo && this.hero.getBoundingClientRect().bottom < 0) return;   // fuori schermo: niente lavoro
-
-    const scroll = scrollY;
-    this.velocitaScroll += ((scroll - this.ultimoScroll) - this.velocitaScroll) * 0.25;
-    this.ultimoScroll = scroll;
-    const secondi = ora / 1000;
-    const apertura = parseFloat(this.hero.style.getPropertyValue('--avvicina')) || 0;
-    // più il sipario è avanti, più i pezzi si calmano; in volo restano calmi
-    const calmaVoluta = inVolo ? CALMA_IN_VOLO : 1 - (1 - CALMA_IN_VOLO) * apertura;
-    this.calma += (calmaVoluta - this.calma) * 0.08;
-    const calma = this.calma;
-    const scia = Math.max(-SCIA_MASSIMA, Math.min(SCIA_MASSIMA, this.velocitaScroll * SCIA_SCROLL * 8));   // scorrendo giù restano un po' indietro (più in basso)
-
-    for (const pezzo of this.pezzi) {
-      const p = pezzo.profondita;
-      // dove vorrebbe stare: cursore + scia dello scroll + apertura del sipario
-      const bersaglioX = this.cursore.x * p * CURSORE_SPOSTAMENTO * calma;
-      const bersaglioY = (this.cursore.y * p * CURSORE_SPOSTAMENTO * 0.7 + scia * p) * calma;
-      // molla: i pezzi lontani (p piccolo) sono più lenti, quelli vicini più reattivi
-      const rigidita = MOLLA_RIGIDITA * (0.7 + 0.3 * p);
-      pezzo.vx = (pezzo.vx + (bersaglioX - pezzo.x) * rigidita) * MOLLA_SMORZAMENTO;
-      pezzo.vy = (pezzo.vy + (bersaglioY - pezzo.y) * rigidita) * MOLLA_SMORZAMENTO;
-      pezzo.x += pezzo.vx;
-      pezzo.y += pezzo.vy;
-      // galleggiamento: deriva lenta su due assi e una piccola oscillazione, mai uguale tra i pezzi
-      const t = secondi * pezzo.ritmo;
-      const derivaX = Math.sin(t * 0.55 + pezzo.fasi[0]) * (5 + 5 * p) * calma;
-      const derivaY = Math.cos(t * 0.42 + pezzo.fasi[1]) * (7 + 6 * p) * calma;
-      pezzo.rotazione = Math.sin(t * 0.37 + pezzo.fasi[2]) * 6 * (0.4 + 0.6 * calma)
-        + pezzo.vx * 0.9                                   // si inclina nel verso in cui si muove
-        + pezzo.verso * apertura * 5 * p;                  // nel sipario gira appena, ognuno per il suo verso
-      pezzo.elemento.style.transform = `translate3d(${(pezzo.x + derivaX).toFixed(2)}px, ${(pezzo.y + derivaY).toFixed(2)}px, 0) rotate(${pezzo.rotazione.toFixed(2)}deg)`;
-    }
-    this.dopoGiro?.(inVolo);
-  }
-
-  dispose() {
-    this.attivo = false;
-    removeEventListener('pointermove', this.alMouse);
-  }
 }
 
 class EffettoHero {
@@ -915,108 +787,21 @@ class EffettoHero {
     document.body.append(box);
     try {
       this.srcBusta = this.busta.currentSrc || this.busta.src;
-      // la terza immagine è un segnaposto: prima di ogni volo diventa la foto degli ingredienti (fotografaIngredienti)
-      const acqua = await new AcquaTransizione(box, [this.srcBusta, IMMAGINE_BUSTA_BANCO, this.srcBusta]).init();
+      const acqua = await new AcquaTransizione(box, [this.srcBusta, IMMAGINE_BUSTA_BANCO]).init();
       this.acquaBox = box;
       this.acqua = acqua;
-      const contenitore = this.hero.querySelector(SELECTORS.ingredienti);
-      if (contenitore) {
-        this.fluttuanti = new IngredientiFluttuanti(contenitore, this.hero).init();
-        // in volo gli ingredienti continuano a muoversi anche sulla tela dell'acqua, non solo quando si scorre
-        this.fluttuanti.dopoGiro = (inVolo) => {
-          if (inVolo && this.volante === this.acquaBox && this.nomeImmersione === 'gamberi') {
-            this.fotografaIngredienti();
-            this.acqua.disegna();
-          }
-        };
-      }
-      this.scegliImmersione(immersioneDallIndirizzo());
-      this.creaSceltaImmersione();
+      acqua.materiale.uniforms.uCentro.value.set(...IMMERSIONE.centro);
+      acqua.imposta(IMMERSIONE.prima, 0, 1);
     } catch {
       box.remove();                                   // senza WebGL resta il volo con la foto
     }
   }
 
-  scegliImmersione(nome) {
-    this.immersione = IMMERSIONI[nome];
-    this.nomeImmersione = nome;
-    this.acqua.materiale.uniforms.uCentro.value.set(...this.immersione.centro);
-    this.acqua.imposta(this.immersione.prima, this.immersione.da, 1);
-    // nella hero: gli ingredienti al posto della busta
-    this.hero.toggleAttribute('data-gamberi', nome === 'gamberi');
-    this.aggiorna();
-  }
-
-  // il pulsante per passare da un'immersione all'altra (solo desktop, dove c'è l'acqua)
-  creaSceltaImmersione() {
-    const gruppo = document.createElement('div');
-    gruppo.className = 't4-scelta-acqua';
-    gruppo.setAttribute('role', 'group');
-    gruppo.setAttribute('aria-label', 'Come si trasforma la busta');
-    gruppo.innerHTML = '<span>Immersione</span>' + Object.entries(IMMERSIONI)
-      .map(([chiave, { nome }]) => `<button type="button" data-immersione="${chiave}">${nome}</button>`).join('');
-    const segna = () => gruppo.querySelectorAll('button').forEach((bottone) => {
-      bottone.setAttribute('aria-pressed', String(bottone.dataset.immersione === this.nomeImmersione));
-    });
-    gruppo.addEventListener('click', (evento) => {
-      const bottone = evento.target.closest('button');
-      if (!bottone) return;
-      this.scegliImmersione(bottone.dataset.immersione);
-      const indirizzo = new URL(location.href);
-      indirizzo.searchParams.set('acqua', bottone.dataset.immersione);
-      history.replaceState(null, '', indirizzo);
-      segna();
-    });
-    segna();
-    document.body.append(gruppo);
-  }
-
-  // ridisegna gli ingredienti, dove sono in questo momento (galleggiamento e cursore compresi),
-  // sulla tela che l'acqua trasforma nella busta del banco
-  fotografaIngredienti() {
-    const contenitore = this.hero.querySelector(SELECTORS.ingredienti);
-    if (!contenitore) return;
-    if (!this.telaIngredienti) {
-      this.telaIngredienti = document.createElement('canvas');
-      [this.telaIngredienti.width, this.telaIngredienti.height] = LATO_TELA_INGREDIENTI;
-      this.texturaIngredienti = new CanvasTexture(this.telaIngredienti);
-      this.texturaIngredienti.minFilter = LinearFilter;
-      this.acqua.texture[2] = this.texturaIngredienti;
-    }
-    const tela = this.telaIngredienti;
-    const pennello = tela.getContext('2d');
-    pennello.fillStyle = VELLUTO;
-    pennello.fillRect(0, 0, tela.width, tela.height);
-    const riquadro = contenitore.getBoundingClientRect();
-    const scalaPagina = riquadro.width / contenitore.offsetWidth;        // il sipario lo ingrandisce
-    const daPaginaATela = tela.width / contenitore.offsetWidth;
-    contenitore.querySelectorAll('.t4-ing').forEach((pezzo) => {
-      const foto = pezzo.firstElementChild;
-      const rettangolo = foto.getBoundingClientRect();
-      const centroX = ((rettangolo.left + rettangolo.width / 2 - riquadro.left) / scalaPagina) * daPaginaATela;
-      const centroY = ((rettangolo.top + rettangolo.height / 2 - riquadro.top) / scalaPagina) * daPaginaATela;
-      const larghezza = foto.offsetWidth * daPaginaATela;
-      const altezza = foto.offsetHeight * daPaginaATela;
-      pennello.save();
-      pennello.translate(centroX, centroY);
-      pennello.rotate((this.fluttuanti ? this.fluttuanti.rotazioneDi(foto) : parseFloat(getComputedStyle(foto).rotate) || 0) * Math.PI / 180);
-      pennello.drawImage(foto, -larghezza / 2, -altezza / 2, larghezza, altezza);
-      pennello.restore();
-    });
-    this.texturaIngredienti.needsUpdate = true;
-  }
-
   // quanto è immersa la busta, dal progresso del volo
   immergi(progresso) {
     if (this.volante !== this.acquaBox) return;
-    if (this.nomeImmersione === 'gamberi') {
-      this.fotografaIngredienti();
-      this.acqua.imposta(this.immersione.prima, 2, 1);
-    }
     const quanto = morbido(limita01((progresso - INIZIO_IMMERSIONE) / (FINE_IMMERSIONE - INIZIO_IMMERSIONE)));
-    this.acqua.imposta(tra(this.immersione.prima, this.immersione.dopo, quanto));
-    // i gamberi non hanno il bordo né l'ombra di una busta: compaiono quando la busta è quasi fatta
-    this.acquaBox.classList.toggle('is-senza-busta', this.nomeImmersione === 'gamberi' && quanto < 0.85);
+    this.acqua.imposta(tra(IMMERSIONE.prima, IMMERSIONE.dopo, quanto));
   }
 
   // prima della partenza o dopo l'arrivo non c'è nulla in volo: ognuno al suo posto

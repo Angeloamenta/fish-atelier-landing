@@ -4,7 +4,7 @@
   "private": true,
   "description": "Landing Fish Atelier v4 Ghiaccio: oblò, dati di bordo, nastro della gamma",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=assets/js/main.bundle.js && esbuild src/home3.js --bundle --minify --format=iife --target=es2020 --outfile=assets/js/home3.bundle.js && esbuild src/home4.js --bundle --minify --format=iife --target=es2020 --outfile=assets/js/home4.bundle.js",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=assets/js/main.bundle.js && esbuild src/home3.js --bundle --minify --format=iife --target=es2020 --outfile=assets/js/home3.bundle.js && esbuild src/home4.js --bundle --minify --format=iife --target=es2020 --outfile=assets/js/home4.bundle.js && esbuild src/home5.js --bundle --minify --format=iife --target=es2020 --outfile=assets/js/home5.bundle.js",
     "watch": "esbuild src/main.js --bundle --format=iife --outfile=assets/js/main.bundle.js --watch"
   },
   "dependencies": {

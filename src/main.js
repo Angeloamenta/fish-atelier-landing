@@ -286,7 +286,7 @@ function setupProductDialog() {
     const pack = card.querySelector('.busta').cloneNode(true);
     pack.classList.remove('busta--card');
     const image = pack.querySelector('img');
-    image.src = 'assets/img/pack-finestre.webp';
+    image.src = '/assets/img/pack-finestre.webp';   // dalla radice: la pagina gira anche in /home-1
     image.removeAttribute('loading');
 
     packSlot.replaceChildren(pack);

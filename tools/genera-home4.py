@@ -16,7 +16,7 @@ exec(sorgente[: sorgente.index("MOSTRA_ARCHIVIO")], dati)  # solo dati e funzion
 NOVITA, IN_GAMMA, SCHEDE, RICETTE = dati["NOVITA"], dati["IN_GAMMA"], dati["SCHEDE"], dati["RICETTE"]
 pack, ricette_menu = dati["pack"], dati["ricette_menu"]
 
-HOME = (RADICE / "index.html").read_text()
+HOME = (RADICE / "tools" / "fonte" / "home-originale.html").read_text()  # la prima home (ora su /home-1), fonte delle sezioni
 
 
 def dalla_home(inizio, fine):
@@ -161,20 +161,6 @@ schema = [
 ]
 schema_html = "\n".join(f'  <script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schema)
 
-# variante "gamberi" della hero: gli ingredienti ritagliati che fluttuano al posto della busta (vedi tools/ingredienti-hero.json)
-def _ingredienti_hero():
-    from PIL import Image
-    radice = pathlib.Path(__file__).resolve().parent.parent
-    dati = json.loads((radice / 'tools/ingredienti-hero.json').read_text())['pezzi']
-    righe = []
-    for n, p in enumerate(sorted(dati, key=lambda p: p['p'])):   # più profondi prima: stanno sotto
-        file = f"assets/img/hero/ingredienti/ing-{p['i']:02d}.webp"
-        larg, alt = Image.open(radice / file).size
-        righe.append(f'        <span class="t4-ing" style="--x:{p["x"]}%;--y:{p["y"]}%;--l:{p["l"]}%;--r:{p["r"]}deg;--p:{p["p"]};--n:{n}">'
-                     f'<img src="../{file}" alt="" width="{larg}" height="{alt}" decoding="async"></span>')
-    return '      <div class="t4-ingredienti" data-ingredienti aria-hidden="true">\n' + '\n'.join(righe) + '\n      </div>'
-INGREDIENTI_HERO = _ingredienti_hero()
-
 page = f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -182,7 +168,7 @@ page = f'''<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{TITOLO}</title>
   <meta name="description" content="{DESCRIZIONE}">
-  <link rel="canonical" href="{URL}">
+  <link rel="canonical" href="{URL.replace('home-4/', '')}">  <!-- dal 11/12 la stessa pagina è la home: canonico alla radice -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="{TITOLO}">
   <meta property="og:description" content="{DESCRIZIONE}">
@@ -250,7 +236,6 @@ page = f'''<!DOCTYPE html>
       <span class="t4-pezzo" style="--x:0.08;--y:-0.86;--d:0.6;--r:12deg;--s:0.18;--i:6"><img src="../assets/img/hero/pezzo-1.webp" alt="" width="256" height="256" decoding="async"></span>
       </div>
       <img class="t3-busta" data-fluido-busta src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="Busta di gamberi sgusciati Fish Atelier, con il prodotto visibile dalle finestre" fetchpriority="high">
-{INGREDIENTI_HERO}
     </div>
     <a class="t4-ricetta-link" href="#ricette" data-hint-effetto="ricetta">Paccheri, gamberi e datterino: la ricetta di questa busta</a>
     <div class="wrap t3-hero-piede">
@@ -405,5 +390,13 @@ page = page.replace(', assets/img/', ', ../assets/img/')
 cartella = RADICE / "home-4"
 cartella.mkdir(exist_ok=True)
 (cartella / "index.html").write_text(page)
+
+# Dal 11/12 la home-4 è anche la pagina principale: stessa pagina alla radice del sito,
+# con i percorsi riportati alla radice e l'indirizzo canonico della home.
+URL_RADICE = URL.replace("home-4/", "")
+radice = (page.replace("../assets/", "assets/")
+              .replace('href="home-4.css"', 'href="home-4/home-4.css"')
+              .replace(URL, URL_RADICE))
+(RADICE / "index.html").write_text(radice)
 testo = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page.split("<main")[1].split("</main>")[0], flags=re.S)
 print("parole nel main:", len(testo.split()))

@@ -14,7 +14,7 @@ exec(sorgente[: sorgente.index("MOSTRA_ARCHIVIO")], dati)  # solo dati e funzion
 NOVITA, IN_GAMMA, SCHEDE, RICETTE = dati["NOVITA"], dati["IN_GAMMA"], dati["SCHEDE"], dati["RICETTE"]
 pack, ricette_menu = dati["pack"], dati["ricette_menu"]
 
-HOME = (RADICE / "index.html").read_text()
+HOME = (RADICE / "tools" / "fonte" / "home-originale.html").read_text()  # la prima home (ora su /home-1), fonte delle sezioni
 
 
 def dalla_home(inizio, fine):

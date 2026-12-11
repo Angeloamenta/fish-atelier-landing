@@ -941,30 +941,3 @@ html.is-caricando .t3-aneto { opacity: 0; }
 .t4-volante--acqua { overflow: hidden; }
 .t4-volante--acqua canvas { display: block; width: 100%; height: 100%; }
 
-/* il pulsante per scegliere l'immersione (da mostrare al cliente; su mobile non c'è l'acqua) */
-.t4-scelta-acqua {
-  position: fixed; left: var(--space-4); bottom: var(--space-4); z-index: 60;
-  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-radius: 999px; background: rgb(10 26 39 / 0.92); color: var(--carta); font-size: 0.875rem; letter-spacing: 0.04em;
-}
-.t4-scelta-acqua button {
-  min-height: 2.5rem; padding: 0 var(--space-4); border: 1px solid rgb(200 180 130 / 0.5); border-radius: 999px;
-  background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color 150ms ease, color 150ms ease;
-}
-.t4-scelta-acqua button[aria-pressed="true"] { background: var(--oro-chiaro); border-color: var(--oro-chiaro); color: var(--velluto); }
-.t4-scelta-acqua button:focus-visible { outline: 2px solid var(--oro-chiaro); outline-offset: 2px; }
-@media (max-width: 860px) { .t4-scelta-acqua { display: none; } }
-
-/* terza immersione: al posto della busta, gli ingredienti ritagliati. Il movimento (galleggiamento,
-   cursore, scia dello scroll, apertura nel sipario) lo calcola IngredientiFluttuanti in home4.js. */
-.t4-ingredienti { position: absolute; inset: 0; display: none; pointer-events: none; }
-.t4-hero[data-gamberi] .t4-ingredienti { display: block; }
-.t4-hero[data-gamberi] .t3-busta { opacity: 0; }
-.t4-hero[data-gamberi] .t3-busta-box::after { opacity: 0; }
-.t4-hero[data-effetto="sipario"] .t4-ingredienti {
-  transform: translateY(calc(var(--avvicina, 0) * -16svh)) scale(calc(1 + var(--avvicina, 0) * 0.28));
-}
-.t4-ing { position: absolute; left: var(--x); top: var(--y); width: var(--l); margin: 0; translate: -50% -50%; will-change: transform; }
-.t4-ing img { display: block; width: 100%; height: auto; rotate: var(--r); }
-.t4-volante--acqua { transition: box-shadow 400ms var(--ease-out); }
-.t4-volante--acqua.is-senza-busta { box-shadow: none; border-radius: 0; }
