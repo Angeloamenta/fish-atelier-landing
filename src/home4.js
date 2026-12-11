@@ -569,14 +569,15 @@ function effettoDallIndirizzo() {
    - galleggiamento: una deriva lenta e una piccola oscillazione, con fasi e velocità sue;
    - cursore: si sposta verso il mouse, di più se è "vicino" (profondità --p);
    - scroll: resta un po' indietro quando si scorre e poi recupera (scia);
-   - sipario: mentre la busta cresce, gli ingredienti si allargano dal centro e girano un poco.
+   - sipario: mentre la busta cresce gli ingredienti girano appena e si calmano, così quando parte il volo
+     sono tutti dentro il riquadro della busta (sulla tela dell'acqua ciò che esce verrebbe tagliato).
    Un solo requestAnimationFrame; si ferma da solo se la hero è fuori schermo e non c'è un volo. */
 const MOLLA_RIGIDITA = 0.045;        // quanto in fretta un pezzo insegue il suo bersaglio
 const MOLLA_SMORZAMENTO = 0.86;      // quanto perde velocità a ogni fotogramma (sotto 1: niente oscillazioni infinite)
 const CURSORE_SPOSTAMENTO = 46;      // px per un pezzo a profondità 1 quando il mouse è sul bordo della hero
 const SCIA_SCROLL = 0.11;            // quanto la velocità di scroll (px/fotogramma) diventa ritardo
 const SCIA_MASSIMA = 70;             // px
-const APERTURA_SIPARIO = 0.16;       // di quanto si allarga il gruppo (frazione del riquadro) a sipario finito
+const CALMA_IN_VOLO = 0.2;           // a fine sipario e in volo i movimenti scendono al 20%: restano dentro la busta
 
 class IngredientiFluttuanti {
   constructor(contenitore, hero) {
@@ -586,6 +587,7 @@ class IngredientiFluttuanti {
     this.ultimoScroll = scrollY;
     this.velocitaScroll = 0;
     this.attivo = false;
+    this.calma = 1;
     this.giro = this.giro.bind(this);
     this.alMouse = this.alMouse.bind(this);
     this.pezzi = [...contenitore.querySelectorAll('.t4-ing')].map((elemento, indice) => {
@@ -638,15 +640,17 @@ class IngredientiFluttuanti {
     this.ultimoScroll = scroll;
     const secondi = ora / 1000;
     const apertura = parseFloat(this.hero.style.getPropertyValue('--avvicina')) || 0;
-    const larghezza = this.contenitore.offsetWidth;
-    const altezza = this.contenitore.offsetHeight;
+    // più il sipario è avanti, più i pezzi si calmano; in volo restano calmi
+    const calmaVoluta = inVolo ? CALMA_IN_VOLO : 1 - (1 - CALMA_IN_VOLO) * apertura;
+    this.calma += (calmaVoluta - this.calma) * 0.08;
+    const calma = this.calma;
     const scia = Math.max(-SCIA_MASSIMA, Math.min(SCIA_MASSIMA, this.velocitaScroll * SCIA_SCROLL * 8));   // scorrendo giù restano un po' indietro (più in basso)
 
     for (const pezzo of this.pezzi) {
       const p = pezzo.profondita;
       // dove vorrebbe stare: cursore + scia dello scroll + apertura del sipario
-      const bersaglioX = this.cursore.x * p * CURSORE_SPOSTAMENTO + pezzo.dx * larghezza * APERTURA_SIPARIO * apertura * (0.6 + 0.4 * p);
-      const bersaglioY = this.cursore.y * p * CURSORE_SPOSTAMENTO * 0.7 + scia * p + pezzo.dy * altezza * APERTURA_SIPARIO * apertura * (0.6 + 0.4 * p);
+      const bersaglioX = this.cursore.x * p * CURSORE_SPOSTAMENTO * calma;
+      const bersaglioY = (this.cursore.y * p * CURSORE_SPOSTAMENTO * 0.7 + scia * p) * calma;
       // molla: i pezzi lontani (p piccolo) sono più lenti, quelli vicini più reattivi
       const rigidita = MOLLA_RIGIDITA * (0.7 + 0.3 * p);
       pezzo.vx = (pezzo.vx + (bersaglioX - pezzo.x) * rigidita) * MOLLA_SMORZAMENTO;
@@ -655,11 +659,11 @@ class IngredientiFluttuanti {
       pezzo.y += pezzo.vy;
       // galleggiamento: deriva lenta su due assi e una piccola oscillazione, mai uguale tra i pezzi
       const t = secondi * pezzo.ritmo;
-      const derivaX = Math.sin(t * 0.55 + pezzo.fasi[0]) * (5 + 5 * p);
-      const derivaY = Math.cos(t * 0.42 + pezzo.fasi[1]) * (7 + 6 * p);
-      pezzo.rotazione = Math.sin(t * 0.37 + pezzo.fasi[2]) * 6
+      const derivaX = Math.sin(t * 0.55 + pezzo.fasi[0]) * (5 + 5 * p) * calma;
+      const derivaY = Math.cos(t * 0.42 + pezzo.fasi[1]) * (7 + 6 * p) * calma;
+      pezzo.rotazione = Math.sin(t * 0.37 + pezzo.fasi[2]) * 6 * (0.4 + 0.6 * calma)
         + pezzo.vx * 0.9                                   // si inclina nel verso in cui si muove
-        + pezzo.verso * apertura * 14 * p;                 // nel sipario gira un poco, ognuno per il suo verso
+        + pezzo.verso * apertura * 5 * p;                  // nel sipario gira appena, ognuno per il suo verso
       pezzo.elemento.style.transform = `translate3d(${(pezzo.x + derivaX).toFixed(2)}px, ${(pezzo.y + derivaY).toFixed(2)}px, 0) rotate(${pezzo.rotazione.toFixed(2)}deg)`;
     }
     this.dopoGiro?.(inVolo);
