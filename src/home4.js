@@ -661,9 +661,9 @@ class EffettoHero {
   }
 
   /* --- mobile: il percorso ---
-     La busta scivola a destra lungo il bordo, entra a destra del titolo dei prodotti (il sopratitolo va a capo e lascia il posto),
-     esce dallo schermo a destra per non passare sopra il testo, poi rientra da destra poco più in
-     basso e si posa nella prima card. Ogni tappa segue un elemento vero della pagina. */
+     Sempre lo stesso gesto, uscire e rientrare da destra: la busta lascia la hero a destra prima che
+     arrivi il testo, rientra accanto al titolo dei prodotti (il sopratitolo va a capo e lascia il posto),
+     esce di nuovo mentre passa il testo e rientra poco più in basso per posarsi nella prima card. Ogni tappa segue un elemento vero della pagina. */
   aggiornaPercorso() {
     const testata = document.querySelector(SELECTORS.testataProdotti);
     if (!this.cardArrivo || !this.partenza || !testata) return;
@@ -679,7 +679,8 @@ class EffettoHero {
 
     // le tappe, in pixel di scroll
     const scrollTitolo = Math.max(1, centroTitolo + scroll - altezzaSchermo * 0.4);
-    const scrollBordo = scrollTitolo * 0.7;
+    const scrollEsceHero = Math.min(scrollTitolo * 0.5, altezzaSchermo * 0.28);
+    const scrollEntraTitolo = Math.max(scrollEsceHero + 1, Math.min(scrollTitolo - 1, centroTitolo + scroll - altezzaSchermo * 0.75));
     const scrollUscita = scrollTitolo + altezzaSchermo * 0.22;
     const scrollRientro = Math.max(scrollUscita + 1, centroCard + scroll - altezzaSchermo * 0.85);
     const scrollArrivo = Math.max(scrollRientro + 1, centroCard + scroll - altezzaSchermo * ARRIVO_NELLO_SCHERMO);
@@ -694,8 +695,8 @@ class EffettoHero {
 
     const tappe = {
       hero:     { cx: this.partenza.cx, cy: this.partenza.cy - scroll, scala: 1, rotazione: ROTAZIONE_BUSTA },
-      // sul bordo destro ne resta in vista solo una striscia, dentro il margine della pagina
-      bordo:    { cx: larghezzaSchermo + mezzaTitolo * 0.8, cy: centroTitolo - altezzaSchermo * 0.12, scala: scalaTitolo, rotazione: 12 },
+      heroFuori: { cx: fuoriDestra + this.partenza.larghezza / 2, cy: this.partenza.cy - scroll, scala: 1, rotazione: 14 },
+      entrata:  { cx: fuoriDestra + mezzaTitolo, cy: centroTitolo, scala: scalaTitolo, rotazione: 10 },
       titolo:   { cx: larghezzaSchermo - margine - mezzaTitolo, cy: centroTitolo, scala: scalaTitolo, rotazione: -4 },
       uscita:   { cx: fuoriDestra + mezzaTitolo, cy: centroTitolo, scala: scalaTitolo, rotazione: 10 },
       rientro:  { cx: fuoriDestra + mezzaCard, cy: centroCard, scala: scalaCard, rotazione: 10 },
@@ -703,12 +704,14 @@ class EffettoHero {
     };
 
     this.cardArrivo.style.opacity = '0';
-    if (scroll < scrollBordo) {
-      // prima scivola a destra quasi fuori schermo, poi scende lungo il bordo: non passa sul testo della hero
-      const progresso = scroll / scrollBordo;
-      this.disegna(tappe.hero, tappe.bordo, morbido(progresso), 1 - (1 - progresso) ** 3);
+    if (scroll < scrollEsceHero) {
+      // dalla hero esce a destra alla sua altezza, prima che arrivi il testo sotto
+      this.disegna(tappe.hero, tappe.heroFuori, morbido(scroll / scrollEsceHero));
+    } else if (scroll < scrollEntraTitolo) {
+      this.disegna(tappe.heroFuori, tappe.heroFuori, 0);        // fuori schermo mentre passa il testo della hero
     } else if (scroll < scrollTitolo) {
-      this.disegna(tappe.bordo, tappe.titolo, morbido((scroll - scrollBordo) / (scrollTitolo - scrollBordo)));
+      // rientra da destra accanto al titolo dei prodotti
+      this.disegna(tappe.entrata, tappe.titolo, morbido((scroll - scrollEntraTitolo) / (scrollTitolo - scrollEntraTitolo)));
     } else if (scroll < scrollUscita) {
       this.disegna(tappe.titolo, tappe.uscita, morbido((scroll - scrollTitolo) / (scrollUscita - scrollTitolo)));
     } else if (scroll < scrollRientro) {

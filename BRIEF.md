@@ -27,7 +27,7 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 - Generata da `tools/genera-home4.py`, JS in `src/home4.js`, CSS in `home-4/home-4.css`.
 - Hero senza macchia: effetto scelto dal cliente "sipario + banco" (predefinito). Il selettore delle proposte è stato tolto; banco e ricetta restano solo con `?effetto=banco|ricetta`.
   - desktop: la hero resta ferma per un tratto, il titolo si apre ai lati, il fondo passa al blu e la busta cresce e si raddrizza; poi vola al primo posto del carosello (Gamberi sgusciati).
-  - mobile (≤860px): niente sipario né zoom d'ingresso (la busta sale e compare); busta più piccola, sigillo accanto. Scorrendo la busta scivola sul bordo destro, si posa a destra del titolo "I prodotti" (il sopratitolo va a capo su "Experience"), esce a destra mentre passa il testo e rientra da destra all'altezza della prima card.
+  - mobile (≤860px): niente sipario né zoom d’ingresso (la busta sale e compare); busta più piccola, sigillo accanto. Scorrendo la busta esce a destra dalla hero prima del testo, rientra da destra e si posa a destra del titolo "I prodotti" (il sopratitolo va a capo su "Experience"), esce a destra mentre passa il testo e rientra da destra all'altezza della prima card.
 - Sigillo Top Quality (dai materiali del marchio) al posto dell'oblò; "Quality Seafood Experience" sopra i prodotti.
 - Testi dal profilo di marca del cliente (Marca 2027, senza citare la fiera). Tracciabilità e sostenibilità: i dettagli arriveranno dal reparto qualità.
 - Contatti di Comavicola senza modulo; footer con i dati e "Distribuito da Comavicola". P. IVA dal registro imprese, da confermare.
