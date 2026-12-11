@@ -788,7 +788,7 @@ html.is-caricando .t3-aneto { opacity: 0; }
 /* --- 1. NEL BANCO: la busta vola (una copia fissa nello schermo) fino al primo posto del carosello --- */
 .t4-volante {
   position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none;
-  transform-origin: 0 0; will-change: transform, opacity;
+  transform-origin: 50% 50%; will-change: transform, opacity; /* ruota sul suo centro: girando sull'angolo, un pezzo restava nello schermo */
   border-radius: 4px; box-shadow: 0 2px 4px rgb(10 26 39 / 0.2), 0 40px 60px -30px rgb(10 26 39 / 0.6);
 }
 .t4-hero.is-in-volo .t3-busta-box { visibility: hidden; }
