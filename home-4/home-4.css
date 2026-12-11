@@ -923,3 +923,16 @@ html.is-caricando .t3-aneto { opacity: 0; }
   .t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) { height: auto; }
   .t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) .t4-hero { position: relative; }
 }
+
+/* ==========================================================================
+   HERO: TITOLO E LOGO SECONDO L'ALTEZZA DELLO SCHERMO (11/12)
+   Il nome cresceva solo con la larghezza: sui portatili (1280×720, 1366×768) era
+   alto un quarto dello schermo e finiva a 30–40px dal logo. Ora segue anche
+   l'altezza, e sotto i 960px di altezza il logo pendente si accorcia.
+   ========================================================================== */
+@media (min-width: 861px) {
+  .t3-hero { --fs-scritta: clamp(5rem, min(13.6vw, 21svh), 15rem); }
+}
+@media (min-width: 861px) and (max-height: 960px) {
+  :root { --logo-w: 4.75rem; --logo-s: 0.64; } /* in barra resta grande come prima: 4.75 × 0.64 ≈ 5.5 × 0.55 */
+}
