@@ -562,6 +562,115 @@ function effettoDallIndirizzo() {
   return EFFETTI.includes(richiesto) ? richiesto : EFFETTO_PREDEFINITO;
 }
 
+/* --- IngredientiFluttuanti ------------------------------------------------------
+   Gli ingredienti della variante "gamberi": ognuno si muove per conto suo, come se stesse in acqua.
+   Perché: con una sola animazione CSS uguale per tutti sembravano incollati allo sfondo.
+   Ogni pezzo somma quattro spinte e le insegue con una molla (inerzia, niente scatti):
+   - galleggiamento: una deriva lenta e una piccola oscillazione, con fasi e velocità sue;
+   - cursore: si sposta verso il mouse, di più se è "vicino" (profondità --p);
+   - scroll: resta un po' indietro quando si scorre e poi recupera (scia);
+   - sipario: mentre la busta cresce, gli ingredienti si allargano dal centro e girano un poco.
+   Un solo requestAnimationFrame; si ferma da solo se la hero è fuori schermo e non c'è un volo. */
+const MOLLA_RIGIDITA = 0.045;        // quanto in fretta un pezzo insegue il suo bersaglio
+const MOLLA_SMORZAMENTO = 0.86;      // quanto perde velocità a ogni fotogramma (sotto 1: niente oscillazioni infinite)
+const CURSORE_SPOSTAMENTO = 46;      // px per un pezzo a profondità 1 quando il mouse è sul bordo della hero
+const SCIA_SCROLL = 0.11;            // quanto la velocità di scroll (px/fotogramma) diventa ritardo
+const SCIA_MASSIMA = 70;             // px
+const APERTURA_SIPARIO = 0.16;       // di quanto si allarga il gruppo (frazione del riquadro) a sipario finito
+
+class IngredientiFluttuanti {
+  constructor(contenitore, hero) {
+    this.contenitore = contenitore;
+    this.hero = hero;
+    this.cursore = { x: 0, y: 0 };
+    this.ultimoScroll = scrollY;
+    this.velocitaScroll = 0;
+    this.attivo = false;
+    this.giro = this.giro.bind(this);
+    this.alMouse = this.alMouse.bind(this);
+    this.pezzi = [...contenitore.querySelectorAll('.t4-ing')].map((elemento, indice) => {
+      const stile = elemento.style;
+      const caso = (n) => Math.abs(Math.sin((indice + 1) * 12.9898 * n) * 43758.5453) % 1;   // pseudo-casuale ma stabile
+      return {
+        elemento,
+        foto: elemento.firstElementChild,
+        profondita: parseFloat(stile.getPropertyValue('--p')) || 1,
+        rotazioneBase: parseFloat(stile.getPropertyValue('--r')) || 0,
+        dx: (parseFloat(stile.getPropertyValue('--x')) - 50) / 100,      // direzione dal centro del gruppo
+        dy: (parseFloat(stile.getPropertyValue('--y')) - 50) / 100,
+        fasi: [caso(1) * 6.28, caso(2) * 6.28, caso(3) * 6.28],
+        ritmo: 0.75 + caso(4) * 0.6,
+        verso: caso(5) > 0.5 ? 1 : -1,
+        x: 0, y: 0, vx: 0, vy: 0, rotazione: 0,
+      };
+    });
+  }
+
+  init() {
+    if (riduci || !this.pezzi.length) return this;
+    addEventListener('pointermove', this.alMouse, { passive: true });
+    this.attivo = true;
+    requestAnimationFrame(this.giro);
+    return this;
+  }
+
+  alMouse(evento) {
+    const hero = this.hero.getBoundingClientRect();
+    this.cursore.x = limita01((evento.clientX - hero.left) / hero.width) - 0.5;
+    this.cursore.y = limita01((evento.clientY - hero.top) / Math.max(hero.height, innerHeight)) - 0.5;
+  }
+
+  // la rotazione totale del pezzo adesso (la base del ritaglio più quella del movimento), per ridisegnarlo
+  rotazioneDi(foto) {
+    const pezzo = this.pezzi.find((p) => p.foto === foto);
+    return pezzo ? pezzo.rotazioneBase + pezzo.rotazione : 0;
+  }
+
+  giro(ora) {
+    if (!this.attivo) return;
+    requestAnimationFrame(this.giro);
+    if (!this.hero.hasAttribute('data-gamberi')) return;
+    const inVolo = this.hero.classList.contains('is-in-volo');
+    if (!inVolo && this.hero.getBoundingClientRect().bottom < 0) return;   // fuori schermo: niente lavoro
+
+    const scroll = scrollY;
+    this.velocitaScroll += ((scroll - this.ultimoScroll) - this.velocitaScroll) * 0.25;
+    this.ultimoScroll = scroll;
+    const secondi = ora / 1000;
+    const apertura = parseFloat(this.hero.style.getPropertyValue('--avvicina')) || 0;
+    const larghezza = this.contenitore.offsetWidth;
+    const altezza = this.contenitore.offsetHeight;
+    const scia = Math.max(-SCIA_MASSIMA, Math.min(SCIA_MASSIMA, this.velocitaScroll * SCIA_SCROLL * 8));   // scorrendo giù restano un po' indietro (più in basso)
+
+    for (const pezzo of this.pezzi) {
+      const p = pezzo.profondita;
+      // dove vorrebbe stare: cursore + scia dello scroll + apertura del sipario
+      const bersaglioX = this.cursore.x * p * CURSORE_SPOSTAMENTO + pezzo.dx * larghezza * APERTURA_SIPARIO * apertura * (0.6 + 0.4 * p);
+      const bersaglioY = this.cursore.y * p * CURSORE_SPOSTAMENTO * 0.7 + scia * p + pezzo.dy * altezza * APERTURA_SIPARIO * apertura * (0.6 + 0.4 * p);
+      // molla: i pezzi lontani (p piccolo) sono più lenti, quelli vicini più reattivi
+      const rigidita = MOLLA_RIGIDITA * (0.7 + 0.3 * p);
+      pezzo.vx = (pezzo.vx + (bersaglioX - pezzo.x) * rigidita) * MOLLA_SMORZAMENTO;
+      pezzo.vy = (pezzo.vy + (bersaglioY - pezzo.y) * rigidita) * MOLLA_SMORZAMENTO;
+      pezzo.x += pezzo.vx;
+      pezzo.y += pezzo.vy;
+      // galleggiamento: deriva lenta su due assi e una piccola oscillazione, mai uguale tra i pezzi
+      const t = secondi * pezzo.ritmo;
+      const derivaX = Math.sin(t * 0.55 + pezzo.fasi[0]) * (5 + 5 * p);
+      const derivaY = Math.cos(t * 0.42 + pezzo.fasi[1]) * (7 + 6 * p);
+      pezzo.rotazione = Math.sin(t * 0.37 + pezzo.fasi[2]) * 6
+        + pezzo.vx * 0.9                                   // si inclina nel verso in cui si muove
+        + pezzo.verso * apertura * 14 * p;                 // nel sipario gira un poco, ognuno per il suo verso
+      pezzo.elemento.style.transform = `translate3d(${(pezzo.x + derivaX).toFixed(2)}px, ${(pezzo.y + derivaY).toFixed(2)}px, 0) rotate(${pezzo.rotazione.toFixed(2)}deg)`;
+    }
+    this.dopoGiro?.(inVolo);
+  }
+
+  dispose() {
+    this.attivo = false;
+    removeEventListener('pointermove', this.alMouse);
+  }
+}
+
 class EffettoHero {
   constructor(hero) {
     this.hero = hero;
@@ -806,6 +915,17 @@ class EffettoHero {
       const acqua = await new AcquaTransizione(box, [this.srcBusta, IMMAGINE_BUSTA_BANCO, this.srcBusta]).init();
       this.acquaBox = box;
       this.acqua = acqua;
+      const contenitore = this.hero.querySelector(SELECTORS.ingredienti);
+      if (contenitore) {
+        this.fluttuanti = new IngredientiFluttuanti(contenitore, this.hero).init();
+        // in volo gli ingredienti continuano a muoversi anche sulla tela dell'acqua, non solo quando si scorre
+        this.fluttuanti.dopoGiro = (inVolo) => {
+          if (inVolo && this.volante === this.acquaBox && this.nomeImmersione === 'gamberi') {
+            this.fotografaIngredienti();
+            this.acqua.disegna();
+          }
+        };
+      }
       this.scegliImmersione(immersioneDallIndirizzo());
       this.creaSceltaImmersione();
     } catch {
@@ -875,7 +995,7 @@ class EffettoHero {
       const altezza = foto.offsetHeight * daPaginaATela;
       pennello.save();
       pennello.translate(centroX, centroY);
-      pennello.rotate((parseFloat(getComputedStyle(foto).rotate) || 0) * Math.PI / 180);
+      pennello.rotate((this.fluttuanti ? this.fluttuanti.rotazioneDi(foto) : parseFloat(getComputedStyle(foto).rotate) || 0) * Math.PI / 180);
       pennello.drawImage(foto, -larghezza / 2, -altezza / 2, larghezza, altezza);
       pennello.restore();
     });
