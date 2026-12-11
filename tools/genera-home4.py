@@ -253,12 +253,6 @@ page = f'''<!DOCTYPE html>
         <img src="../assets/img/sigillo-top-quality.webp" width="482" height="447" alt="Top Quality: il sigillo stampato sulle buste Fish Atelier" decoding="async">
       </div>
     </div>
-    <div class="t4-proposte" data-proposte hidden>
-      <span>Effetto della hero</span>
-      <button type="button" data-scegli-effetto="banco">Nel banco</button>
-      <button type="button" data-scegli-effetto="ricetta">La ricetta</button>
-      <button type="button" data-scegli-effetto="sipario">Sipario + banco</button>
-    </div>
   </section>
   </div>
 
@@ -266,8 +260,8 @@ page = f'''<!DOCTYPE html>
   <section class="t3-scaffale tema-scuro" id="gamma" aria-labelledby="t3-scaffale-titolo" data-scaffale data-tema="scuro">
     <div class="t3-scaffale-fissa">
       <div class="wrap t3-scaffale-testa">
-        <div>
-          <p class="t4-sopratitolo">Quality Seafood Experience</p>
+        <div data-testata-prodotti>
+          <p class="t4-sopratitolo">Quality Seafood <span class="t4-a-capo">Experience</span></p>
           <h2 class="t3-titolo" id="t3-scaffale-titolo"><span>I prodotti</span> <em>dell'Atelier</em></h2>
         </div>
         <p>Diciassette referenze, otto nuove: dal gambero rosso di Sicilia alle code di gambero, dal salmone al polpo, fino a insalate di mare, sughi e preparati per risotto. Scorrete il banco con le frecce o trascinatelo: ogni busta ha la sua scheda.</p>

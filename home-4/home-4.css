@@ -847,19 +847,6 @@ html.is-caricando .t3-aneto { opacity: 0; }
 }
 
 /* il selettore degli effetti, solo con ?proposte */
-.t4-proposte {
-  position: fixed; left: var(--space-4); bottom: var(--space-4); z-index: 60;
-  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-radius: 999px; background: rgb(10 26 39 / 0.92); color: var(--carta); font-size: 0.875rem; letter-spacing: 0.04em;
-  box-shadow: 0 16px 30px -14px rgb(10 26 39 / 0.6);
-}
-.t4-proposte[hidden] { display: none; }
-.t4-proposte button {
-  min-height: 2.5rem; padding: 0 var(--space-4); border: 1px solid rgb(200 180 130 / 0.5); border-radius: 999px;
-  background: transparent; color: inherit; font: inherit; cursor: pointer;
-}
-.t4-proposte button[aria-pressed="true"] { background: var(--oro-chiaro); border-color: var(--oro-chiaro); color: var(--velluto); }
-@media (max-width: 560px) { .t4-proposte > span { display: none; } .t4-proposte button { padding: 0 var(--space-3); } }
 
 /* --- prodotti: "Quality Seafood Experience" sopra il titolo, come sul marchio --- */
 .t4-sopratitolo { margin-bottom: var(--space-4); font-size: var(--fs-17); letter-spacing: 0.22em; text-transform: uppercase; color: var(--oro-chiaro); }
@@ -916,4 +903,23 @@ html.is-caricando .t3-aneto { opacity: 0; }
 /* i titoli delle voci di tracciabilità erano in grassetto, unici in pagina: stesso peso delle altre voci */
 .t4-tracc-lista h3 { font-weight: 400; }
 /* su mobile il sopratitolo andava a capo per la spaziatura larga: resta su una riga */
-@media (max-width: 860px) { .t4-sopratitolo { font-size: var(--fs-15, 0.9375rem); letter-spacing: 0.14em; margin-bottom: var(--space-3); } }
+/* su mobile il sopratitolo va a capo su "Experience": a destra resta il posto per la busta in arrivo */
+@media (max-width: 860px) {
+  .t4-sopratitolo { font-size: var(--fs-15, 0.9375rem); letter-spacing: 0.16em; margin-bottom: var(--space-3); }
+  .t4-a-capo { display: block; }
+}
+
+/* ==========================================================================
+   HERO MOBILE (11/12): busta più piccola, entra salendo invece che con lo zoom,
+   niente sipario (la hero scorre normale) — il percorso verso il banco lo fa il JS
+   ========================================================================== */
+@media (max-width: 860px) {
+  .t3-busta-box { top: 50%; height: min(24svh, 44vw); }
+  /* il sigillo sta accanto alla busta, non sopra: più piccolo e all'altezza del suo fondo */
+  .t4-sigillo { top: 57%; width: min(13svh, 22vw); }
+  .t3-busta-box { transform: translateY(var(--space-6)); transition: transform 600ms var(--ease-out), opacity 400ms ease; }
+  .t3-hero.is-cresciuta .t3-busta-box { transform: none; }
+  /* prima che parta il JS l'HTML dice "sipario": su mobile la hero non deve comunque restare ferma */
+  .t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) { height: auto; }
+  .t4-hero-corsa:has(.t4-hero[data-effetto="sipario"]) .t4-hero { position: relative; }
+}

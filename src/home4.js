@@ -1,6 +1,6 @@
 /* ==========================================================================
-   HOME-4 — la hero di home-3 senza la macchia, con tre proposte di effetto
-   (?effetto=banco | ricetta | sipario; con ?proposte compare il selettore).
+   HOME-4 — la hero di home-3 senza la macchia. Effetto scelto dal cliente: sipario + banco
+   (su mobile un percorso senza sipario). Le altre proposte restano con ?effetto=banco | ricetta.
    Perché: il cliente ha bocciato la macchia e i primi tre gesti; la proposta
    "banco" è la sua richiesta (la busta scende tra i prodotti), le altre due
    raccontano la ricetta della busta e l'ingresso nell'Atelier.
@@ -16,8 +16,7 @@ const SELECTORS = {
   busta: '[data-fluido-busta]',
   scritta: '[data-fluido-scritta]',
   bustaBox: '[data-busta-box]',
-  proposte: '[data-proposte]',
-  scegliEffetto: '[data-scegli-effetto]',
+  testataProdotti: '[data-testata-prodotti]',
 };
 const COLORI = {                 // sRGB grezzo: lo shader non converte lo spazio colore
   velluto: new Vector3(10 / 255, 26 / 255, 39 / 255),
@@ -526,6 +525,7 @@ function avviaValori() {
 const EFFETTI = ['banco', 'ricetta', 'sipario'];
 const EFFETTO_PREDEFINITO = 'sipario';
 const puntatoreFine = matchMedia('(hover: hover) and (pointer: fine)');
+const schermoStretto = matchMedia('(max-width: 860px)');
 const ROTAZIONE_BUSTA = 6;           // gradi: la busta della hero è appoggiata storta (vedi .t3-busta)
 const ARRIVO_NELLO_SCHERMO = 0.52;   // la busta si posa quando la card del banco ha il centro al 52% dello schermo
 const DISSOLVENZA_ARRIVO = 0.1;      // l'ultimo 10% del volo: la copia sfuma e appare la busta del banco
@@ -556,8 +556,10 @@ class EffettoHero {
 
   init() {
     if (!this.busta || !this.box) return;
-    this.imposta(effettoDallIndirizzo());
-    this.avviaProposte();
+    this.scelto = effettoDallIndirizzo();
+    this.imposta(this.effettoPerSchermo());
+    // passando da desktop a mobile (o viceversa) cambia il gesto: sipario sopra gli 860px, percorso sotto
+    schermoStretto.addEventListener('change', () => { scrollTo(0, 0); this.imposta(this.effettoPerSchermo()); });
     if (riduci) return;                               // con il movimento ridotto la hero resta ferma
     if (puntatoreFine.matches) {
       this.hero.addEventListener('pointermove', this.alMuovere);
@@ -568,33 +570,17 @@ class EffettoHero {
     this.misura();
   }
 
+  // su mobile il sipario non ha spazio per respirare: la busta fa il percorso verso il banco
+  effettoPerSchermo() {
+    return this.scelto === 'sipario' && schermoStretto.matches ? 'percorso' : this.scelto;
+  }
+
   imposta(effetto) {
     this.hero.dataset.effetto = effetto;
     this.hero.classList.add('is-fluido', 'is-pronta');
     this.alUscire();
     this.pulisci();
     requestAnimationFrame(() => { this.misura(); this.aggiorna(); });
-  }
-
-  // con ?proposte compare il selettore per mostrare i tre effetti al cliente
-  avviaProposte() {
-    const pannello = this.hero.querySelector(SELECTORS.proposte);
-    if (!pannello || !new URLSearchParams(location.search).has('proposte')) return;
-    pannello.hidden = false;
-    const segna = () => pannello.querySelectorAll(SELECTORS.scegliEffetto).forEach((bottone) => {
-      bottone.setAttribute('aria-pressed', String(bottone.dataset.scegliEffetto === this.hero.dataset.effetto));
-    });
-    pannello.addEventListener('click', (evento) => {
-      const bottone = evento.target.closest(SELECTORS.scegliEffetto);
-      if (!bottone) return;
-      scrollTo(0, 0);
-      this.imposta(bottone.dataset.scegliEffetto);
-      const indirizzo = new URL(location.href);
-      indirizzo.searchParams.set('effetto', bottone.dataset.scegliEffetto);
-      history.replaceState(null, '', indirizzo);
-      segna();
-    });
-    segna();
   }
 
   /* --- misure: la busta della hero con lo scroll a zero, in coordinate della pagina --- */
@@ -620,6 +606,7 @@ class EffettoHero {
     if (effetto === 'banco') this.aggiornaBanco();
     if (effetto === 'ricetta') this.aggiornaRicetta();
     if (effetto === 'sipario') this.aggiornaSipario();
+    if (effetto === 'percorso') this.aggiornaPercorso();
   }
 
   /* --- 1. nel banco --- */
@@ -644,19 +631,95 @@ class EffettoHero {
 
     if (progresso <= 0 || progresso >= 1) { this.atterra(progresso >= 1); return; }
 
-    const volante = this.creaVolante();
-    const quanto = morbido(progresso);
-    const cx = tra(da.cx, arrivo.left + arrivo.width / 2, quanto);
-    const cy = tra(da.cy, arrivo.top + arrivo.height / 2, quanto);
-    const scala = tra(da.scala, arrivo.height / this.partenza.altezza, quanto);
-    const rotazione = tra(da.rotazione, 0, quanto);
-    volante.style.transform = `translate(${(cx - this.partenza.larghezza * scala / 2).toFixed(1)}px, ${(cy - this.partenza.altezza * scala / 2).toFixed(1)}px) scale(${scala.toFixed(4)}) rotate(${rotazione.toFixed(2)}deg)`;
+    const posizioneArrivo = {
+      cx: arrivo.left + arrivo.width / 2,
+      cy: arrivo.top + arrivo.height / 2,
+      scala: arrivo.height / this.partenza.altezza,
+      rotazione: 0,
+    };
+    this.disegna(da, posizioneArrivo, morbido(progresso));
+    this.sfumaInArrivo(progresso);
+  }
 
-    // nell'ultimo tratto la copia sfuma e la busta del banco compare sotto
-    const sfumatura = limita01((progresso - (1 - DISSOLVENZA_ARRIVO)) / DISSOLVENZA_ARRIVO);
-    volante.style.opacity = String(1 - sfumatura);
-    this.cardArrivo.style.opacity = String(sfumatura);
+  // mette la copia in volo a metà strada (quanto 0…1) tra due posizioni nello schermo;
+  // quantoRapido, se c'è, guida spostamento orizzontale e scala più in fretta del verticale
+  disegna(da, a, quanto, quantoRapido = quanto) {
+    const volante = this.creaVolante();
+    const cx = tra(da.cx, a.cx, quantoRapido);
+    const cy = tra(da.cy, a.cy, quanto);
+    const scala = tra(da.scala, a.scala, quantoRapido);
+    const rotazione = tra(da.rotazione, a.rotazione, quanto);
+    volante.style.transform = `translate(${(cx - this.partenza.larghezza * scala / 2).toFixed(1)}px, ${(cy - this.partenza.altezza * scala / 2).toFixed(1)}px) scale(${scala.toFixed(4)}) rotate(${rotazione.toFixed(2)}deg)`;
     this.hero.classList.add('is-in-volo');
+  }
+
+  // nell'ultimo tratto del volo la copia sfuma e la busta del banco compare sotto
+  sfumaInArrivo(progresso) {
+    const sfumatura = limita01((progresso - (1 - DISSOLVENZA_ARRIVO)) / DISSOLVENZA_ARRIVO);
+    this.volante.style.opacity = String(1 - sfumatura);
+    this.cardArrivo.style.opacity = String(sfumatura);
+  }
+
+  /* --- mobile: il percorso ---
+     La busta scivola a destra lungo il bordo, entra a destra del titolo dei prodotti (il sopratitolo va a capo e lascia il posto),
+     esce dallo schermo a destra per non passare sopra il testo, poi rientra da destra poco più in
+     basso e si posa nella prima card. Ogni tappa segue un elemento vero della pagina. */
+  aggiornaPercorso() {
+    const testata = document.querySelector(SELECTORS.testataProdotti);
+    if (!this.cardArrivo || !this.partenza || !testata) return;
+    const altezzaSchermo = innerHeight;
+    const larghezzaSchermo = document.documentElement.clientWidth;
+    const scroll = scrollY;
+
+    const titolo = testata.getBoundingClientRect();
+    const margine = titolo.left;                                // stesso margine a destra e a sinistra
+    const card = this.cardArrivo.getBoundingClientRect();
+    const centroTitolo = titolo.top + titolo.height / 2;
+    const centroCard = card.top + card.height / 2;
+
+    // le tappe, in pixel di scroll
+    const scrollTitolo = Math.max(1, centroTitolo + scroll - altezzaSchermo * 0.4);
+    const scrollBordo = scrollTitolo * 0.7;
+    const scrollUscita = scrollTitolo + altezzaSchermo * 0.22;
+    const scrollRientro = Math.max(scrollUscita + 1, centroCard + scroll - altezzaSchermo * 0.85);
+    const scrollArrivo = Math.max(scrollRientro + 1, centroCard + scroll - altezzaSchermo * ARRIVO_NELLO_SCHERMO);
+
+    if (scroll <= 0 || scroll >= scrollArrivo) { this.atterra(scroll >= scrollArrivo); return; }
+
+    const scalaTitolo = (titolo.height * 1.05) / this.partenza.altezza;
+    const mezzaTitolo = (this.partenza.larghezza * scalaTitolo) / 2;
+    const scalaCard = card.height / this.partenza.altezza;
+    const mezzaCard = (this.partenza.larghezza * scalaCard) / 2;
+    const fuoriDestra = larghezzaSchermo + 24;
+
+    const tappe = {
+      hero:     { cx: this.partenza.cx, cy: this.partenza.cy - scroll, scala: 1, rotazione: ROTAZIONE_BUSTA },
+      // sul bordo destro ne resta in vista solo una striscia, dentro il margine della pagina
+      bordo:    { cx: larghezzaSchermo + mezzaTitolo * 0.8, cy: centroTitolo - altezzaSchermo * 0.12, scala: scalaTitolo, rotazione: 12 },
+      titolo:   { cx: larghezzaSchermo - margine - mezzaTitolo, cy: centroTitolo, scala: scalaTitolo, rotazione: -4 },
+      uscita:   { cx: fuoriDestra + mezzaTitolo, cy: centroTitolo, scala: scalaTitolo, rotazione: 10 },
+      rientro:  { cx: fuoriDestra + mezzaCard, cy: centroCard, scala: scalaCard, rotazione: 10 },
+      card:     { cx: card.left + card.width / 2, cy: centroCard, scala: scalaCard, rotazione: 0 },
+    };
+
+    this.cardArrivo.style.opacity = '0';
+    if (scroll < scrollBordo) {
+      // prima scivola a destra quasi fuori schermo, poi scende lungo il bordo: non passa sul testo della hero
+      const progresso = scroll / scrollBordo;
+      this.disegna(tappe.hero, tappe.bordo, morbido(progresso), 1 - (1 - progresso) ** 3);
+    } else if (scroll < scrollTitolo) {
+      this.disegna(tappe.bordo, tappe.titolo, morbido((scroll - scrollBordo) / (scrollTitolo - scrollBordo)));
+    } else if (scroll < scrollUscita) {
+      this.disegna(tappe.titolo, tappe.uscita, morbido((scroll - scrollTitolo) / (scrollUscita - scrollTitolo)));
+    } else if (scroll < scrollRientro) {
+      this.disegna(tappe.uscita, tappe.uscita, 0);             // fuori schermo mentre passa il testo
+    } else {
+      const progresso = (scroll - scrollRientro) / (scrollArrivo - scrollRientro);
+      this.disegna(tappe.rientro, tappe.card, morbido(progresso));
+      this.sfumaInArrivo(progresso);
+      return;
+    }
+    this.volante.style.opacity = '1';
   }
 
   creaVolante() {
