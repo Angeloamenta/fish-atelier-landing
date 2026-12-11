@@ -15,7 +15,6 @@ const SELECTORS = {
   hero: '[data-fluido]',
   busta: '[data-fluido-busta]',
   scritta: '[data-fluido-scritta]',
-  suggerimento: '[data-fluido-hint]',
   bustaBox: '[data-busta-box]',
   proposte: '[data-proposte]',
   scegliEffetto: '[data-scegli-effetto]',
@@ -754,8 +753,8 @@ avviaScorrimento([avviaScaffale(), avviaPiatto()]);
 avviaRicette();
 avviaValori();
 avviaLoader()
-  .then(() => aspetta(riduci ? 0 : 1500))                       // il tempo di leggere FISH ATELIER, poi arriva la busta
-  .then(() => { document.querySelector(SELECTORS.hero)?.classList.add('is-cresciuta'); return aspetta(riduci ? 0 : 1600); })
+  .then(() => aspetta(riduci ? 0 : 600))                        // un attimo per leggere FISH ATELIER, poi arriva la busta
+  .then(() => { document.querySelector(SELECTORS.hero)?.classList.add('is-cresciuta'); return aspetta(riduci ? 0 : 900); })
   .then(avviaEffettoHero);
 
 /* --- header che si stacca dal fondo e grazie dopo l'invio del modulo ------ */
