@@ -363,7 +363,7 @@ html.is-caricando .t3-hero-piede > * { opacity: 0; translate: 0 16px; }
 .t3-ricette-testo { display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--header-h) + var(--space-6)); padding-bottom: var(--space-8); }
 .t3-ricette-lead { margin-top: var(--space-2); }
 .t3-ric-lista { margin-top: var(--space-6); }
-.t3-ric-testa { padding-block: 0.7rem; }
+.t3-ric-testa { padding-block: var(--space-3); }
 .t3-ric-minuti span { font-size: var(--fs-26); }
 .t3-ric-tondo { font-size: clamp(1.4rem, 1.9vw, 1.85rem); }
 .t3-ric-dentro > p { font-size: var(--fs-17); }
@@ -755,7 +755,11 @@ html.is-caricando .t3-aneto { opacity: 0; }
    HOME-4 — feedback del cliente del 10/12
    ========================================================================== */
 /* --- header: tutte le sezioni a sinistra, Contattaci a destra --- */
-.main-nav--sx ul { gap: clamp(1rem, 1.6vw, 2rem); }
+.main-nav--sx ul { gap: var(--space-6); }
+@media (max-width: 1200px) { .main-nav--sx ul { gap: var(--space-4); } }
+/* tra 861 e 1100px le cinque voci toccavano il logo centrale: testo e spazi più stretti */
+@media (max-width: 1100px) { .main-nav--sx ul { gap: var(--space-3); } .main-nav--sx a { font-size: var(--fs-15, 0.9375rem); letter-spacing: 0.02em; } }
+@media (max-width: 960px) { .main-nav--sx ul { gap: var(--space-2); } .main-nav--sx a { font-size: 0.8125rem; } }
 
 /* --- hero: il sigillo Top Quality al posto dell'oblò, sulla stessa linea del testo --- */
 /* il sigillo dentro un anello d'oro con la frase della busta, con il peso che aveva l'oblò */
@@ -886,5 +890,30 @@ html.is-caricando .t3-aneto { opacity: 0; }
 
 /* su mobile il link alla ricetta cadrebbe sopra la busta: la ricetta resta raggiungibile dal menu */
 @media (max-width: 860px) {
-  .t4-ricetta-link { display: none; }
+  .t4-hero[data-effetto="ricetta"] .t4-ricetta-link { display: none; }
 }
+
+
+/* ==========================================================================
+   REVISIONE SPAZIATURE 11/12
+   Prima: il nome prodotto riservava sempre due righe (min-height 2.2em), così i nomi
+   su una riga lasciavano un buco prima di "Già in gamma"; i Valori avevano 173px di
+   padding contro i 96 delle altre sezioni; su mobile le sezioni andavano da 64 a 96px.
+   Ora: titolo → lead 24px ovunque, sezioni 96px desktop / 64px mobile.
+   ========================================================================== */
+.t3-prodotto-nome { min-height: 0; margin-top: var(--space-6); }
+.t3-prodotto .referenza-stato { margin-top: var(--space-2); line-height: 1.2; }
+.t3-prodotto .referenza-scheda { margin-top: var(--space-3); }
+
+.valore { padding-block: var(--space-24); }
+.valore-lista { margin-top: var(--space-12); }
+
+@media (max-width: 860px) {
+  .valore, .t3-faq, .t4-contatti { padding-block: var(--space-16); }
+  .t3-sost.t4-tracc { padding-top: var(--space-16); }
+  .t3-scaffale-testa { gap: var(--space-6); }
+}
+/* i titoli delle voci di tracciabilità erano in grassetto, unici in pagina: stesso peso delle altre voci */
+.t4-tracc-lista h3 { font-weight: 400; }
+/* su mobile il sopratitolo andava a capo per la spaziatura larga: resta su una riga */
+@media (max-width: 860px) { .t4-sopratitolo { font-size: var(--fs-15, 0.9375rem); letter-spacing: 0.14em; margin-bottom: var(--space-3); } }
