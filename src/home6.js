@@ -1,6 +1,7 @@
 /* ==========================================================================
-   HOME-6 — la home-4 del 17/12 con la busta 3D nella hero (Pack3D, src/pack3d.js): nel sipario si
-   raddrizza e si appiattisce nella busta 2D del banco, poi vola come in home-4. Niente acqua nel volo.
+   HOME-6 — la home-4 del 17/12 con la busta 3D nella hero (Pack3D, src/pack3d.js) al posto della foto:
+   nel sipario si calma e si gira di fronte; nella discesa l'acqua di home-4 la trasforma, dal basso, nella
+   busta 2D del banco, partendo dal disegno 3D vivo invece che dalla foto.
    HOME-4 — la hero di home-3 senza la macchia. Effetto scelto dal cliente: sipario + banco
    (su mobile un percorso senza sipario). Le altre proposte restano con ?effetto=banco | ricetta.
    Perché: il cliente ha bocciato la macchia e i primi tre gesti; la proposta
@@ -10,7 +11,7 @@
    ========================================================================== */
 import {
   WebGLRenderer, Scene, OrthographicCamera, Mesh, PlaneGeometry, ShaderMaterial,
-  LinearFilter, TextureLoader, Vector2, Vector3, NoBlending,
+  LinearFilter, TextureLoader, CanvasTexture, Vector2, Vector3, NoBlending,
 } from 'three';
 import { Pack3D } from './pack3d.js';
 
@@ -757,6 +758,7 @@ class EffettoHero {
     // su desktop vola la copia ad acqua (si trasforma nella busta del banco); su mobile la foto
     if (this.acqua && this.hero.dataset.effetto !== 'percorso') {
       this.volante = this.acquaBox;
+      if (pack3d) pack3d.inVolo = true;
       this.volante.style.visibility = 'visible';
       this.cardArrivo.classList.add('t4-arrivo');
       return this.volante;
@@ -774,6 +776,7 @@ class EffettoHero {
 
   // la copia ad acqua resta pronta (nascosta) per il prossimo volo; la foto clonata si toglie
   togliVolante() {
+    if (pack3d) pack3d.inVolo = false;
     if (this.volante === this.acquaBox) this.acquaBox.style.visibility = 'hidden';
     else this.volante?.remove();
     this.volante = null;
@@ -784,7 +787,6 @@ class EffettoHero {
      busta-card-gamberi.webp è la busta della prima card fotografata dalla pagina (stesse proporzioni
      della foto della hero, 768×870): se cambia lo stile delle card va rifatta. */
   async preparaAcqua() {
-    return;   // home-6: la busta della hero è già quella del banco, il volo non ha bisogno dell'acqua
     if (this.acqua || this.acquaInCorso || riduci || schermoStretto.matches) return;
     this.acquaInCorso = true;
     const box = document.createElement('div');
@@ -800,9 +802,36 @@ class EffettoHero {
       this.acqua = acqua;
       acqua.materiale.uniforms.uCentro.value.set(...IMMERSIONE.centro);
       acqua.imposta(IMMERSIONE.prima, 0, 1);
+      this.collegaPack3D();
     } catch {
       box.remove();                                   // senza WebGL resta il volo con la foto
     }
+  }
+
+  // home-6: l'acqua parte dalla busta 3D com'è in quel momento. A ogni fotogramma del 3D, se si è in volo,
+  // il riquadro della busta viene copiato (sul fondo velluto) nella prima immagine dell'acqua.
+  async collegaPack3D() {
+    const pack3d = await promessaPack3D;     // l'acqua e il 3D si preparano insieme: si aspetta il 3D
+    if (!pack3d) return;
+    const copia = document.createElement('canvas');
+    copia.width = 768;
+    copia.height = 868;
+    const pennello = copia.getContext('2d');
+    const textura = new CanvasTexture(copia);
+    textura.minFilter = LinearFilter;
+    this.acqua.texture[0] = textura;
+    this.acqua.imposta(IMMERSIONE.prima, 0, 1);
+    pack3d.dopoDisegno = (tela) => {
+      if (this.volante !== this.acquaBox) return;
+      const scala = tela.width / tela.clientWidth;                 // pixel del buffer per pixel CSS
+      const larghezza = this.busta.offsetWidth * scala;
+      const altezza = this.busta.offsetHeight * scala;
+      pennello.fillStyle = '#0A1A27';
+      pennello.fillRect(0, 0, copia.width, copia.height);
+      pennello.drawImage(tela, (tela.width - larghezza) / 2, (tela.height - altezza) / 2, larghezza, altezza, 0, 0, copia.width, copia.height);
+      textura.needsUpdate = true;
+      this.acqua.disegna();
+    };
   }
 
   // quanto è immersa la busta, dal progresso del volo
@@ -883,16 +912,20 @@ class EffettoHero {
 
 /* --- avvio: prima il loader, poi la hero (busta piccola, poi cresce), poi l'effetto --- */
 // la busta 3D: solo su schermi larghi (su mobile resta l'immagine e il percorso di home-4)
+let pack3d = null;
+let promessaPack3D = Promise.resolve(null);
 function avviaPack3D() {
   const hero = document.querySelector(SELECTORS.hero);
   const contenitore = hero?.querySelector('[data-pack3d]');
   const busta = hero?.querySelector(SELECTORS.busta);
   if (!contenitore || !busta || matchMedia('(max-width: 860px)').matches) return;
-  new Pack3D(contenitore, hero, busta, {
-    fronte: '../assets/img/hero/3d/busta-card-gamberi.webp',
+  promessaPack3D = new Pack3D(contenitore, hero, busta, {
+    fronte: '../assets/img/hero/3d/scelta-fronte.webp',     // la foto della busta della hero, in volume
     retro: '../assets/img/hero/3d/retro.webp',
     normale: '../assets/img/hero/3d/normale.webp',
-  }).init().catch(() => contenitore.remove());   // senza WebGL resta l'immagine
+  }).init()
+    .then((pacco) => { pack3d = pacco; return pacco; })
+    .catch(() => { contenitore.remove(); return null; });   // senza WebGL resta l'immagine
 }
 
 function avviaEffettoHero() {

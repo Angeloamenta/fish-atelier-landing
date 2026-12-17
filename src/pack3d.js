@@ -3,12 +3,12 @@
 
    Cosa fa:    al posto della foto, nella hero c'è la busta vera in volume: gonfia,
                lucida, che ondeggia piano e si inclina verso il mouse. Durante il
-               sipario si raddrizza, si gira di fronte e si sgonfia fino a diventare
-               piatta; a fine sipario sfuma sull'immagine 2D identica (la busta del
-               banco), e da lì il volo verso i prodotti è quello di home-4.
-   Perché:     il cambio "ad acqua" durante la discesa era un effetto in più; così il
-               passaggio dal 3D al 2D è il movimento stesso, e all'arrivo la busta è
-               già uguale a quella della card.
+               sipario si calma e si gira di fronte, restando in 3D. Nella discesa
+               verso i prodotti l'acqua di home-4 la trasforma, dal basso, nella busta
+               2D del banco: a ogni fotogramma il disegno 3D viene passato all'acqua
+               (dopoDisegno), così la busta continua a vivere mentre si immerge.
+   Perché:     è il passaggio di home-4 (immersione dal basso), con il 3D al posto della
+               foto: la busta diventa 2D nello stesso punto in cui prima cambiava.
    Assunzioni: il contenitore [data-pack3d] sta dentro .t3-busta-box ed è più grande
                del riquadro (inset negativo), così la busta girata non viene tagliata.
                La larghezza della busta in pixel è quella del riquadro.
@@ -16,7 +16,7 @@
                (la scrive EffettoHero in home6.js).
    ========================================================================== */
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, MeshPhysicalMaterial, MeshBasicMaterial,
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, MeshPhysicalMaterial,
   TextureLoader, SRGBColorSpace, NoColorSpace, PMREMGenerator, DirectionalLight,
   NeutralToneMapping, MathUtils, Vector2,
 } from 'three';
@@ -35,17 +35,9 @@ const ONDEGGIO_X = 5;
 const MOUSE_Y = 14;
 const MOUSE_X = 8;
 const SMORZA_MOUSE = 0.06;       // quanto in fretta l'inclinazione insegue il mouse
-// a fine sipario il 3D lascia il posto all'immagine piatta: prima compare l'immagine sotto la tela
-// (che resta piena), poi la tela sfuma. Così non c'è un momento in cui si vede attraverso la busta.
-const STRATO_PIATTO_DA = 0.45;   // da metà sipario i riflessi lasciano il posto alla stampa piatta
-const IMMAGINE_DA = 0.8;
-const IMMAGINE_A = 0.88;
-const TELA_DA = 0.88;
-const TELA_A = 0.98;
 
 const riduci = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const limita01 = (valore) => Math.min(1, Math.max(0, valore));
-const morbido = (valore) => valore * valore * (3 - 2 * valore);
 
 function profiloGonfio(t) {
   // 0 ai bordi, 1 al centro, con le spalle larghe di una busta piena
@@ -86,6 +78,8 @@ export class Pack3D {
     this.mouse = { x: 0, y: 0 };
     this.inclinazione = { x: 0, y: 0 };
     this.visibile = true;
+    this.inVolo = false;          // in volo si disegna anche se la hero è uscita dallo schermo
+    this.dopoDisegno = null;      // chi usa il disegno (l'acqua del volo) lo legge subito dopo il render
     this.disegna = this.disegna.bind(this);
     this.alMouse = this.alMouse.bind(this);
     this.misura = this.misura.bind(this);
@@ -122,14 +116,8 @@ export class Pack3D {
 
     this.geometrie = [faccia(false), faccia(true)];
     this.materiali = [materiale(fronte, normale), materiale(retro, normale)];
-    // lo strato piatto: la stessa stampa senza luci né riflessi (e senza tone mapping), appena davanti.
-    // Nel sipario passa da invisibile a pieno: a fine sipario la busta ha i colori esatti dell'immagine 2D.
-    this.piatto = new MeshBasicMaterial({ map: fronte, transparent: true, opacity: 0, toneMapped: false, depthWrite: false });
-    this.materiali.push(this.piatto);
-    const stratoPiatto = new Mesh(this.geometrie[0], this.piatto);
-    stratoPiatto.renderOrder = 1;
     this.pacco = new Group();
-    this.pacco.add(new Mesh(this.geometrie[0], this.materiali[0]), new Mesh(this.geometrie[1], this.materiali[1]), stratoPiatto);
+    this.pacco.add(new Mesh(this.geometrie[0], this.materiali[0]), new Mesh(this.geometrie[1], this.materiali[1]));
     this.scena.add(this.pacco);
 
     this.osservaMisure = new ResizeObserver(this.misura);
@@ -166,9 +154,9 @@ export class Pack3D {
   }
 
   disegna(ora) {
-    if (!this.visibile) return;
+    if (!this.visibile && !this.inVolo) return;
     const sipario = parseFloat(this.hero.style.getPropertyValue('--avvicina')) || 0;
-    const libero = 1 - sipario;                                  // quanto è ancora "3D"
+    const libero = 1 - sipario;                                  // quanto si muove ancora: a fine sipario è ferma, di fronte
     const secondi = riduci ? 0 : ora / 1000;
 
     this.inclinazione.x += (this.mouse.x - this.inclinazione.x) * SMORZA_MOUSE;
@@ -183,16 +171,14 @@ export class Pack3D {
       'YXZ',
     );
     this.pacco.position.y = riduci ? 0 : Math.sin(secondi * 0.6) * this.larghezzaBusta * 0.012 * libero;
-    // si sgonfia: a fine sipario è piatta come l'immagine
-    this.pacco.scale.set(this.larghezzaBusta, this.larghezzaBusta, this.larghezzaBusta * Math.max(0.001, libero));
-    this.piatto.opacity = morbido(limita01((sipario - STRATO_PIATTO_DA) / (1 - STRATO_PIATTO_DA)));
+    this.pacco.scale.setScalar(this.larghezzaBusta);
 
     // a fine sipario la busta 3D lascia il posto all'immagine piatta, identica
     // prima si disegna, poi si nasconde la foto: la prima volta la compilazione degli shader può
     // prendere qualche istante, e in quel tempo deve restare visibile l'immagine
     this.renderer.render(this.scena, this.camera);
-    this.busta.style.opacity = String(morbido(limita01((sipario - IMMAGINE_DA) / (IMMAGINE_A - IMMAGINE_DA))));
-    this.contenitore.style.opacity = String(1 - morbido(limita01((sipario - TELA_DA) / (TELA_A - TELA_DA))));
+    this.busta.style.opacity = '0';
+    this.dopoDisegno?.(this.renderer.domElement);
   }
 
   dispose() {

@@ -945,8 +945,9 @@ html.is-caricando .t3-aneto { opacity: 0; }
 /* ==========================================================================
    HOME-6: LA BUSTA 3D NELLA HERO (Pack3D in src/pack3d.js)
    La tela è più grande del riquadro della busta, così girandosi non si taglia;
-   storta e trasformata nel sipario esattamente come la foto, così a fine sipario coincidono.
-   La foto resta sotto, invisibile: serve alle misure e a fine sipario prende il posto del 3D.
+   storta e trasformata nel sipario esattamente come la foto: a fine sipario il riquadro della busta
+   nella tela coincide con la foto, ed è quello che l'acqua del volo trasforma nella busta del banco.
+   La foto resta sotto, invisibile: serve alle misure (e su mobile, dove il 3D non c'è).
    ========================================================================== */
 .t6-pack3d { position: absolute; inset: -35%; pointer-events: none; display: none; rotate: 6deg; } /* storta come la foto (.t3-busta) */
 .t6-pack3d canvas { display: block; width: 100%; height: 100%; }

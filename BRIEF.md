@@ -49,6 +49,6 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 
 ## Home-6: busta 3D nella hero (17/12)
 - `/home-6` = la home-4 del 17/12 (stessi dati e testi) con la busta 3D nella hero: `tools/genera-home6.py`, `src/home6.js`, `src/pack3d.js` (classe Pack3D), `home-6/home-6.css`. Non scrive la pagina principale.
-- La busta 3D (stessa forma della giostra della prima home, con la stampa della busta del banco `busta-card-gamberi.webp`) ondeggia e segue il mouse. Nel sipario si raddrizza, si sgonfia e la stampa passa da lucida a piatta (uno strato senza luci che sale da metà sipario); a fine sipario compare sotto l'immagine 2D identica e la tela sfuma. Poi il volo verso il carosello è quello di home-4, senza l'acqua: la busta è già quella del banco.
-- La tela è più grande del riquadro (inset −35%) e ha la stessa rotazione di 6° e le stesse trasformazioni del sipario della foto, così a fine sipario coincidono al pixel.
-- Solo sopra gli 860px: su mobile resta l'immagine 2D (la busta del banco) con il percorso di home-4.
+- La busta 3D (stessa forma della giostra della prima home, con la foto della busta `scelta-fronte.webp`) ondeggia e segue il mouse; nel sipario si calma e si gira di fronte, restando in 3D. Nella discesa l'acqua di home-4 (dal basso) la trasforma nella busta 2D del banco: a ogni fotogramma il riquadro della busta viene copiato dalla tela 3D nella prima immagine dell'acqua (`collegaPack3D` in home6.js), quindi l'immersione parte dal 3D vivo.
+- La tela è più grande del riquadro (inset −35%) e ha la stessa rotazione di 6° e le stesse trasformazioni del sipario della foto, così a fine sipario il riquadro della busta nella tela coincide con la foto.
+- Solo sopra gli 860px: su mobile resta la foto con il percorso di home-4.

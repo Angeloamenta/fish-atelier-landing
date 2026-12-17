@@ -1,5 +1,5 @@
 """Genera home-6/index.html: la home-4 del 17/12 con la busta 3D nella hero (src/pack3d.js), che durante il
-sipario si raddrizza e si appiattisce fino a diventare la busta 2D del banco; niente cambio ad acqua.
+sipario si calma e si gira di fronte; nella discesa l'acqua la trasforma dal basso nella busta 2D del banco.
 Per il resto è la home-4: stessi dati, stessi testi (compreso il retro delle fustelle).
 
 Da qui in giù la descrizione della home-4:
@@ -258,7 +258,7 @@ page = f'''<!DOCTYPE html>
       <span class="t4-pezzo t4-pezzo--davanti" style="--x:0.62;--y:0.86;--d:1.5;--r:36deg;--s:0.26;--i:5"><img src="../assets/img/hero/pezzo-5.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="t4-pezzo" style="--x:0.08;--y:-0.86;--d:0.6;--r:12deg;--s:0.18;--i:6"><img src="../assets/img/hero/pezzo-1.webp" alt="" width="256" height="256" decoding="async"></span>
       </div>
-      <img class="t3-busta" data-fluido-busta src="../assets/img/hero/3d/busta-card-gamberi.webp" width="768" height="870" alt="Busta di gamberi sgusciati Fish Atelier" fetchpriority="high">
+      <img class="t3-busta" data-fluido-busta src="../assets/img/hero/3d/scelta-fronte.webp" width="768" height="868" alt="Busta di gamberi sgusciati Fish Atelier, con il prodotto visibile dalle finestre" fetchpriority="high">
       <div class="t6-pack3d" data-pack3d aria-hidden="true"></div>
     </div>
     <a class="t4-ricetta-link" href="#ricette" data-hint-effetto="ricetta">Paccheri, gamberi e datterino: la ricetta di questa busta</a>
