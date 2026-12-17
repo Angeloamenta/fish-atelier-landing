@@ -1,0 +1,257 @@
+{
+  "nota": "Testi per il retro delle fustelle (17/12, in attesa di approvazione del cliente): titolo del box e testo, per referenza. Le chiavi sono i nomi usati sul sito; 'nome_lista' è il nome nella lista del cliente. 'nuovi' sono le referenze della lista che non avevano ancora una busta sul sito: hanno il pack provvisorio (tinta + disegno) finché non arrivano le immagini.",
+  "retro": {
+    "Calamari impanati": {
+      "n": 1,
+      "nome_lista": "Calamari impanati",
+      "titolo": "Modalità di cottura",
+      "testo": "Preriscalda il forno ventilato a 200 °C. Disponi i calamari ancora surgelati in un solo strato su carta forno e cuoci 12–15 minuti, girandoli a metà cottura, fino a doratura. Servili caldi con limone."
+    },
+    "Code di gambero impanate": {
+      "n": 2,
+      "nome_lista": "Code di gambero impanate",
+      "titolo": "Modalità di cottura",
+      "testo": "Preriscalda il forno ventilato a 200 °C. Disponi le code ancora surgelate su carta forno, ben distanziate, e cuoci 10–12 minuti, girandole a metà cottura, fino a doratura. Servile calde."
+    },
+    "Spiedini gamberi sgusciati Ecuador": {
+      "n": 3,
+      "nome_lista": "Spiedini gamberi sgusciati Ecuador",
+      "titolo": "Modalità di cottura",
+      "testo": "Per 2 persone: 1 lime, 2 cucchiai d'olio, prezzemolo, sale. Spennella gli spiedini scongelati con olio e cuocili su piastra ben calda 2–3 minuti per lato, finché i gamberi sono opachi al centro. Condisci con olio, lime e prezzemolo."
+    },
+    "Spiedini gambero e calamaro impanati": {
+      "n": 4,
+      "nome_lista": "Spiedini gambero e calamaro impanati",
+      "titolo": "Modalità di cottura",
+      "testo": "Preriscalda il forno ventilato a 200 °C. Disponi gli spiedini ancora surgelati su carta forno senza sovrapporli e cuoci 12–15 minuti, girandoli a metà cottura con una pinza. Servili caldi con limone."
+    },
+    "Spiedini gamberi argentini impanati": {
+      "n": 5,
+      "nome_lista": "Spiedini gamberi argentini impanati",
+      "titolo": "Modalità di cottura",
+      "testo": "Preriscalda il forno ventilato a 200 °C. Disponi gli spiedini ancora surgelati su carta forno senza sovrapporli e cuoci 12–15 minuti, girandoli a metà cottura con una pinza. Servili caldi."
+    },
+    "Capasanta gratinata": {
+      "n": 6,
+      "nome_lista": "Capasanta gratinata",
+      "titolo": "Modalità di cottura",
+      "testo": "Preriscalda il forno ventilato a 200 °C. Disponi le capesante ancora surgelate su una teglia con la gratinatura verso l'alto e cuoci 12–15 minuti, senza girarle, fino a doratura. Servile calde."
+    },
+    "Gambero Rosso Sicilia": {
+      "n": 7,
+      "nome_lista": "Gambero Rosso di Sicilia",
+      "titolo": "Modalità di consumo",
+      "testo": "Il Gambero Rosso Fish Atelier può essere consumato crudo in deliziosi antipasti come le tartare o tal quali oppure utilizzato per impreziosire primi piatti di pasta e risotti."
+    },
+    "Gamberi interi": {
+      "n": 8,
+      "nome_lista": "Gamberi argentini interi",
+      "titolo": "Modalità di cottura",
+      "testo": "Alla piastra. Preriscalda la piastra e ungila leggermente. Disponi i gamberi interi scongelati in un solo strato e cuoci 6–8 minuti, girandoli a metà cottura, finché sono opachi. Servi con limone e prezzemolo."
+    },
+    "Code di gambero": {
+      "n": 9,
+      "nome_lista": "Code di gambero argentino",
+      "titolo": "Modalità di cottura",
+      "testo": "In padella. Scalda un filo d'olio con uno spicchio d'aglio, aggiungi le code scongelate e cuoci 4–5 minuti, girandole a metà cottura, finché sono opache. Completa con prezzemolo fresco."
+    },
+    "Gamberi sgusciati": {
+      "n": 10,
+      "nome_lista": "Gamberi sgusciati",
+      "titolo": "Modalità di cottura",
+      "testo": "In padella. Scalda un filo d'olio, aggiungi i gamberi scongelati e cuoci 3–4 minuti, mescolando, finché sono opachi. Servili con zucchine saltate o usali per condire la pasta."
+    },
+    "Tentacoli di polpo": {
+      "n": 11,
+      "nome_lista": "Tentacoli di polpo",
+      "titolo": "Modalità di cottura",
+      "testo": "Scongela in frigorifero. Lessa i tentacoli in acqua a leggero bollore 25–30 minuti, finché sono teneri. Scolali e dorali 2–3 minuti su piastra ben calda e unta. Servi con olio, limone e prezzemolo."
+    },
+    "Seppie pulite": {
+      "n": 12,
+      "nome_lista": "Seppie pulite",
+      "titolo": "Modalità di cottura",
+      "testo": "In umido. Scalda un filo d'olio con aglio, aggiungi le seppie scongelate e un po' di passata di pomodoro. Copri e cuoci a fuoco dolce 25–30 minuti, finché sono tenere. Completa con prezzemolo."
+    },
+    "Calamari interi puliti": {
+      "n": 13,
+      "nome_lista": "Calamari interi puliti",
+      "titolo": "Modalità di cottura",
+      "testo": "Alla piastra. Ungi leggermente i calamari scongelati e disponili sulla piastra ben calda. Cuoci 6–8 minuti, girandoli a metà cottura. Servi con olio extravergine, limone e prezzemolo."
+    },
+    "Anelli di calamaro": {
+      "n": 14,
+      "nome_lista": "Anelli di calamaro",
+      "titolo": "Modalità di cottura",
+      "testo": "In padella. Scalda un filo d'olio con aglio e aggiungi gli anelli scongelati in un solo strato. Cuoci 5–6 minuti, mescolando, finché sono teneri. Completa con prezzemolo e limone."
+    },
+    "Insalata di mare in busta": {
+      "n": 15,
+      "nome_lista": "Insalata di mare",
+      "titolo": "Modalità di consumo",
+      "testo": "Cuoci senza scongelare in acqua a leggero bollore 8–10 minuti, finché molluschi e crostacei sono teneri. Scola, raffredda in frigorifero e condisci con olio extravergine, limone e prezzemolo. Servila fredda."
+    },
+    "Insalata con polpo": {
+      "n": 16,
+      "nome_lista": "Insalata con polpo",
+      "titolo": "Modalità di consumo",
+      "testo": "Cuoci senza scongelare in acqua a leggero bollore 10–12 minuti, finché sono teneri. Scola, raffredda in frigorifero e condisci con olio extravergine e limone. Servila fredda con sedano croccante e prezzemolo."
+    },
+    "Insalata per risotto": {
+      "n": 17,
+      "nome_lista": "Mix di mare per risotto",
+      "titolo": "Modalità di cottura",
+      "testo": "In padella. Scalda un filo d'olio e cuoci il mix ancora surgelato 8–10 minuti, mescolando, finché il liquido è evaporato. Aggiungilo al risotto verso fine preparazione e completa con prezzemolo fresco."
+    },
+    "Polpo tagliato cotto": {
+      "n": 18,
+      "nome_lista": "Polpo tagliato cotto",
+      "titolo": "Modalità di cottura",
+      "testo": "Salta il polpo in padella con un cucchiaio d'olio a fuoco medio-alto per 3–4 minuti, finché è caldo e dorato. Servilo con 300 g di patate lesse a cubetti, condite con limone, olio e prezzemolo."
+    },
+    "Cozze sgusciate": {
+      "n": 19,
+      "nome_lista": "Cozze sgusciate",
+      "titolo": "Modalità di cottura",
+      "testo": "Scalda olio e aglio, fai appassire 150 g di pomodorini a metà e unisci le cozze: cuoci 5–7 minuti. Salta nel condimento 180 g di spaghetti al dente e completa con prezzemolo."
+    },
+    "Capesante sgusciate": {
+      "n": 20,
+      "nome_lista": "Capesante sgusciate",
+      "titolo": "Modalità di cottura",
+      "testo": "Tampona le capesante scongelate e cuocile in padella ben calda con un filo d'olio, 2–3 minuti per lato, finché sono opache al centro. Servile su crema di 200 g di piselli frullati con olio e scorza di limone."
+    },
+    "Filetti di branzino con pomodorini e olive": {
+      "n": 21,
+      "nome_lista": "Filetti di branzino con pomodorini e olive",
+      "titolo": "Idea ricetta",
+      "testo": "Branzino su crema di cannellini. Frulla 160 g di cannellini caldi con 4 foglie di basilico, olio e 2 cucchiai d'acqua. Stendi la crema nei piatti e adagia il branzino con pomodorini e olive."
+    },
+    "Merluzzo alle erbe e limone": {
+      "n": 22,
+      "nome_lista": "Merluzzo alle erbe e limone",
+      "titolo": "Idea ricetta",
+      "testo": "Merluzzo con cous cous e zucchine. Prepara 120 g di cous cous e saltalo con 1 zucchina a dadini. Servi il merluzzo sul cous cous con il suo fondo alle erbe e limone e prezzemolo fresco."
+    },
+    "Polpo e patate": {
+      "n": 23,
+      "nome_lista": "Polpo e patate",
+      "titolo": "Idea ricetta",
+      "testo": "Insalata tiepida con sedano croccante. Unisci al polpo e patate 1 costa di sedano affettata sottile e 1 cucchiaio di capperi dissalati tritati. Condisci con olio e succo di ½ limone e servi tiepida."
+    },
+    "Merluzzo alla mediterranea": {
+      "n": 24,
+      "nome_lista": "Merluzzo alla mediterranea",
+      "titolo": "Idea ricetta",
+      "testo": "Merluzzo su polenta morbida. Prepara 100 g di polenta istantanea lasciandola morbida e distribuiscila nei piatti. Adagia il merluzzo con il suo condimento e termina con basilico spezzettato."
+    },
+    "Sugo allo scoglio": {
+      "n": 25,
+      "nome_lista": "Sugo allo scoglio",
+      "titolo": "Idea ricetta",
+      "testo": "Paccheri allo scoglio. Scola al dente 180 g di paccheri e saltali nel sugo con poca acqua di cottura. Completa con prezzemolo tritato e, a piacere, un pizzico di peperoncino."
+    },
+    "Sugo alle vongole": {
+      "n": 26,
+      "nome_lista": "Sugo alle vongole",
+      "titolo": "Idea ricetta",
+      "testo": "Linguine alle vongole. Manteca 180 g di linguine al dente nel sugo con un cucchiaio d'acqua di cottura. A fuoco spento unisci prezzemolo e poca scorza grattugiata di ½ limone non trattato."
+    },
+    "Sugo ai crostacei": {
+      "n": 27,
+      "nome_lista": "Sugo ai crostacei",
+      "titolo": "Idea ricetta",
+      "testo": "Mezze maniche ai crostacei con zucchine. Salta 1 zucchina a fiammifero, lasciandola croccante, e uniscila al sugo con 180 g di mezze maniche al dente. Completa con erba cipollina."
+    },
+    "Sugo ai frutti di mare": {
+      "n": 28,
+      "nome_lista": "Sugo ai frutti di mare",
+      "titolo": "Idea ricetta",
+      "testo": "Fregola ai frutti di mare. Cuoci 160 g di fregola sarda e scolala al dente. Ripassala nel sugo con poca acqua di cottura. Servi con prezzemolo e un filo d'olio extravergine."
+    },
+    "Calamari ripieni": {
+      "n": 29,
+      "nome_lista": "Calamari ripieni",
+      "titolo": "Idea ricetta",
+      "testo": "Calamari ripieni su crema di piselli e menta. Frulla 180 g di piselli cotti con 3 foglie di menta, olio e poca acqua di cottura. Servi i calamari, interi o a rondelle spesse, sulla crema."
+    },
+    "Zuppa": {
+      "n": 30,
+      "nome_lista": "Zuppa",
+      "titolo": "Idea ricetta",
+      "testo": "Zuppa di pesce con crostoni all'aglio. Tosta 4 fette di pane rustico, strofinale con uno spicchio d'aglio e condiscile con un filo d'olio. Servi la zuppa in ciotole con i crostoni e prezzemolo fresco."
+    }
+  },
+  "nuovi": [
+    {
+      "nome": "Calamari impanati",
+      "incisione": "calamaro",
+      "tinta": "#D9A45B"
+    },
+    {
+      "nome": "Code di gambero impanate",
+      "incisione": "gambero",
+      "tinta": "#D99A55"
+    },
+    {
+      "nome": "Spiedini gamberi sgusciati Ecuador",
+      "incisione": "gambero-intero",
+      "tinta": "#E39A7C"
+    },
+    {
+      "nome": "Spiedini gambero e calamaro impanati",
+      "incisione": "calamaro",
+      "tinta": "#D4A061"
+    },
+    {
+      "nome": "Spiedini gamberi argentini impanati",
+      "incisione": "gambero",
+      "tinta": "#D3955A"
+    },
+    {
+      "nome": "Capasanta gratinata",
+      "incisione": "vongola",
+      "tinta": "#E2C08E"
+    },
+    {
+      "nome": "Tentacoli di polpo",
+      "incisione": "polpo",
+      "tinta": "#B98C86"
+    },
+    {
+      "nome": "Seppie pulite",
+      "incisione": "seppia",
+      "tinta": "#E6DCC8"
+    },
+    {
+      "nome": "Calamari interi puliti",
+      "incisione": "calamaro",
+      "tinta": "#E9DCC6"
+    },
+    {
+      "nome": "Anelli di calamaro",
+      "incisione": "calamaro",
+      "tinta": "#E3D3B8"
+    },
+    {
+      "nome": "Cozze sgusciate",
+      "incisione": "cozza",
+      "tinta": "#E0A46A"
+    },
+    {
+      "nome": "Capesante sgusciate",
+      "incisione": "vongola",
+      "tinta": "#EBD8BE"
+    },
+    {
+      "nome": "Filetti di branzino con pomodorini e olive",
+      "incisione": "pesce",
+      "tinta": "#D9CDB8"
+    },
+    {
+      "nome": "Merluzzo alle erbe e limone",
+      "incisione": "pesce",
+      "tinta": "#E8E2D0"
+    }
+  ]
+}

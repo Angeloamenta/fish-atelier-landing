@@ -129,8 +129,12 @@ function avviaProdotti() {
     dialog.querySelector('[data-scheda-pack]').replaceChildren(busta);
     const stato = card.querySelector('.referenza-stato');
     const slotStato = dialog.querySelector('[data-scheda-stato]');
-    slotStato.textContent = stato.textContent;
-    slotStato.className = stato.className;
+    // le referenze aggiunte il 17/12 non hanno ancora uno stato (novità o già in gamma): la riga si nasconde
+    slotStato.hidden = !stato;
+    if (stato) {
+      slotStato.textContent = stato.textContent;
+      slotStato.className = stato.className;
+    }
     titolo.textContent = card.querySelector('.referenza-nome').textContent;
     dialog.querySelector('[data-scheda-voci]').replaceChildren(card.querySelector('.scheda-voci').cloneNode(true));
     dialog.showModal();

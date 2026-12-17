@@ -14,6 +14,11 @@ sorgente = (RADICE / "tools" / "genera-index.py").read_text()
 dati = {}
 exec(sorgente[: sorgente.index("MOSTRA_ARCHIVIO")], dati)  # solo dati e funzioni, non la pagina
 NOVITA, IN_GAMMA, SCHEDE, RICETTE = dati["NOVITA"], dati["IN_GAMMA"], dati["SCHEDE"], dati["RICETTE"]
+# Testi del retro delle fustelle (17/12) e referenze della lista del cliente non ancora sul sito:
+# stanno in tools/retro-fustelle.json, così i dati della prima home (genera-index.py) restano com'erano.
+FUSTELLE = json.loads((RADICE / "tools" / "retro-fustelle.json").read_text())
+RETRO = FUSTELLE["retro"]
+NUOVI = [(v["nome"], v["incisione"], v["tinta"]) for v in FUSTELLE["nuovi"]]
 pack, ricette_menu = dati["pack"], dati["ricette_menu"]
 
 HOME = (RADICE / "tools" / "fonte" / "home-originale.html").read_text()  # la prima home (ora su /home-1), fonte delle sezioni
@@ -34,8 +39,8 @@ assert 't3-titolo' in VALORI
 VALORI = VALORI.replace("<p>Materia prima scelta, ricette da ristorante. Si sceglie prima di cucinare, si riconosce quando si serve.</p>",
                         "<p>Una selezione premium di specialità di mare, dal gambero rosso di Sicilia alle code di gambero, dal salmone al polpo.</p>")
 VALORI = VALORI.replace("<p>Un'esperienza gastronomica curata, da portare in tavola con pochi e semplici passaggi.</p>",
-                        "<p>Gamberi già sgusciati, polpo già cotto e preparati per risotto tolgono passaggi in cucina. Per le referenze a cottura rapida bastano da 5 a 9 minuti.</p>")
-assert "dal salmone al polpo" in VALORI and "da 5 a 9 minuti" in VALORI
+                        "<p>Gamberi già sgusciati, polpo già cotto e preparati per risotto tolgono passaggi in cucina. Molte referenze sono pronte in pochi minuti, in padella o in forno.</p>")
+assert "dal salmone al polpo" in VALORI and "in padella o in forno" in VALORI
 RICETTE_TITOLI = dati["RICETTE_TITOLI"]
 
 
@@ -87,18 +92,28 @@ RICETTE_BLOCCO = f"""  <!-- ============ LE RICETTE: su velluto, la foto a tutta
 """
 
 def scheda_voci(nome, incisione, tinta, gruppo, formati):
-    """Le voci della scheda prodotto, prese dalla card della home (solo i dati veri)."""
+    """Le voci della scheda prodotto, prese dalla card della home (solo i dati veri),
+    più il box del retro della fustella (modalità di cottura o di consumo, o idea ricetta).
+    Dove c'è il retro, la vecchia riga "In padella 5–8 minuti" (dal post sui gamberi) si toglie:
+    vale l'indicazione della busta."""
     card = dati["scheda"](0, nome, incisione, tinta, gruppo, formati)
-    return re.search(r'<dl class="scheda-voci">.*?</dl>', card, re.S).group(0)
+    voci = re.search(r'<dl class="scheda-voci">.*?</dl>', card, re.S).group(0)
+    retro = RETRO.get(nome)
+    if retro:
+        voci = re.sub(r"\n\s*<div><dt>In padella</dt><dd>[^<]*</dd></div>", "", voci)
+        riga = f"<div><dt>{H.escape(retro['titolo'])}</dt><dd>{H.escape(retro['testo'])}</dd></div>"
+        voci = voci.replace("<div><dt>Conservazione</dt>", riga + "\n                <div><dt>Conservazione</dt>", 1)
+    return voci
 
 
 def prodotto(nome, incisione, tinta, gruppo, formati=()):
-    stato = "Novità" if gruppo == "novita" else "Già in gamma"
+    # "nuovo": referenze aggiunte il 17/12 dalla lista del cliente, senza stato finché non si sa se sono novità
+    stato = {"novita": "Novità", "gamma": "Già in gamma"}.get(gruppo, "")
     return f"""          <li class="t3-prodotto" data-prodotto style="--tinta:{tinta}">
             <article class="referenza-card t3-prodotto-card">
               {pack(nome, incisione, tinta, " busta--card")}
               <h3 class="referenza-nome t3-prodotto-nome">{nome}</h3>
-              <p class="referenza-stato referenza-stato--{gruppo}">{stato}</p>
+              {f'<p class="referenza-stato referenza-stato--{gruppo}">{stato}</p>' if stato else ""}
               <details class="referenza-scheda" data-scheda>
                 <summary>Scheda prodotto</summary>
                 {scheda_voci(nome, incisione, tinta, gruppo, list(formati))}
@@ -111,7 +126,8 @@ _HERO = "Gamberi sgusciati"   # la busta della hero: apre il banco, così l'effe
 _PRIMA = [v for v in IN_GAMMA if v[0] == _HERO]
 PRODOTTI = "\n".join([prodotto(n, i, t, "gamma", f) for n, i, t, f in _PRIMA]
                      + [prodotto(n, i, t, "novita") for n, i, t in NOVITA]
-                     + [prodotto(n, i, t, "gamma", f) for n, i, t, f in IN_GAMMA if n != _HERO])
+                     + [prodotto(n, i, t, "gamma", f) for n, i, t, f in IN_GAMMA if n != _HERO]
+                     + [prodotto(n, i, t, "nuovo") for n, i, t in NUOVI])
 
 URL = "https://polite-narwhal-61a165.netlify.app/home-4/"
 TITOLO = "Piatti di mare surgelati premium | Fish Atelier"
@@ -125,14 +141,16 @@ FAQ = [
      "Alla grande distribuzione: Fish Atelier offre alle insegne un assortimento di fascia premium per il banco "
      "ittico surgelato. A casa, le stesse referenze servono per un piatto di tutti i giorni come per una cena speciale."),
     ("Che cosa comprende la gamma?",
-     "Il gambero rosso di Sicilia, gamberi interi, code di gambero e gamberi sgusciati, fette di salmone, polpo "
-     "tagliato cotto, insalate di mare e preparati per risotto. Le otto novità aggiungono sughi, secondi e una zuppa."),
+     "Gamberi, dal gambero rosso di Sicilia ai gamberi sgusciati, anche impanati e in spiedini; calamari, seppie, "
+     "polpo, cozze e capesante; filetti di branzino e merluzzo, fette di salmone; insalate di mare, preparati per "
+     "risotto, sughi pronti e una zuppa."),
     ("Quanto tempo serve per prepararli?",
-     "Per le referenze a cottura rapida bastano da 5 a 9 minuti. Sul retro della busta dei gamberi sgusciati, per "
-     "esempio, sono indicati 5–8 minuti in padella."),
+     "Dipende dalla referenza: le indicazioni sono sul retro di ogni busta e nella sua scheda prodotto. Gamberi, "
+     "calamari e capesante in padella o alla piastra vogliono da 3 a 8 minuti; gli impanati e la capasanta gratinata "
+     "10–15 minuti in forno a 200 °C; tentacoli di polpo e seppie circa mezz'ora."),
     ("Quali formati sono disponibili?",
      "Le referenze già in gamma vanno dalla busta da 400 g all'astuccio da 2 kg delle code di gambero. "
-     "Per i formati delle novità contattateci."),
+     "Per i formati delle altre referenze contattateci."),
     ("Come si conservano?",
      "In congelatore a −18 °C, fino alla data indicata sulla confezione."),
     ("Chi distribuisce Fish Atelier?",
@@ -155,7 +173,7 @@ schema = [
      "itemListElement": [{"@type": "ListItem", "position": i + 1,
                           "item": {"@type": "Product", "name": n, "brand": {"@type": "Brand", "name": "Fish Atelier"},
                                    "category": "Prodotti ittici surgelati"}}
-                         for i, n in enumerate([v[0] for v in NOVITA] + [v[0] for v in IN_GAMMA])]},
+                         for i, n in enumerate([v[0] for v in NOVITA] + [v[0] for v in IN_GAMMA] + [v[0] for v in NUOVI])]},
     {"@context": "https://schema.org", "@type": "FAQPage",
      "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
 ]
@@ -264,7 +282,7 @@ page = f'''<!DOCTYPE html>
           <p class="t4-sopratitolo">Quality Seafood <span class="t4-a-capo">Experience</span></p>
           <h2 class="t3-titolo" id="t3-scaffale-titolo"><span>I prodotti</span> <em>dell'Atelier</em></h2>
         </div>
-        <p>Diciassette referenze, otto nuove: dal gambero rosso di Sicilia alle code di gambero, dal salmone al polpo, fino a insalate di mare, sughi e preparati per risotto. Scorrete il banco con le frecce o trascinatelo: ogni busta ha la sua scheda.</p>
+        <p>Dal gambero rosso di Sicilia agli spiedini di gamberi, da calamari, seppie e capesante al salmone e al polpo, fino a insalate di mare, sughi pronti e zuppa. Scorrete il banco con le frecce o trascinatelo: ogni busta ha la sua scheda, con le indicazioni di cottura.</p>
       </div>
       <ul class="t3-scaffale-fila" data-scaffale-fila aria-label="Le referenze">
 {PRODOTTI}

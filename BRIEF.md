@@ -39,3 +39,10 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 - `/home-2`, `/home-3` come prima.
 - `/home-5` = la home-4 dell'11/12 con la variante "gamberi" della hero (pulsante Immersione: dal basso / gamberi → busta): `tools/genera-home5.py`, `src/home5.js`, `home-5/home-5.css`, ingredienti in `assets/img/hero/ingredienti/` e `tools/ingredienti-hero.json`.
 - Backup prima dello spostamento: ramo `backup/prima-home5-11dic`.
+
+## Retro delle fustelle e referenze aggiunte (17/12)
+- `tools/retro-fustelle.json`: i testi del retro (titolo del box + testo) per le 30 referenze della lista del cliente, IN ATTESA DI APPROVAZIONE, e le 14 referenze che non avevano una busta sul sito. Li usa solo `genera-home4.py` (home e /home-4); la prima home e /home-5 restano com'erano.
+- Nella scheda prodotto il box del retro va prima di "Conservazione"; dove c'è, la riga "In padella 5–8 minuti" (dal post sui gamberi) si toglie.
+- Le 14 nuove referenze hanno il pack provvisorio (tinta + disegno) e nessuno stato (né "Novità" né "Già in gamma") finché il cliente non lo dice. Per mettere l'immagine vera si sostituisce il pack nella card.
+- Da confermare col cliente: se "Mix di mare per risotto" è la nostra "Insalata per risotto"; se "Fette di salmone" (non in lista) è ancora in gamma; stato delle 14 nuove; titolo "Modalità di consumo" su insalata di mare e insalata con polpo, che però spiegano la cottura; i gamberi sgusciati: il retro nuovo dice 3–4 minuti, quello attuale 5–8.
+- Testi riscritti per non dire più cose false: intro Prodotti (niente "diciassette referenze, otto nuove"), Valori/Praticità, FAQ gamma, tempi e formati.
