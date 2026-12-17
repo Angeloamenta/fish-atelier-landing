@@ -186,7 +186,7 @@ page = f'''<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{TITOLO}</title>
   <meta name="description" content="{DESCRIZIONE}">
-  <link rel="canonical" href="{URL.replace('home-4/', '')}">  <!-- dal 11/12 la stessa pagina è la home: canonico alla radice -->
+  <link rel="canonical" href="{URL}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{TITOLO}">
   <meta property="og:description" content="{DESCRIZIONE}">
@@ -409,12 +409,6 @@ cartella = RADICE / "home-4"
 cartella.mkdir(exist_ok=True)
 (cartella / "index.html").write_text(page)
 
-# Dal 11/12 la home-4 è anche la pagina principale: stessa pagina alla radice del sito,
-# con i percorsi riportati alla radice e l'indirizzo canonico della home.
-URL_RADICE = URL.replace("home-4/", "")
-radice = (page.replace("../assets/", "assets/")
-              .replace('href="home-4.css"', 'href="home-4/home-4.css"')
-              .replace(URL, URL_RADICE))
-(RADICE / "index.html").write_text(radice)
+# Dal 11/12 al 17/12 la home-4 è stata la pagina principale; dal 17/12 lo è la home-6 (genera-home6.py).
 testo = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page.split("<main")[1].split("</main>")[0], flags=re.S)
 print("parole nel main:", len(testo.split()))

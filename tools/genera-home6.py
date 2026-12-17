@@ -191,7 +191,7 @@ page = f'''<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{TITOLO}</title>
   <meta name="description" content="{DESCRIZIONE}">
-  <link rel="canonical" href="{URL.replace('home-6/', '')}">  <!-- dal 11/12 la stessa pagina è la home: canonico alla radice -->
+  <link rel="canonical" href="{URL.replace('home-6/', '')}">  <!-- dal 17/12 la stessa pagina è la home: canonico alla radice -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="{TITOLO}">
   <meta property="og:description" content="{DESCRIZIONE}">
@@ -415,6 +415,12 @@ cartella = RADICE / "home-6"
 cartella.mkdir(exist_ok=True)
 (cartella / "index.html").write_text(page)
 
-# (la home-6 è un'alternativa: non scrive la pagina principale)
+# Dal 17/12 la home-6 è anche la pagina principale (prima lo era la home-4): stessa pagina alla radice
+# del sito, con i percorsi riportati alla radice e l'indirizzo canonico della home.
+URL_RADICE = URL.replace("home-6/", "")
+radice = (page.replace("../assets/", "assets/")
+              .replace('href="home-6.css"', 'href="home-6/home-6.css"')
+              .replace(URL, URL_RADICE))
+(RADICE / "index.html").write_text(radice)
 testo = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page.split("<main")[1].split("</main>")[0], flags=re.S)
 print("parole nel main:", len(testo.split()))
