@@ -46,3 +46,9 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 - Le 14 nuove referenze hanno il pack provvisorio (tinta + disegno) e nessuno stato (né "Novità" né "Già in gamma") finché il cliente non lo dice. Per mettere l'immagine vera si sostituisce il pack nella card.
 - Da confermare col cliente: se "Mix di mare per risotto" è la nostra "Insalata per risotto"; se "Fette di salmone" (non in lista) è ancora in gamma; stato delle 14 nuove; titolo "Modalità di consumo" su insalata di mare e insalata con polpo, che però spiegano la cottura; i gamberi sgusciati: il retro nuovo dice 3–4 minuti, quello attuale 5–8.
 - Testi riscritti per non dire più cose false: intro Prodotti (niente "diciassette referenze, otto nuove"), Valori/Praticità, FAQ gamma, tempi e formati.
+
+## Home-6: busta 3D nella hero (17/12)
+- `/home-6` = la home-4 del 17/12 (stessi dati e testi) con la busta 3D nella hero: `tools/genera-home6.py`, `src/home6.js`, `src/pack3d.js` (classe Pack3D), `home-6/home-6.css`. Non scrive la pagina principale.
+- La busta 3D (stessa forma della giostra della prima home, con la stampa della busta del banco `busta-card-gamberi.webp`) ondeggia e segue il mouse. Nel sipario si raddrizza, si sgonfia e la stampa passa da lucida a piatta (uno strato senza luci che sale da metà sipario); a fine sipario compare sotto l'immagine 2D identica e la tela sfuma. Poi il volo verso il carosello è quello di home-4, senza l'acqua: la busta è già quella del banco.
+- La tela è più grande del riquadro (inset −35%) e ha la stessa rotazione di 6° e le stesse trasformazioni del sipario della foto, così a fine sipario coincidono al pixel.
+- Solo sopra gli 860px: su mobile resta l'immagine 2D (la busta del banco) con il percorso di home-4.
