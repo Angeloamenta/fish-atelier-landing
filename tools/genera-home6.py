@@ -46,29 +46,77 @@ VALORI = VALORI.replace("<p>Materia prima scelta, ricette da ristorante. Si sceg
 VALORI = VALORI.replace("<p>Un'esperienza gastronomica curata, da portare in tavola con pochi e semplici passaggi.</p>",
                         "<p>Gamberi già sgusciati, polpo già cotto e preparati per risotto tolgono passaggi in cucina. Molte referenze sono pronte in pochi minuti, in padella o in forno.</p>")
 assert "dal salmone al polpo" in VALORI and "in padella o in forno" in VALORI
-RICETTE_TITOLI = dati["RICETTE_TITOLI"]
+# Le ricette (dal 22/12): sette idee dai testi del retro delle fustelle (tools/retro-fustelle.json),
+# senza tempi (il retro li dà solo per alcune) e senza aggiungere nulla ai testi. Le foto sono state
+# generate con Google Flow e stanno in assets/img/ricette/ (1000×1000, ritagliate tonde dal CSS).
+# Ogni voce: immagine, nome (tondo), seconda parte (corsivo), racconto, referenza, persone (o ""), ingredienti, passaggi.
+RICETTE = [
+    ("img:paccheri-scoglio", "Paccheri", "allo scoglio",
+     "Paccheri saltati nel sugo allo scoglio, con prezzemolo e un pizzico di peperoncino.",
+     "Sugo allo scoglio", "",
+     "Sugo allo scoglio Fish Atelier, 180 g di paccheri, prezzemolo, peperoncino a piacere.",
+     ["Cuoci i paccheri e scolali al dente.",
+      "Saltali nel sugo con poca acqua di cottura.",
+      "Completa con prezzemolo tritato e, a piacere, un pizzico di peperoncino."]),
+    ("img:linguine-vongole", "Linguine", "alle vongole",
+     "Linguine mantecate nel sugo alle vongole, con prezzemolo e scorza di limone.",
+     "Sugo alle vongole", "",
+     "Sugo alle vongole Fish Atelier, 180 g di linguine, prezzemolo, ½ limone non trattato.",
+     ["Cuoci le linguine al dente e mantecale nel sugo con un cucchiaio d'acqua di cottura.",
+      "A fuoco spento unisci il prezzemolo e poca scorza di limone grattugiata."]),
+    ("img:fregola-frutti-di-mare", "Fregola", "ai frutti di mare",
+     "La fregola sarda ripassata nel sugo ai frutti di mare, con un filo d'olio a crudo.",
+     "Sugo ai frutti di mare", "",
+     "Sugo ai frutti di mare Fish Atelier, 160 g di fregola sarda, prezzemolo, olio extravergine d'oliva.",
+     ["Cuoci la fregola e scolala al dente.",
+      "Ripassala nel sugo con poca acqua di cottura.",
+      "Servi con prezzemolo e un filo d'olio extravergine."]),
+    ("img:branzino-cannellini", "Branzino", "su crema di cannellini",
+     "I filetti con pomodorini e olive su una crema di cannellini e basilico.",
+     "Filetti di branzino con pomodorini e olive", "",
+     "Filetti di branzino con pomodorini e olive Fish Atelier, 160 g di cannellini, 4 foglie di basilico, olio, 2 cucchiai d'acqua.",
+     ["Frulla i cannellini caldi con il basilico, l'olio e l'acqua.",
+      "Stendi la crema nei piatti e adagia il branzino con i pomodorini e le olive."]),
+    ("img:capesante-piselli", "Capesante", "su crema di piselli e limone",
+     "Capesante scottate in padella su una crema di piselli con scorza di limone.",
+     "Capesante sgusciate", "",
+     "Capesante sgusciate Fish Atelier, 200 g di piselli, olio, scorza di limone.",
+     ["Tampona le capesante scongelate e cuocile in padella ben calda con un filo d'olio, 2–3 minuti per lato, finché sono opache al centro.",
+      "Frulla i piselli con olio e scorza di limone e servi le capesante sulla crema."]),
+    ("img:spiedini-gamberi-lime", "Spiedini di gamberi", "alla piastra con lime",
+     "Spiedini di gamberi sgusciati alla piastra, conditi con olio, lime e prezzemolo.",
+     "Spiedini gamberi sgusciati Ecuador", "2 persone",
+     "Spiedini gamberi sgusciati Ecuador Fish Atelier, 1 lime, 2 cucchiai d'olio, prezzemolo, sale.",
+     ["Spennella gli spiedini scongelati con olio.",
+      "Cuocili su piastra ben calda 2–3 minuti per lato, finché i gamberi sono opachi al centro.",
+      "Condisci con olio, lime e prezzemolo."]),
+    ("img:zuppa-crostoni", "Zuppa di pesce", "con crostoni all'aglio",
+     "La zuppa servita in ciotola con pane rustico tostato e strofinato con l'aglio.",
+     "Zuppa", "",
+     "Zuppa Fish Atelier, 4 fette di pane rustico, 1 spicchio d'aglio, olio, prezzemolo.",
+     ["Tosta il pane, strofinalo con l'aglio e condiscilo con un filo d'olio.",
+      "Servi la zuppa in ciotole con i crostoni e prezzemolo fresco."]),
+]
 
 
 def sorgente_ricetta(sorgente):
-    if sorgente.startswith("img:"):
-        return f"assets/img/ricette/{sorgente[4:]}.webp"
-    nome = sorgente.split(":")[1]
-    return {"tagliolini": "assets/img/foto/tagliolini-1400.webp", "paccheri": "assets/img/foto/paccheri-1856.webp"}[nome]
+    return f"assets/img/ricette/{sorgente[4:]}.webp"
 
 
 def riga_ricetta(i, r):
-    sorgente, rubrica, titolo, tempo, persone, referenza, ingredienti, passi = r
-    nome, seconda, racconto = RICETTE_TITOLI[titolo]
+    sorgente, nome, seconda, racconto, referenza, persone, ingredienti, passi = r
     voci = "\n".join(f"                  <li>{H.escape(x)}</li>" for x in passi)
     attiva = " is-attiva" if i == 0 else ""
+    con = f"Con {referenza} Fish Atelier, per {persone}." if persone else f"Con {referenza} Fish Atelier."
+    # senza tempi: al loro posto il numero della ricetta, nello stesso spazio
     return f"""          <li class="t3-ric{attiva}" data-ric="{i}">
             <button class="t3-ric-testa" type="button" aria-controls="t3-ric-{i}">
-              <span class="t3-ric-minuti"><span>{tempo.replace(" min", "")}</span>min</span>
+              <span class="t3-ric-minuti t6-ric-numero"><span>{i + 1:02d}</span></span>
               <span class="t3-ric-nome"><span class="t3-ric-tondo">{nome}</span> <em>{seconda}</em></span>
             </button>
             <div class="t3-ric-corpo" id="t3-ric-{i}"><div class="t3-ric-dentro">
-              <img class="t3-ric-foto-mobile" src="{sorgente_ricetta(sorgente)}" alt="" loading="lazy" decoding="async">
-              <p>{racconto} Con {referenza}, per {persone}.</p>
+              <img class="t3-ric-foto-mobile" src="{sorgente_ricetta(sorgente)}" alt="{H.escape(nome + ' ' + seconda)}" loading="lazy" decoding="async">
+              <p>{H.escape(racconto)} {H.escape(con)}</p>
               <details class="menu-dettagli">
                 <summary>Ingredienti e passaggi</summary>
                 <p class="ricetta-ingredienti">{H.escape(ingredienti)}</p>
@@ -87,7 +135,7 @@ RICETTE_BLOCCO = f"""  <!-- ============ LE RICETTE: su velluto, la foto a tutta
     </div>
     <div class="t3-ricette-testo">
       <h2 class="t3-titolo" id="ricette-title"><span>Le ricette</span></h2>
-      <p class="t3-ricette-lead">Sei piatti con le nostre referenze, quasi tutti pronti in meno di dieci minuti.</p>
+      <p class="t3-ricette-lead">Sette piatti da preparare con le referenze Fish Atelier.</p>
       <ol class="t3-ric-lista" data-ric-lista>
 {chr(10).join(riga_ricetta(i, r) for i, r in enumerate(RICETTE))}
       </ol>

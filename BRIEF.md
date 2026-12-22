@@ -57,3 +57,8 @@ La v4 "Ghiaccio" rifatta con i materiali approvati dal cliente: foto su velluto 
 - `/` (index.html) = home-6, scritta da `tools/genera-home6.py` insieme a `home-6/` (canonico di entrambe alla radice).
 - `/home-4` resta com'è (canonico suo): `genera-home4.py` non scrive più la radice.
 - Backup prima dello scambio: ramo `backup/prima-home6-principale-17dic`.
+
+## Ricette (22/12, home-6 e radice)
+- Sette ricette prese dai testi del retro delle fustelle (Idea ricetta / Modalità di cottura): paccheri allo scoglio, linguine alle vongole, fregola ai frutti di mare, branzino su crema di cannellini, capesante su crema di piselli, spiedini di gamberi con lime, zuppa con crostoni. Dati in `tools/genera-home6.py` (RICETTE).
+- Niente tempi (al loro posto il numero 01–07) e niente disclaimer sulle immagini, per scelta del 22/12.
+- Foto generate con Google Flow, 1000×1000 in `assets/img/ricette/` (paccheri-scoglio, linguine-vongole, fregola-frutti-di-mare, branzino-cannellini, capesante-piselli, spiedini-gamberi-lime, zuppa-crostoni). /home-4 tiene le sei ricette di prima.
