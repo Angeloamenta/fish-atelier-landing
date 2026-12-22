@@ -463,12 +463,12 @@ cartella = RADICE / "home-6"
 cartella.mkdir(exist_ok=True)
 (cartella / "index.html").write_text(page)
 
-# Dal 17/12 la home-6 è anche la pagina principale (prima lo era la home-4): stessa pagina alla radice
-# del sito, con i percorsi riportati alla radice e l'indirizzo canonico della home.
-URL_RADICE = URL.replace("home-6/", "")
-radice = (page.replace("../assets/", "assets/")
-              .replace('href="home-6.css"', 'href="home-6/home-6.css"')
-              .replace(URL, URL_RADICE))
-(RADICE / "index.html").write_text(radice)
+# Dal 22/12 la pagina principale è la home-7 (tools/genera-home7.py). La home-6, che era alla
+# radice dal 17/12, resta su /home-6 e in copia su /home-old, fuori dall'indice.
+vecchia = (page.replace(URL, URL.replace("home-6/", "home-old/"))
+               .replace('href="home-6.css"', 'href="../home-6/home-6.css"')
+               .replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n  <link rel="canonical"', 1))
+(RADICE / "home-old").mkdir(exist_ok=True)
+(RADICE / "home-old" / "index.html").write_text(vecchia)
 testo = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page.split("<main")[1].split("</main>")[0], flags=re.S)
 print("parole nel main:", len(testo.split()))

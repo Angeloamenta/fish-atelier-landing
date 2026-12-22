@@ -57,7 +57,18 @@ if "logo-fa" in pagina:
 (RADICE / "home-7").mkdir(exist_ok=True)
 (RADICE / "home-7" / "index.html").write_text(pagina)
 
+# Dal 22/12 la home-7 è la pagina principale: alla radice, con i percorsi alla radice,
+# l'indirizzo della home e indicizzabile (la copia su /home-7 resta fuori dall'indice).
+URL_RADICE = URL7.replace("home-7/", "")
+radice = (pagina.replace("../assets/", "assets/")
+                .replace('href="home-7.css"', 'href="home-7/home-7.css"')
+                .replace(URL7, URL_RADICE)
+                .replace('<meta name="robots" content="noindex">\n  ', ''))
+if "noindex" in radice or "../" in radice:
+    raise SystemExit("la radice ha ancora noindex o percorsi relativi alla sottocartella")
+(RADICE / "index.html").write_text(radice)
+
 css = (RADICE / "home-6" / "home-6.css").read_text()
 aggiunte = (RADICE / "tools" / "fonte" / "home-7-aggiunte.css").read_text()
 (RADICE / "home-7" / "home-7.css").write_text(css + "\n" + aggiunte)
-print("home-7 scritta")
+print("home-7 e radice scritte")
