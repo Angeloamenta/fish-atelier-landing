@@ -963,6 +963,8 @@ html.is-caricando .t3-aneto { opacity: 0; }
    Generato da tools/genera-home7.py: home-6.css + questo blocco.
    ========================================================================== */
 
+/* Tutto ciò che è in maiuscolo va in Oswald (nome, titoli, menu, bottoni, etichette);
+   corsivi e testi restano in Instrument Serif. */
 /* Oswald Medium è il carattere del payoff del logo ("L'ALTA CUCINA IN CASA TUA").
    Ha le maiuscole più alte dell'Instrument Serif (810 contro 720 millesimi):
    font-size-adjust le porta alla stessa altezza, così le scale restano quelle. */
@@ -970,6 +972,13 @@ html.is-caricando .t3-aneto { opacity: 0; }
 
 :root { --font-etichetta: "Oswald", "Arial Narrow", sans-serif; }
 
+.t7-scritta,
+.t3-titolo > span,
+.valore-parola,
+.menu-dettagli > summary,
+.t6-ric-numero,
+.t3-faq-n,
+.t3-anello text, .t3-hero-anello text, .t3-atelier-anello text, .t4-sigillo-anello text,
 .main-nav a,
 .btn,
 .t3-h1-tondo,
@@ -1008,9 +1017,8 @@ html.is-caricando .t3-aneto { opacity: 0; }
 .t3-loader-logo { width: min(64vw, 22rem); height: auto; }
 .t3-footer-logo { width: 6.5rem; }
 
-/* --- hero: il nome è il logotipo, le due righe alte quanto le maiuscole di prima --- */
-.t7-scritta [data-riga] { display: inline-flex; align-items: flex-end; }
-.t7-riga { display: block; height: 0.8em; width: auto; overflow: visible; }
-@media (max-width: 860px) {
-  .t7-riga { height: 0.84em; }
-}
+/* --- hero: il nome resta testo, in Oswald come i titoli --- */
+.t7-scritta { letter-spacing: 0.02em; }
+/* i numeri di ricette e domande erano corsivi: in Oswald stanno dritti */
+.t6-ric-numero span, .t3-faq-n { font-style: normal; }
+.t3-titolo > span { letter-spacing: 0.01em; }

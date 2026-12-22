@@ -6,32 +6,15 @@ e ci applica le differenze, così la pagina di prova resta allineata alla home.
 
 - logo ufficiale (assets/img/logo-fish-atelier.svg, oro; -chiaro.svg sullo scuro)
   nel caricamento, nell'header e nel footer, al posto dell'emblema col pesce;
-- nella hero il nome grande è il logotipo ufficiale (FISH / ATELIER) e non più
-  il testo in Instrument Serif;
-- Oswald Medium 500, il carattere del payoff del logo, per menu, bottoni e
-  etichette in maiuscolo. Titoli, corsivi e testi restano in Instrument Serif.
+- Oswald Medium 500, il carattere del payoff del logo, per tutto ciò che è in
+  maiuscolo: il nome nella hero, i titoli, il menu, i bottoni, le etichette.
+  Corsivi e testi restano in Instrument Serif.
 """
-import importlib.util
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
 URL6 = "https://polite-narwhal-61a165.netlify.app/home-6/"
 URL7 = "https://polite-narwhal-61a165.netlify.app/home-7/"
-
-spec = importlib.util.spec_from_file_location("righe", RADICE / "tools" / "fonte" / "marchio-righe.py")
-righe = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(righe)
-
-# viewBox delle due righe nel file originale (841.9 × 595.3): la S e la A sporgono di poco
-RIGA_FISH = ("191 15 463 237", righe.FISH)
-RIGA_ATELIER = ("44 223 754 232", righe.ATELIER)
-
-
-def riga(nome, viewbox, forme):
-    return (f'<span data-riga><svg class="t7-riga t7-riga--{nome}" viewBox="{viewbox}" '
-            f'fill="currentColor" focusable="false">{forme}</svg>'
-            f'<span class="t3-base" data-base></span></span>')
-
 
 def sostituisci(testo, vecchio, nuovo, volte=1):
     trovate = testo.count(vecchio)
@@ -59,10 +42,7 @@ pagina = sostituisci(pagina, '<img class="logo-blu" src="../assets/img/logo-fa.w
 pagina = sostituisci(pagina, '<img class="logo-chiaro" src="../assets/img/logo-fa-chiaro.webp" alt="" width="361" height="488">',
                      f'<img class="logo-chiaro" src="../assets/img/logo-fish-atelier-chiaro.svg" alt="" {DIM}>')
 
-# hero: il logotipo al posto del testo
-pagina = sostituisci(pagina,
-                     '<span data-riga>FISH<span class="t3-base" data-base></span></span> <span data-riga>ATELIER<span class="t3-base" data-base></span></span>',
-                     riga("fish", *RIGA_FISH) + " " + riga("atelier", *RIGA_ATELIER))
+# hero: il nome resta testo, cambia solo il carattere (classe t7-scritta)
 pagina = sostituisci(pagina, '<p class="t3-scritta" data-fluido-scritta', '<p class="t3-scritta t7-scritta" data-fluido-scritta')
 
 # footer
