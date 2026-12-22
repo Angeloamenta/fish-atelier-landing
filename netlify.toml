@@ -9,7 +9,7 @@
 # I bundle JS in assets/js/ sono già compilati e versionati (npm run build in locale),
 # quindi qui basta copiare i file: BRIEF, tools e sorgenti restano fuori dal sito.
 [build]
-  command = "rm -rf dist && mkdir dist && cp -R index.html assets home-1 home-2 home-3 home-4 home-5 home-6 _headers dist/"
+  command = "rm -rf dist && mkdir dist && cp -R index.html assets home-1 home-2 home-3 home-4 home-5 home-6 home-7 _headers dist/"
   publish = "dist"
 
 [build.environment]

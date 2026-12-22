@@ -1,0 +1,56 @@
+/* ==========================================================================
+   HOME-7 (22/12): LOGO UFFICIALE 2026 E OSWALD PER LE ETICHETTE
+   Generato da tools/genera-home7.py: home-6.css + questo blocco.
+   ========================================================================== */
+
+/* Oswald Medium è il carattere del payoff del logo ("L'ALTA CUCINA IN CASA TUA").
+   Ha le maiuscole più alte dell'Instrument Serif (810 contro 720 millesimi):
+   font-size-adjust le porta alla stessa altezza, così le scale restano quelle. */
+@font-face { font-family: "Oswald"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/oswald-latin-500-normal.woff2") format("woff2"); }
+
+:root { --font-etichetta: "Oswald", "Arial Narrow", sans-serif; }
+
+.main-nav a,
+.btn,
+.t3-h1-tondo,
+.t3-prodotto-nome,
+.referenza-stato,
+.referenza-scheda > summary,
+.scheda-voci dt,
+.t3-ric-tondo,
+.t3-pilastro-nome,
+.t3-numeri dt,
+.t4-sopratitolo,
+.t4-tracc-lista h3,
+.t4-contatti-dati dt,
+.t4-distribuito,
+.etichetta {
+  font-family: var(--font-etichetta);
+  font-weight: 500;
+  font-style: normal;
+  font-size-adjust: cap-height 0.72;
+}
+/* lo stato ("Novità", "Già in gamma") era un corsivo: in Oswald diventa un'etichetta */
+.referenza-stato, .t3-prodotto .referenza-stato { font-style: normal; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-17); }
+/* il nome dei prodotti e delle ricette in Oswald regge un filo d'aria in più */
+.t3-prodotto-nome, .t3-ric-tondo, .t3-pilastro-nome, .t3-h1-tondo, .t4-tracc-lista h3 { letter-spacing: 0.03em; }
+
+/* --- il logo ufficiale è orizzontale (754 × 553): non pende più come l'emblema --- */
+:root { --logo-w: 7.25rem; --logo-s: 0.6; }
+@media (min-width: 861px) and (max-height: 960px) {
+  :root { --logo-w: 6.5rem; --logo-s: 0.66; }
+}
+@media (max-width: 860px) {
+  :root { --logo-w: 5.25rem; --logo-s: 0.66; }
+}
+.logo { margin-top: var(--space-4); }
+
+.t3-loader-logo { width: min(64vw, 22rem); height: auto; }
+.t3-footer-logo { width: 6.5rem; }
+
+/* --- hero: il nome è il logotipo, le due righe alte quanto le maiuscole di prima --- */
+.t7-scritta [data-riga] { display: inline-flex; align-items: flex-end; }
+.t7-riga { display: block; height: 0.8em; width: auto; overflow: visible; }
+@media (max-width: 860px) {
+  .t7-riga { height: 0.84em; }
+}
